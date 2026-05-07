@@ -3,7 +3,7 @@ import { Providers } from '@/components/Providers'
 import './globals.css'
 
 export const metadata: Metadata = {
-  title: 'Tarol - AI 塔罗牌占卜',
+  title: '运势占卜',
   description: '探索神秘的塔罗世界，获得个性化的 AI 解读。',
 }
 
