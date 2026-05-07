@@ -357,7 +357,7 @@ select:focus {
 .final-arrange-card {
   position: absolute;
   left: 50%;
-  top: 48%;
+  bottom: 30vh;
   height: 280px;
   width: 181px;
   pointer-events: none;
