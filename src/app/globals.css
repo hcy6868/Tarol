@@ -102,8 +102,9 @@ select:focus {
 
 .card-back-bg__inner {
   position: absolute;
-  inset: 0;
+  inset: 3vw;
   border: 1px solid rgba(190, 165, 115, 0.32);
+  border-radius: 2vw;
 }
 
 .card-back-bg__corner {
@@ -136,15 +137,6 @@ select:focus {
 .card-back-bg__corner--bl { bottom: 3.5vw; left: 3.5vw; }
 .card-back-bg__corner--br { bottom: 3.5vw; right: 3.5vw; }
 
-.card-back-bg__grain {
-  position: absolute;
-  inset: 0;
-  opacity: 0.08;
-  background-image:
-    linear-gradient(rgba(255, 255, 255, 0.12) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.08) 1px, transparent 1px);
-  background-size: 32px 32px;
-}
 
 .tarot-card-shell {
   height: 100%;

@@ -14,7 +14,6 @@ export function CardBackBackground({ className = '' }: CardBackBackgroundProps) 
         <div className="card-back-bg__corner card-back-bg__corner--tr" />
         <div className="card-back-bg__corner card-back-bg__corner--bl" />
         <div className="card-back-bg__corner card-back-bg__corner--br" />
-        <div className="card-back-bg__grain" />
       </div>
     </div>
   )
