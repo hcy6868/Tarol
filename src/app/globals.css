@@ -107,35 +107,6 @@ select:focus {
   border-radius: 2vw;
 }
 
-.card-back-bg__corner {
-  position: absolute;
-  width: min(2vmin, 18px);
-  height: min(2vmin, 18px);
-}
-
-.card-back-bg__corner::before,
-.card-back-bg__corner::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 0;
-  background: rgba(190, 165, 115, 0.4);
-}
-
-.card-back-bg__corner::before {
-  width: 1px;
-  height: 100%;
-}
-
-.card-back-bg__corner::after {
-  width: 100%;
-  height: 1px;
-}
-
-.card-back-bg__corner--tl { top: 3.5vw; left: 3.5vw; }
-.card-back-bg__corner--tr { top: 3.5vw; right: 3.5vw; }
-.card-back-bg__corner--bl { bottom: 3.5vw; left: 3.5vw; }
-.card-back-bg__corner--br { bottom: 3.5vw; right: 3.5vw; }
 
 
 .tarot-card-shell {
