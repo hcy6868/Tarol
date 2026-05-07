@@ -15,6 +15,8 @@ import { ShuffleAnimation } from '@/components/ShuffleAnimation'
 import { TarotCard } from '@/components/TarotCard'
 import { UserMenu } from '@/components/UserMenu'
 import { useAuth } from '@/contexts/AuthContext'
+import { useMembership } from '@/contexts/MembershipContext'
+import { UpgradePrompt } from '@/components/UpgradePrompt'
 
 type Spread = keyof typeof spreads
 type ReadingType = ReadingProfileKey
@@ -60,6 +62,8 @@ export default function Reading() {
   const [isLoadingReading, setIsLoadingReading] = useState(false)
   const resultRef = useRef<HTMLDivElement>(null)
   const { user, signOut } = useAuth()
+  const { isMember } = useMembership()
+  const [showUpgrade, setShowUpgrade] = useState(false)
 
   useEffect(() => {
     if (drawnCards.length === 0 || isDrawing) return
@@ -273,17 +277,29 @@ ${cards
                   <div>
                     <label className="mb-4 block text-xs tracking-[0.2em] text-[#eee7db]/38">{text.spread}</label>
                     <div className="space-y-5">
-                      {Object.entries(spreads).map(([key, value]) => (
+                      {Object.entries(spreads).map(([key, value]) => {
+                        const isPremium = ['five-card', 'relationship', 'decision', 'celtic-cross'].includes(key)
+                        const locked = isPremium && !isMember
+
+                        return (
                         <button
                           key={key}
-                          onClick={() => setSpread(key as Spread)}
+                          onClick={() => {
+                            if (locked) { setShowUpgrade(true); return }
+                            setSpread(key as Spread)
+                          }}
                           className={`block border-b pb-3 text-left transition ${
                             spread === key
                               ? 'border-[#eee7db] text-[#f4ead9]'
                               : 'border-white/0 text-[#eee7db]/43 hover:border-white/20 hover:text-[#eee7db]/78'
                           }`}
                         >
-                          <span className="block font-serif text-2xl">{value.name}</span>
+                          <span className="block font-serif text-2xl">
+                            {value.name}
+                            {locked && (
+                              <span className="ml-2 text-xs text-[#b99052]/50">◆</span>
+                            )}
+                          </span>
                           <span className="mt-1 block text-[11px] tracking-[0.14em] text-current/45">
                             {value.positions.length} 张牌 / {value.subtitle}
                           </span>
@@ -291,7 +307,7 @@ ${cards
                             适合：{value.bestFor.join('、')}
                           </span>
                         </button>
-                      ))}
+                      )})}
                     </div>
                   </div>
 
@@ -491,6 +507,8 @@ ${cards
         </main>
       </div>
       </div>
+
+      {showUpgrade && <UpgradePrompt onClose={() => setShowUpgrade(false)} />}
     </>
   )
 }
