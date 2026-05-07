@@ -96,39 +96,21 @@ select:focus {
 .card-back-bg {
   position: absolute;
   inset: 0;
-  background: #060607;
+  background: linear-gradient(135deg, #0a0907, #050504 48%, #080706);
   overflow: hidden;
 }
 
 .card-back-bg__inner {
   position: absolute;
-  inset: 2vw;
-  border: 1px solid rgba(202, 166, 105, 0.7);
-  border-radius: 2vw;
-  background:
-    radial-gradient(circle at 50% 35%, rgba(216, 182, 111, 0.24), transparent 27%),
-    linear-gradient(135deg, #090909, #14110c 48%, #050505);
-  box-shadow: 0 0 80px rgba(0, 0, 0, 0.55);
-}
-
-.card-back-bg__rect-frame {
-  position: absolute;
   inset: 3vw;
-  border: 1px solid rgba(185, 144, 82, 0.5);
-  border-radius: 1.5vw;
-}
-
-.card-back-bg__circle-frame {
-  position: absolute;
-  inset: 5vw;
-  border: 1px solid rgba(215, 183, 119, 0.25);
-  border-radius: 50%;
+  border: 1px solid rgba(180, 155, 100, 0.22);
+  border-radius: 2vw;
 }
 
 .card-back-bg__corner {
   position: absolute;
-  width: min(3vmin, 24px);
-  height: min(3vmin, 24px);
+  width: min(2vmin, 18px);
+  height: min(2vmin, 18px);
 }
 
 .card-back-bg__corner::before,
@@ -137,7 +119,7 @@ select:focus {
   position: absolute;
   left: 0;
   top: 0;
-  background: rgba(216, 182, 111, 0.55);
+  background: rgba(180, 155, 100, 0.28);
 }
 
 .card-back-bg__corner::before {
@@ -150,19 +132,19 @@ select:focus {
   height: 1px;
 }
 
-.card-back-bg__corner--tl { top: 2.5vw; left: 2.5vw; }
-.card-back-bg__corner--tr { top: 2.5vw; right: 2.5vw; }
-.card-back-bg__corner--bl { bottom: 2.5vw; left: 2.5vw; }
-.card-back-bg__corner--br { bottom: 2.5vw; right: 2.5vw; }
+.card-back-bg__corner--tl { top: 3.5vw; left: 3.5vw; }
+.card-back-bg__corner--tr { top: 3.5vw; right: 3.5vw; }
+.card-back-bg__corner--bl { bottom: 3.5vw; left: 3.5vw; }
+.card-back-bg__corner--br { bottom: 3.5vw; right: 3.5vw; }
 
 .card-back-bg__grain {
   position: absolute;
   inset: 0;
-  opacity: 0.14;
+  opacity: 0.08;
   background-image:
-    linear-gradient(90deg, transparent 0 48%, rgba(255, 255, 255, 0.22) 50%, transparent 52%),
-    linear-gradient(0deg, transparent 0 48%, rgba(255, 255, 255, 0.14) 50%, transparent 52%);
-  background-size: 19px 19px;
+    linear-gradient(rgba(255, 255, 255, 0.12) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+  background-size: 32px 32px;
 }
 
 .tarot-card-shell {
