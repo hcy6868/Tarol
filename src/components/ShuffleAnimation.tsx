@@ -112,14 +112,14 @@ export const ShuffleAnimation: React.FC<ShuffleAnimationProps> = ({
             const distance = Math.abs(offset)
             const isVisible = distance <= 8
             const isSelected = selectedCards.some((selected) => selected.id === card.id)
-            const arcAngle = offset * 12
+            const arcAngle = offset * 10
             const arcRadians = (arcAngle * Math.PI) / 180
-            const x = Math.sin(arcRadians) * 520
-            const y = distance === 0 ? -22 : 6 + distance * 8 + (Math.abs(offset) % 2) * 4
-            const z = Math.cos(arcRadians) * 200 - 100
-            const rotateY = arcAngle * -0.72
-            const rotateX = distance === 0 ? 0 : Math.min(8, distance * 1.3)
-            const scale = Math.max(0.52, 1 - distance * 0.06)
+            const x = Math.sin(arcRadians) * 650
+            const y = distance === 0 ? -10 : 4 + distance * 8 + (Math.abs(offset) % 2) * 3
+            const z = Math.cos(arcRadians) * 160 - 80
+            const rotateY = arcAngle * -0.62
+            const rotateX = distance === 0 ? 0 : Math.min(5, distance * 1.0)
+            const scale = Math.max(0.56, 1 - distance * 0.055)
             const opacity = !isVisible ? 0 : isSelected ? 0.22 : Math.max(0.18, 1 - distance * 0.13)
 
             return (

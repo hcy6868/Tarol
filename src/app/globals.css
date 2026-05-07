@@ -549,8 +549,8 @@ select:focus {
   0% {
     transform: translate(-50%, -50%) rotateX(0deg);
   }
-  46% {
-    transform: translate(-50%, calc(-50% - 10px)) rotateX(1.2deg);
+  48% {
+    transform: translate(-50%, -50%) rotateX(0.6deg);
   }
   100% {
     transform: translate(-50%, -50%) rotateX(0deg);
