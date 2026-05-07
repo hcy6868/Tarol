@@ -61,9 +61,7 @@ export default function Home() {
         </div>
 
         <p className="text-xl text-gray-400 font-light mb-12 leading-relaxed">
-          探索神秘的塔罗世界
-          <br />
-          让 AI 为你揭示命运的秘钥
+          有问题，就问问塔罗
         </p>
 
         <a

@@ -27,20 +27,20 @@ interface DrawnCard extends TarotCardData {
 }
 
 const text = {
-  title: '把问题放到桌面上',
-  question: '你想问什么',
+  title: '你问，牌知道',
+  question: '想问什么',
   questionPlaceholder: '写下一个具体、开放的问题',
-  spread: '选择牌阵',
+  spread: '选牌阵',
   drawing: '抽牌中',
   start: '开始抽牌',
-  emptyHint: '牌还在背面。当你准备好，它们会在这片桌面上展开。',
+  emptyHint: '还在背面。想好了就抽。',
   result: '牌面',
   reset: '重新占卜',
   upright: '正位',
   reversed: '逆位',
   reading: '解读',
-  noReading: '没有生成到解读，请稍后再试。',
-  error: '抱歉，生成解读时出现错误。请检查 API Key 或稍后重试。',
+  noReading: '没生成解读，再试一次。',
+  error: '出错了，检查下 API Key 或者等会儿再试。',
 }
 
 const getCurrentDate = () =>
@@ -211,7 +211,7 @@ ${cards
           </Link>
           <div className="flex items-center gap-6">
             <div className="hidden text-[11px] tracking-[0.28em] text-[#eee7db]/34 sm:block">
-              开放式占卜
+              塔罗占卜
             </div>
             {user && <UserMenu user={user} onSignOut={signOut} />}
           </div>
@@ -245,17 +245,17 @@ ${cards
                   </div>
 
                   <div>
-                    <label className="mb-3 block text-xs tracking-[0.2em] text-[#eee7db]/38">背景补充</label>
+                    <label className="mb-3 block text-xs tracking-[0.2em] text-[#eee7db]/38">补充几句</label>
                     <textarea
                       value={contextNote}
                       onChange={(event) => setContextNote(event.target.value)}
-                      placeholder="可写现状、时间范围、对方状态、选项 A/B，留空也可以"
+                      placeholder="说细一点能解得更准，时间、关系、处境都行"
                       className="h-24 w-full resize-none border-0 border-b border-white/[0.1] bg-transparent px-0 py-3 text-sm leading-7 text-[#eee7db]/72 placeholder:text-[#eee7db]/20 outline-none transition focus:border-[#eee7db]/38"
                     />
                   </div>
 
                   <div>
-                    <label className="mb-4 block text-xs tracking-[0.2em] text-[#eee7db]/38">测算类型</label>
+                    <label className="mb-4 block text-xs tracking-[0.2em] text-[#eee7db]/38">想问什么</label>
                     <div className="grid grid-cols-2 gap-x-3 gap-y-2">
                       {Object.entries(readingProfiles).map(([key, value]) => (
                         <button
@@ -426,7 +426,7 @@ ${cards
 
                       {/* 主标题 */}
                       <h3 className="mt-5 font-serif text-4xl leading-tight text-[#f4ead9] md:text-5xl">
-                        换一个问题，<br className="sm:hidden" />重新入牌池
+                        换个问题，<br className="sm:hidden" />再抽一轮
                       </h3>
 
                       {/* 类型选择器 */}
@@ -475,7 +475,7 @@ ${cards
                           <textarea
                             value={contextNote}
                             onChange={(event) => setContextNote(event.target.value)}
-                            placeholder="补充背景（选填）— 现状、时间范围、对方状态或选项差异"
+                            placeholder="说细一点，时间、关系、处境都行"
                             className="h-12 w-full resize-none border-0 bg-transparent px-0 text-sm leading-7 text-[#eee7db]/48 placeholder:text-[#eee7db]/18 outline-none transition focus:text-[#eee7db]/68 focus:placeholder:text-[#eee7db]/24"
                           />
                         </div>
@@ -487,14 +487,14 @@ ${cards
                             disabled={!question.trim()}
                             className="group flex min-h-[56px] items-center justify-between gap-8 bg-[#f4ead9] px-7 text-sm font-semibold tracking-[0.2em] text-[#17110b] shadow-[0_18px_55px_rgba(244,234,217,0.12)] transition hover:bg-white hover:shadow-[0_24px_70px_rgba(244,234,217,0.18)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#f4ead9] disabled:cursor-not-allowed disabled:bg-white/10 disabled:text-white/20 disabled:shadow-none"
                           >
-                            <span>进入牌池</span>
+                            <span>抽牌</span>
                             <span className="text-lg leading-none transition-transform group-hover:translate-x-1.5 group-disabled:translate-x-0">→</span>
                           </button>
                           <button
                             onClick={resetReading}
                             className="min-h-[44px] text-xs tracking-[0.18em] text-[#eee7db]/32 transition hover:text-[#eee7db]/72 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#f4ead9]/50"
                           >
-                            清空并重新开始
+                            全部重来
                           </button>
                         </div>
                       </div>
