@@ -94,7 +94,6 @@ export const ShuffleAnimation: React.FC<ShuffleAnimationProps> = ({
 
   return (
     <>
-      <div className="min-h-[650px]" />
       <div
         className={`deck-pool-overlay fixed inset-0 z-[120] overflow-hidden bg-[#050504]/38 backdrop-blur-[2px] ${
           isCompleting ? 'deck-pool-complete' : ''
