@@ -313,7 +313,7 @@ ${cards
 
             <section className="min-w-0 pt-6 lg:pt-14">
               {isDrawing && (
-                <ShuffleAnimation selectedCount={spreads[spread].positions.length} onComplete={handleCardsSelected} />
+                <ShuffleAnimation selectedCount={spreads[spread].positions.length} onComplete={handleCardsSelected} onExit={resetReading} />
               )}
 
               {!isDrawing && !drawnCards.length && (

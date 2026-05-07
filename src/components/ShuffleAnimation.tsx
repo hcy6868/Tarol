@@ -7,6 +7,7 @@ import { TarotCard } from './TarotCard'
 interface ShuffleAnimationProps {
   selectedCount?: number
   onComplete?: (cards: TarotCardData[]) => void
+  onExit?: () => void
 }
 
 const getOffset = (index: number, activeIndex: number, length: number) => {
@@ -19,6 +20,7 @@ const getOffset = (index: number, activeIndex: number, length: number) => {
 export const ShuffleAnimation: React.FC<ShuffleAnimationProps> = ({
   selectedCount = 3,
   onComplete,
+  onExit,
 }) => {
   const deck = useMemo(() => [...majorArcana].sort(() => Math.random() - 0.5), [])
   const [activeIndex, setActiveIndex] = useState(Math.floor(deck.length / 2))
@@ -31,10 +33,16 @@ export const ShuffleAnimation: React.FC<ShuffleAnimationProps> = ({
     const originalOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
 
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && onExit) onExit()
+    }
+    window.addEventListener('keydown', handleKey)
+
     return () => {
       document.body.style.overflow = originalOverflow
+      window.removeEventListener('keydown', handleKey)
     }
-  }, [])
+  }, [onExit])
 
   const move = (direction: -1 | 1, selected = selectedCards) => {
     if (isCompleting) return
@@ -240,6 +248,15 @@ export const ShuffleAnimation: React.FC<ShuffleAnimationProps> = ({
               />
             ))}
           </div>
+          {onExit && (
+            <button
+              type="button"
+              onClick={onExit}
+              className="mt-8 text-xs tracking-[0.2em] text-[#eee7db]/28 transition hover:text-[#eee7db]/64"
+            >
+              退出选牌
+            </button>
+          )}
         </div>
       </div>
     </>
