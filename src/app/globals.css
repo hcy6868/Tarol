@@ -261,7 +261,7 @@ select:focus {
 .selected-flight-card {
   position: absolute;
   left: 50%;
-  top: 50%;
+  bottom: 30vh;
   height: 330px;
   width: 214px;
   pointer-events: none;
