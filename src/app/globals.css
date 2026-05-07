@@ -100,11 +100,13 @@ select:focus {
   overflow: hidden;
 }
 
-.card-back-bg__inner {
+.card-back-bg__line {
   position: absolute;
-  inset: 3vw;
-  border: 1px solid rgba(190, 165, 115, 0.32);
-  border-radius: 2vw;
+  bottom: 8vh;
+  left: 10%;
+  width: 80%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(190, 165, 115, 0.35) 20%, rgba(190, 165, 115, 0.35) 80%, transparent);
 }
 
 
