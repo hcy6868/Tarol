@@ -37,7 +37,7 @@ export function AuthForm({ mode }: AuthFormProps) {
     if (err) {
       setError(err.message === 'Invalid login credentials'
         ? '邮箱或密码错误'
-        : '登录失败，请稍后重试')
+        : err.message)
       setLoading(false)
     } else {
       router.push('/reading')
