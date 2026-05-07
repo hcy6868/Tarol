@@ -1,17 +1,39 @@
-import { PortalTransitionLink } from '@/components/PortalTransitionLink'
+'use client'
+
+import { useEffect, useState } from 'react'
+import { useRouter } from 'next/navigation'
+import { CardBackBackground } from '@/components/CardBackBackground'
 
 export default function Home() {
+  const router = useRouter()
+  const [isLeaving, setIsLeaving] = useState(false)
+
+  useEffect(() => {
+    router.prefetch('/reading')
+  }, [router])
+
+  const handleClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return
+    e.preventDefault()
+    if (isLeaving) return
+    setIsLeaving(true)
+    window.setTimeout(() => {
+      router.push('/reading')
+    }, 850)
+  }
+
   return (
     <main className="min-h-screen bg-black flex flex-col items-center justify-center p-6 relative overflow-hidden">
-      <div className="absolute inset-0 overflow-hidden">
-        <div className="absolute top-0 right-0 w-96 h-96 bg-purple-500/5 rounded-full blur-3xl" />
-        <div className="absolute bottom-0 left-0 w-96 h-96 bg-indigo-500/5 rounded-full blur-3xl" />
-      </div>
+      <CardBackBackground className={isLeaving ? 'card-back-slide-up' : ''} />
 
       <div
-        className="relative z-10 text-center max-w-2xl animate-in fade-in duration-500"
+        className={`relative z-10 text-center max-w-2xl ${
+          isLeaving ? 'home-content-fade-out' : ''
+        }`}
         style={{
-          animation: 'fadeInUp 0.8s cubic-bezier(0.4, 0, 0.2, 1)',
+          animation: isLeaving
+            ? undefined
+            : 'fadeInUp 0.8s cubic-bezier(0.4, 0, 0.2, 1)',
         }}
       >
         <div className="mb-8">
@@ -25,8 +47,9 @@ export default function Home() {
           让 AI 为你揭示命运的秘钥
         </p>
 
-        <PortalTransitionLink
+        <a
           href="/reading"
+          onClick={handleClick}
           className="inline-flex items-center justify-center px-8 py-4 bg-white text-black font-medium rounded-lg group relative overflow-hidden transition-all duration-300 hover:shadow-lg hover:shadow-purple-500/20"
           style={{
             transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
@@ -34,7 +57,7 @@ export default function Home() {
         >
           <span className="relative z-10">开始占卜</span>
           <div className="absolute inset-0 bg-gradient-to-r from-purple-500 to-indigo-500 opacity-0 group-hover:opacity-10 transition-opacity duration-300" />
-        </PortalTransitionLink>
+        </a>
       </div>
 
       <div className="absolute bottom-8 text-center text-gray-500 text-sm font-light animate-pulse">
