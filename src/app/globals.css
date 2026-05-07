@@ -96,15 +96,13 @@ select:focus {
 .card-back-bg {
   position: absolute;
   inset: 0;
-  background: linear-gradient(135deg, #0a0907, #050504 48%, #080706);
+  background: linear-gradient(135deg, #100e0b, #0a0806 48%, #0e0c09);
   overflow: hidden;
 }
 
 .card-back-bg__inner {
   position: absolute;
-  inset: 3vw;
-  border: 1px solid rgba(180, 155, 100, 0.22);
-  border-radius: 2vw;
+  inset: 0;
 }
 
 .card-back-bg__corner {
@@ -119,7 +117,7 @@ select:focus {
   position: absolute;
   left: 0;
   top: 0;
-  background: rgba(180, 155, 100, 0.28);
+  background: rgba(190, 165, 115, 0.4);
 }
 
 .card-back-bg__corner::before {
