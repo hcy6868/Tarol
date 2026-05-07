@@ -56,7 +56,7 @@ export default function Home() {
         }}
       >
         <div className="mb-8">
-          <h1 className="text-7xl font-light tracking-tighter mb-4 text-white">Tarol</h1>
+          <h1 className="text-7xl font-light tracking-tighter mb-4 text-white">Mysterious</h1>
           <div className="h-1 w-16 bg-gradient-to-r from-purple-500 to-indigo-500 mx-auto rounded-full" />
         </div>
 

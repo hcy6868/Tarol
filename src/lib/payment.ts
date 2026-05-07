@@ -1,6 +1,6 @@
 import crypto from 'crypto'
 
-const AFDIAN_API = 'https://afdian.net/api/open'
+const AFDIAN_API = 'https://afdian.com/api/open'
 const AFDIAN_USER_ID = process.env.AFDIAN_USER_ID!
 const AFDIAN_TOKEN = process.env.AFDIAN_TOKEN!
 

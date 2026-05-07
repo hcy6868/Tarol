@@ -207,7 +207,7 @@ ${cards
       <div className="relative z-10">
         <header className="mx-auto flex h-20 max-w-7xl items-center justify-between px-5">
           <Link href="/" className="font-serif text-lg tracking-[0.28em] text-[#f5ead8]">
-            塔罗
+            Mysterious
           </Link>
           <div className="flex items-center gap-6">
             <div className="hidden text-[11px] tracking-[0.28em] text-[#eee7db]/34 sm:block">
@@ -278,7 +278,7 @@ ${cards
                     <label className="mb-4 block text-xs tracking-[0.2em] text-[#eee7db]/38">{text.spread}</label>
                     <div className="space-y-5">
                       {Object.entries(spreads).map(([key, value]) => {
-                        const isPremium = ['five-card', 'relationship', 'decision', 'celtic-cross'].includes(key)
+                        const isPremium = ['celtic-cross'].includes(key)
                         const locked = isPremium && !isMember
 
                         return (

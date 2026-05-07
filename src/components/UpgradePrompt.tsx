@@ -2,8 +2,8 @@
 
 import { useState } from 'react'
 
-const premiumSpreads = ['五张趋势', '关系牌阵', '选择牌阵', '凯尔特十字']
-const AFDIAN_URL = process.env.NEXT_PUBLIC_AFDIAN_URL ?? 'https://afdian.net/a/your-page'
+const premiumSpreads = ['凯尔特十字']
+const AFDIAN_URL = process.env.NEXT_PUBLIC_AFDIAN_URL ?? 'https://afdian.com/a/your-page'
 
 export function UpgradePrompt({ onClose }: { onClose: () => void }) {
   const [loading, setLoading] = useState(false)
@@ -60,7 +60,7 @@ export function UpgradePrompt({ onClose }: { onClose: () => void }) {
         </div>
 
         <div className="mt-6 text-center">
-          <span className="text-2xl font-light text-[#f5ead8]">¥5</span>
+          <span className="text-2xl font-light text-[#f5ead8]">¥6</span>
           <span className="text-xs text-[#eee7db]/32 ml-1">/ 月</span>
         </div>
 
