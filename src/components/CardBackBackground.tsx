@@ -12,9 +12,6 @@ export function CardBackBackground({ className = '' }: CardBackBackgroundProps) 
       <div className="card-back-bg__inner">
         <div className="card-back-bg__rect-frame" />
         <div className="card-back-bg__circle-frame" />
-        <div className="card-back-bg__ellipse" />
-        <div className="card-back-bg__center" />
-        <div className="card-back-bg__text">塔罗</div>
 
         <div className="card-back-bg__corner card-back-bg__corner--tl" />
         <div className="card-back-bg__corner card-back-bg__corner--tr" />
