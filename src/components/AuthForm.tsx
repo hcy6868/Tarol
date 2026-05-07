@@ -1,7 +1,6 @@
 'use client'
 
 import { useState } from 'react'
-import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 
 interface AuthFormProps {
@@ -9,7 +8,6 @@ interface AuthFormProps {
 }
 
 export function AuthForm({ mode }: AuthFormProps) {
-  const router = useRouter()
   const supabase = createClient()
 
   const [email, setEmail] = useState('')
@@ -40,7 +38,7 @@ export function AuthForm({ mode }: AuthFormProps) {
         : err.message)
       setLoading(false)
     } else {
-      router.push('/reading')
+      window.location.href = '/reading'
     }
   }
 

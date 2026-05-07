@@ -33,7 +33,7 @@ const text = {
   spread: '选牌阵',
   drawing: '抽牌中',
   start: '开始抽牌',
-  emptyHint: '还在背面。想好了就抽。',
+  emptyHint: '牌池未开启，等待占卜......',
   result: '牌面',
   reset: '重新占卜',
   upright: '正位',
@@ -149,9 +149,9 @@ ${cards
           Authorization: `Bearer ${process.env.NEXT_PUBLIC_DEEPSEEK_API_KEY}`,
         },
         body: JSON.stringify({
-          model: 'deepseek-chat',
+          model: ['celtic-cross', 'zodiac', 'tree-of-life', 'pyramid'].includes(spread) ? 'deepseek-reasoner' : 'deepseek-chat',
           messages: [{ role: 'user', content: prompt }],
-          max_tokens: 1900,
+          max_tokens: ['celtic-cross', 'zodiac', 'tree-of-life', 'pyramid'].includes(spread) ? 4000 : 1900,
         }),
       })
 
@@ -278,7 +278,7 @@ ${cards
                     <label className="mb-4 block text-xs tracking-[0.2em] text-[#eee7db]/38">{text.spread}</label>
                     <div className="space-y-5">
                       {Object.entries(spreads).map(([key, value]) => {
-                        const isPremium = ['celtic-cross'].includes(key)
+                        const isPremium = ['celtic-cross', 'zodiac', 'tree-of-life', 'pyramid'].includes(key)
                         const locked = isPremium && !isMember
 
                         return (
@@ -297,7 +297,7 @@ ${cards
                           <span className="block font-serif text-2xl">
                             {value.name}
                             {locked && (
-                              <span className="ml-2 text-xs text-[#b99052]/50">◆</span>
+                              <span className="ml-2 text-sm text-[#b99052]/60">◆</span><span className="ml-1 text-[10px] text-[#b99052]/40 tracking-[0.08em]">深刻预测</span>
                             )}
                           </span>
                           <span className="mt-1 block text-[11px] tracking-[0.14em] text-current/45">

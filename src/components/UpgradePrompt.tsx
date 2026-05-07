@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 
-const premiumSpreads = ['凯尔特十字']
+const premiumSpreads = ['凯尔特十字', '十二宫占星', '生命之树', '金字塔牌阵']
 const AFDIAN_URL = process.env.NEXT_PUBLIC_AFDIAN_URL ?? 'https://afdian.com/a/your-page'
 
 export function UpgradePrompt({ onClose }: { onClose: () => void }) {
