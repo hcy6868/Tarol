@@ -29,6 +29,12 @@ export const spreads = {
     positions: ['选项 A 倾向', '选项 B 倾向', '隐藏变量', '最终建议'],
     bestFor: ['二选一', '是否继续', '关键决策'],
   },
+  hexagram: {
+    name: '六芒星牌阵',
+    subtitle: '因果脉络 / 对策 / 结果',
+    positions: ['过去', '现在', '未来', '根本原因', '环境影响', '对策', '最终结果'],
+    bestFor: ['深度因果', '行动指引', '灵性探索'],
+  },
   'celtic-cross': {
     name: '凯尔特十字',
     subtitle: '完整局势、阻碍与结果',
@@ -45,12 +51,6 @@ export const spreads = {
       '最终走向',
     ],
     bestFor: ['复杂问题', '长期趋势', '完整复盘'],
-  },
-  hexagram: {
-    name: '六芒星牌阵',
-    subtitle: '因果脉络 / 对策 / 结果',
-    positions: ['过去', '现在', '未来', '根本原因', '环境影响', '对策', '最终结果'],
-    bestFor: ['深度因果', '行动指引', '灵性探索'],
   },
   zodiac: {
     name: '十二宫占星',

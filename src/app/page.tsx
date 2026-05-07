@@ -61,7 +61,7 @@ export default function Home() {
         </div>
 
         <p className="text-xl text-gray-400 font-light mb-12 leading-relaxed">
-          有问题，就问问塔罗
+          有问题，即刻开始占卜
         </p>
 
         <a
