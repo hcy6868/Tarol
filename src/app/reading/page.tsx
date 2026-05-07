@@ -13,6 +13,8 @@ import {
 import { cardDepth, type CardDepthKey } from '@/data/cardDepth'
 import { ShuffleAnimation } from '@/components/ShuffleAnimation'
 import { TarotCard } from '@/components/TarotCard'
+import { UserMenu } from '@/components/UserMenu'
+import { useAuth } from '@/contexts/AuthContext'
 
 type Spread = keyof typeof spreads
 type ReadingType = ReadingProfileKey
@@ -57,6 +59,7 @@ export default function Reading() {
   const [reading, setReading] = useState('')
   const [isLoadingReading, setIsLoadingReading] = useState(false)
   const resultRef = useRef<HTMLDivElement>(null)
+  const { user, signOut } = useAuth()
 
   useEffect(() => {
     if (drawnCards.length === 0 || isDrawing) return
@@ -202,8 +205,11 @@ ${cards
           <Link href="/" className="font-serif text-lg tracking-[0.28em] text-[#f5ead8]">
             塔罗
           </Link>
-          <div className="hidden text-[11px] tracking-[0.28em] text-[#eee7db]/34 sm:block">
-            开放式占卜
+          <div className="flex items-center gap-6">
+            <div className="hidden text-[11px] tracking-[0.28em] text-[#eee7db]/34 sm:block">
+              开放式占卜
+            </div>
+            {user && <UserMenu user={user} onSignOut={signOut} />}
           </div>
         </header>
 

@@ -1,11 +1,15 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { CardBackBackground } from '@/components/CardBackBackground'
+import { UserMenu } from '@/components/UserMenu'
+import { useAuth } from '@/contexts/AuthContext'
 
 export default function Home() {
   const router = useRouter()
+  const { user, loading, signOut } = useAuth()
   const [isLeaving, setIsLeaving] = useState(false)
 
   useEffect(() => {
@@ -25,6 +29,21 @@ export default function Home() {
   return (
     <main className="min-h-screen bg-black flex flex-col items-center justify-center p-6 relative overflow-hidden">
       <CardBackBackground className={isLeaving ? 'card-back-slide-up' : ''} />
+
+      {!loading && (
+        <div className="absolute top-6 right-8 z-20">
+          {user ? (
+            <UserMenu user={user} onSignOut={signOut} />
+          ) : (
+            <Link
+              href="/auth/login"
+              className="text-xs tracking-[0.2em] text-[#d8b46f]/45 hover:text-[#d8b46f] transition-colors"
+            >
+              登录
+            </Link>
+          )}
+        </div>
+      )}
 
       <div
         className={`relative z-10 text-center max-w-2xl ${
