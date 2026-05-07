@@ -1,0 +1,247 @@
+'use client'
+
+import React, { useEffect, useMemo, useState } from 'react'
+import { majorArcana, type TarotCard as TarotCardData } from '@/data/tarotCards'
+import { TarotCard } from './TarotCard'
+
+interface ShuffleAnimationProps {
+  selectedCount?: number
+  onComplete?: (cards: TarotCardData[]) => void
+}
+
+const getOffset = (index: number, activeIndex: number, length: number) => {
+  const raw = index - activeIndex
+  if (raw > length / 2) return raw - length
+  if (raw < -length / 2) return raw + length
+  return raw
+}
+
+export const ShuffleAnimation: React.FC<ShuffleAnimationProps> = ({
+  selectedCount = 3,
+  onComplete,
+}) => {
+  const deck = useMemo(() => [...majorArcana].sort(() => Math.random() - 0.5), [])
+  const [activeIndex, setActiveIndex] = useState(Math.floor(deck.length / 2))
+  const [selectedCards, setSelectedCards] = useState<TarotCardData[]>([])
+  const [flyingCards, setFlyingCards] = useState<Array<{ card: TarotCardData; slot: number }>>([])
+  const [isCompleting, setIsCompleting] = useState(false)
+  const [rollDirection, setRollDirection] = useState<-1 | 0 | 1>(0)
+
+  useEffect(() => {
+    const originalOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+
+    return () => {
+      document.body.style.overflow = originalOverflow
+    }
+  }, [])
+
+  const move = (direction: -1 | 1, selected = selectedCards) => {
+    if (isCompleting) return
+    setActiveIndex((current) => {
+      let next = current
+      for (let step = 0; step < deck.length; step += 1) {
+        next = (next + direction + deck.length) % deck.length
+        if (!selected.some((card) => card.id === deck[next].id)) {
+          setRollDirection(direction)
+          window.setTimeout(() => setRollDirection(0), 520)
+          return next
+        }
+      }
+      return current
+    })
+  }
+
+  const selectActiveCard = () => {
+    if (isCompleting) return
+
+    const card = deck[activeIndex]
+    if (selectedCards.some((selected) => selected.id === card.id)) return
+
+    const nextSelected = [...selectedCards, card]
+    const slot = selectedCards.length
+    setSelectedCards(nextSelected)
+    setFlyingCards((current) => [...current, { card, slot }])
+
+    if (nextSelected.length >= selectedCount) {
+      window.setTimeout(() => {
+        setIsCompleting(true)
+        const finalSequenceMs = 700 + (selectedCount - 1) * 140 + 1700 + 260
+        window.setTimeout(() => onComplete?.(nextSelected), finalSequenceMs)
+      }, 1120)
+    } else {
+      move(1, nextSelected)
+    }
+  }
+
+  const handleCardClick = (index: number) => {
+    if (isCompleting) return
+    if (index !== activeIndex) {
+      setActiveIndex(index)
+      return
+    }
+
+    selectActiveCard()
+  }
+
+  return (
+    <>
+      <div className="min-h-[650px]" />
+      <div
+        className={`deck-pool-overlay fixed inset-0 z-[120] overflow-hidden bg-[#050504]/38 backdrop-blur-[2px] ${
+          isCompleting ? 'deck-pool-complete' : ''
+        }`}
+        onWheel={(event) => {
+          event.preventDefault()
+          event.stopPropagation()
+          if (Math.abs(event.deltaY) > 12) move(event.deltaY > 0 ? 1 : -1)
+        }}
+      >
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_46%,rgba(238,231,219,0.09),transparent_34%),linear-gradient(180deg,rgba(0,0,0,0.16),rgba(0,0,0,0.42))]" />
+
+        <div
+          className={`absolute left-1/2 top-[49%] h-[390px] w-[min(1040px,92vw)] -translate-x-1/2 -translate-y-1/2 deck-pool-stage ${
+            rollDirection < 0 ? 'is-rolling-left' : rollDirection > 0 ? 'is-rolling-right' : ''
+          }`}
+        >
+          <div className="absolute bottom-[-38px] left-1/2 h-[130px] w-[78%] -translate-x-1/2 rounded-[50%] border border-white/10 border-t-white/20 opacity-70" />
+          <div className="absolute bottom-[-8px] left-1/2 h-px w-[86%] -translate-x-1/2 bg-gradient-to-r from-transparent via-white/18 to-transparent" />
+
+          {deck.map((card, index) => {
+            const offset = getOffset(index, activeIndex, deck.length)
+            const distance = Math.abs(offset)
+            const isVisible = distance <= 8
+            const isSelected = selectedCards.some((selected) => selected.id === card.id)
+            const arcAngle = offset * 15
+            const arcRadians = (arcAngle * Math.PI) / 180
+            const x = Math.sin(arcRadians) * 430
+            const y = distance === 0 ? -28 : 8 + distance * 9 + (Math.abs(offset) % 2) * 4
+            const z = Math.cos(arcRadians) * 360 - 140
+            const rotateY = arcAngle * -1.08
+            const rotateX = distance === 0 ? 0 : Math.min(16, distance * 2.2)
+            const scale = Math.max(0.46, 1 - distance * 0.07)
+            const opacity = !isVisible ? 0 : isSelected ? 0.22 : Math.max(0.18, 1 - distance * 0.13)
+
+            return (
+              <div
+                key={card.id}
+                className="deck-pool-card-enter"
+                style={
+                  {
+                    '--enter-delay': `${Math.min(distance, 7) * 0.045 + index * 0.012}s`,
+                    zIndex: 200 - distance,
+                  } as React.CSSProperties
+                }
+              >
+                <button
+                  type="button"
+                  aria-label={`选择${card.zhName}`}
+                  onClick={() => handleCardClick(index)}
+                  className={`deck-pool-card ${index === activeIndex ? 'is-active' : ''} ${
+                    isSelected ? 'is-selected' : ''
+                  } ${!isVisible ? 'is-offstage' : ''}`}
+                  style={
+                    {
+                      '--x': `${x}px`,
+                      '--y': `${y}px`,
+                      '--z': `${z}px`,
+                      '--ry': `${rotateY}deg`,
+                      '--rx': `${rotateX}deg`,
+                      '--scale': scale,
+                      '--opacity': opacity,
+                    } as React.CSSProperties
+                  }
+                >
+                  <TarotCard card={card} isFlipped={false} />
+                </button>
+              </div>
+            )
+          })}
+        </div>
+
+        {flyingCards.map(({ card, slot }) => {
+          const centerOffset = (selectedCount - 1) / 2
+          const slotX = (centerOffset - slot) * 148
+
+          return (
+            <div
+              key={`${card.id}-${slot}`}
+              className="selected-flight-card"
+              style={
+                {
+                  '--slot-x': `${slotX}px`,
+                  '--slot-delay': `${slot * 0.03}s`,
+                } as React.CSSProperties
+              }
+            >
+              <TarotCard card={card} isFlipped={false} />
+            </div>
+          )
+        })}
+
+        {isCompleting &&
+          selectedCards.map((card, index) => {
+            const columns = selectedCount > 5 ? 5 : selectedCount
+            const row = Math.floor(index / columns)
+            const column = index % columns
+            const finalX = ((columns - 1) / 2 - column) * 190
+            const finalY = row * 230 - (selectedCount > 5 ? 90 : 0)
+            const finalRotate = ((index % 5) - 2) * -2.4
+
+            return (
+              <div
+                key={`final-${card.id}-${index}`}
+                className="final-arrange-card"
+                style={
+                  {
+                    '--final-x': `${finalX}px`,
+                    '--final-y': `${finalY}px`,
+                    '--final-rotate': `${finalRotate}deg`,
+                    animationDelay: `${0.7 + index * 0.14}s`,
+                    zIndex: 640 + index,
+                  } as React.CSSProperties
+                }
+              >
+                <TarotCard card={card} />
+              </div>
+            )
+          })}
+
+        <button
+          type="button"
+          onClick={() => move(-1)}
+          className="deck-pool-nav left-[5vw]"
+          aria-label="上一张牌"
+        >
+          上一张
+        </button>
+        <button
+          type="button"
+          onClick={() => move(1)}
+          className="deck-pool-nav right-[5vw]"
+          aria-label="下一张牌"
+        >
+          下一张
+        </button>
+
+        <div className="absolute bottom-12 left-1/2 w-full max-w-2xl -translate-x-1/2 px-6 text-center">
+          <p className="text-[11px] tracking-[0.34em] text-[#eee7db]/36">从牌池中选择</p>
+          <p className="mt-3 text-sm leading-7 text-[#eee7db]/56">
+            {'\u5de6\u53f3\u6eda\u52a8\u724c\u6c60\uff0c\u5c06\u60f3\u62bd\u7684\u724c\u79fb\u5230\u4e2d\u592e\u540e\u70b9\u51fb\u3002\u5df2\u9009 '}
+            {selectedCards.length} / {selectedCount}
+          </p>
+          <div className="mx-auto mt-5 flex max-w-md justify-center gap-3">
+            {Array.from({ length: selectedCount }).map((_, index) => (
+              <span
+                key={index}
+                className={`selected-slot-line h-px w-12 ${
+                  index < selectedCards.length ? 'bg-[#eee7db]/70' : 'bg-white/16'
+                }`}
+              />
+            ))}
+          </div>
+        </div>
+      </div>
+    </>
+  )
+}

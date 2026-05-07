@@ -1,0 +1,490 @@
+'use client'
+
+import { useEffect, useRef, useState } from 'react'
+import Link from 'next/link'
+import { majorArcana, type TarotCard as TarotCardData } from '@/data/tarotCards'
+import { spreads } from '@/data/spreads'
+import {
+  cardRelationHints,
+  readingProfiles,
+  tarotReadingPrinciples,
+  type ReadingProfileKey,
+} from '@/data/readingProfiles'
+import { cardDepth, type CardDepthKey } from '@/data/cardDepth'
+import { ShuffleAnimation } from '@/components/ShuffleAnimation'
+import { TarotCard } from '@/components/TarotCard'
+
+type Spread = keyof typeof spreads
+type ReadingType = ReadingProfileKey
+
+interface DrawnCard extends TarotCardData {
+  position: string
+  isReversed: boolean
+}
+
+const text = {
+  title: '把问题放到桌面上',
+  question: '你想问什么',
+  questionPlaceholder: '写下一个具体、开放的问题',
+  spread: '选择牌阵',
+  drawing: '抽牌中',
+  start: '开始抽牌',
+  emptyHint: '牌还在背面。当你准备好，它们会在这片桌面上展开。',
+  result: '牌面',
+  reset: '重新占卜',
+  upright: '正位',
+  reversed: '逆位',
+  reading: '解读',
+  noReading: '没有生成到解读，请稍后再试。',
+  error: '抱歉，生成解读时出现错误。请检查 API Key 或稍后重试。',
+}
+
+const getCurrentDate = () =>
+  new Intl.DateTimeFormat('zh-CN', {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+    timeZone: 'Asia/Shanghai',
+  }).format(new Date())
+
+export default function Reading() {
+  const [question, setQuestion] = useState('')
+  const [contextNote, setContextNote] = useState('')
+  const [readingType, setReadingType] = useState<ReadingType>('general')
+  const [spread, setSpread] = useState<Spread>('three-card')
+  const [isDrawing, setIsDrawing] = useState(false)
+  const [drawnCards, setDrawnCards] = useState<DrawnCard[]>([])
+  const [reading, setReading] = useState('')
+  const [isLoadingReading, setIsLoadingReading] = useState(false)
+  const resultRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (drawnCards.length === 0 || isDrawing) return
+
+    const timer = window.setTimeout(() => {
+      resultRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    }, 120)
+
+    return () => window.clearTimeout(timer)
+  }, [drawnCards.length, isDrawing])
+
+  const handleDraw = async () => {
+    if (!question.trim()) return
+
+    setIsDrawing(true)
+    setDrawnCards([])
+    setReading('')
+  }
+
+  const handleCardsSelected = (cards: TarotCardData[]) => {
+    const drawn = cards.map((card, index) => ({
+      ...card,
+      position: spreads[spread].positions[index],
+      isReversed: Math.random() > 0.5,
+    }))
+
+    setDrawnCards(drawn)
+    setIsDrawing(false)
+    generateReading(drawn, question)
+  }
+
+  const generateReading = async (cards: DrawnCard[], q: string) => {
+    setIsLoadingReading(true)
+    const currentDate = getCurrentDate()
+    const profile = readingProfiles[readingType]
+
+    const prompt = `你是一位经验丰富的塔罗解读师，说话简洁犀利、一针见血。请全程使用简体中文回答，不要夹杂英文。
+
+语言风格要求（非常重要）：
+- 适当使用塔罗专业术语（如：能量、原型、周期、显化、阴影、投射等），但不要堆砌术语。
+- 每句话都用大白话说清楚，像朋友直白地告诉你现状，不要用生涩、学术化、文艺腔的语句。
+- 表达要犀利、直白、不绕弯子，一句话能说清的不要用三句。
+- 少用"或许""可能""某种程度上"这种模棱两可的词，该肯定就肯定。
+- 不要写散文式的铺陈，直接给结论和建议。
+
+当前日期：${currentDate}。所有“今年、明年、最近、未来”等相对时间，都必须以这个日期为准。
+重要要求：如果用户说“今年”，请明确理解为当前日期所在的公历年份，不要默认 2024 或任何旧年份。涉及年份时，请直接写出具体年份。
+
+测算类型：${profile.name}
+本类型解读侧重点：${profile.prompt}
+建议输出结构：${profile.sections.join(' / ')}
+
+塔罗解读原则：
+${tarotReadingPrinciples.map((item) => `- ${item}`).join('\n')}
+
+牌面关系提示：
+${cardRelationHints.map((item) => `- ${item}`).join('\n')}
+
+用户问题：${q}
+用户补充背景：${contextNote.trim() || '用户没有补充背景，请根据问题本身和牌面谨慎解读。'}
+牌阵：${spreads[spread].name}
+
+抽到的牌：
+${cards
+  .map(
+    (card) => {
+      const depth = cardDepth[card.id as CardDepthKey]
+
+      return `- ${card.position}：${card.zhName}（${card.isReversed ? text.reversed : text.upright}），关键词：${card.keywords.join('、')}，牌义：${
+        card.isReversed ? card.reversed : card.upright
+      }，深层原型：${depth?.archetype ?? '无'}，行动建议：${depth?.advice ?? '结合牌位谨慎判断'}，时间倾向：${depth?.timing ?? '不做绝对时间判断'}`
+    }
+  )
+  .join('\n')}
+
+请包含：每张牌在对应位置的含义、牌与牌之间的关系、对用户当下问题的实际建议。请结合”测算类型”调整重点，不要泛泛而谈。记住：用大白话说人话，犀利直白，不写散文。`
+
+    try {
+      const response = await fetch('https://api.deepseek.com/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${process.env.NEXT_PUBLIC_DEEPSEEK_API_KEY}`,
+        },
+        body: JSON.stringify({
+          model: 'deepseek-chat',
+          messages: [{ role: 'user', content: prompt }],
+          max_tokens: 1900,
+        }),
+      })
+
+      if (!response.ok) {
+        throw new Error(`DeepSeek request failed: ${response.status}`)
+      }
+
+      const data = await response.json()
+      setReading(data.choices?.[0]?.message?.content ?? text.noReading)
+    } catch (error) {
+      setReading(text.error)
+    } finally {
+      setIsLoadingReading(false)
+    }
+  }
+
+  const resetReading = () => {
+    setDrawnCards([])
+    setReading('')
+    setQuestion('')
+    setContextNote('')
+  }
+
+  const startFollowUpReading = () => {
+    setDrawnCards([])
+    setReading('')
+  }
+
+  const showFloatingDeck = !isDrawing && drawnCards.length === 0
+
+  return (
+    <>
+      {showFloatingDeck && (
+        <div className="floating-deck-pool" aria-hidden="true">
+          <div className="floating-deck-orbit" />
+          <div className="floating-deck-card floating-deck-card-left">
+            <TarotCard card={majorArcana[17]} isFlipped={false} />
+          </div>
+          <div className="floating-deck-card floating-deck-card-right">
+            <TarotCard card={majorArcana[18]} isFlipped={false} />
+          </div>
+          <div className="floating-deck-caption">
+            <p className="text-[11px] tracking-[0.3em] text-[#eee7db]/28">牌池未启封</p>
+            <p className="mt-3 text-sm leading-7 text-[#eee7db]/42">{text.emptyHint}</p>
+          </div>
+        </div>
+      )}
+
+      <div className="reading-arrival min-h-screen overflow-hidden bg-[#080807] text-[#eee7db]">
+      <div className="fixed inset-0 pointer-events-none bg-[radial-gradient(circle_at_50%_12%,rgba(245,232,205,0.055),transparent_31%),radial-gradient(circle_at_82%_78%,rgba(143,107,61,0.08),transparent_28%),linear-gradient(180deg,#11100e_0%,#080807_48%,#050504_100%)]" />
+      <div className="fixed left-[39%] top-24 h-[72vh] w-px bg-gradient-to-b from-transparent via-white/[0.045] to-transparent max-lg:hidden" />
+
+      <div className="relative z-10">
+        <header className="mx-auto flex h-20 max-w-7xl items-center justify-between px-5">
+          <Link href="/" className="font-serif text-lg tracking-[0.28em] text-[#f5ead8]">
+            塔罗
+          </Link>
+          <div className="hidden text-[11px] tracking-[0.28em] text-[#eee7db]/34 sm:block">
+            开放式占卜
+          </div>
+        </header>
+
+        <main className="mx-auto max-w-[1500px] px-5 pb-20 pt-6 md:px-8">
+          <section
+            className={`grid gap-16 lg:items-start xl:gap-24 ${
+              drawnCards.length > 0 && !isDrawing
+                ? 'lg:grid-cols-1'
+                : 'lg:grid-cols-[minmax(280px,440px)_minmax(0,1fr)]'
+            }`}
+          >
+            <aside className={`${drawnCards.length > 0 && !isDrawing ? 'hidden' : 'lg:sticky lg:top-10'}`}>
+              <div className="max-w-[420px]">
+                <p className="text-[11px] tracking-[0.36em] text-[#d8c8aa]/45">问题</p>
+                <h1 className="mt-6 font-serif text-[46px] leading-[0.98] text-[#f4ead9] md:text-[56px]">
+                  {text.title}
+                </h1>
+                <p className="mt-7 max-w-sm text-sm leading-8 text-[#eee7db]/42">{text.emptyHint}</p>
+
+                <div className="mt-14 space-y-10">
+                  <div>
+                    <label className="mb-3 block text-xs tracking-[0.2em] text-[#eee7db]/38">{text.question}</label>
+                    <textarea
+                      value={question}
+                      onChange={(event) => setQuestion(event.target.value)}
+                      placeholder={readingProfiles[readingType].placeholder}
+                      className="h-40 w-full resize-none border-0 border-b border-white/[0.14] bg-transparent px-0 py-3 text-[17px] leading-8 text-[#f4ead9] placeholder:text-[#eee7db]/22 outline-none transition focus:border-[#eee7db]/46"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="mb-3 block text-xs tracking-[0.2em] text-[#eee7db]/38">背景补充</label>
+                    <textarea
+                      value={contextNote}
+                      onChange={(event) => setContextNote(event.target.value)}
+                      placeholder="可写现状、时间范围、对方状态、选项 A/B，留空也可以"
+                      className="h-24 w-full resize-none border-0 border-b border-white/[0.1] bg-transparent px-0 py-3 text-sm leading-7 text-[#eee7db]/72 placeholder:text-[#eee7db]/20 outline-none transition focus:border-[#eee7db]/38"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="mb-4 block text-xs tracking-[0.2em] text-[#eee7db]/38">测算类型</label>
+                    <div className="grid grid-cols-2 gap-x-3 gap-y-2">
+                      {Object.entries(readingProfiles).map(([key, value]) => (
+                        <button
+                          key={key}
+                          type="button"
+                          onClick={() => setReadingType(key as ReadingType)}
+                          className={`border px-3 py-2 text-left text-xs tracking-[0.12em] transition ${
+                            readingType === key
+                              ? 'border-[#f4ead9]/76 bg-[#f4ead9]/10 text-[#f4ead9]'
+                              : 'border-white/[0.08] text-[#eee7db]/42 hover:border-white/24 hover:text-[#eee7db]/76'
+                          }`}
+                        >
+                          {value.shortName}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="mb-4 block text-xs tracking-[0.2em] text-[#eee7db]/38">{text.spread}</label>
+                    <div className="space-y-5">
+                      {Object.entries(spreads).map(([key, value]) => (
+                        <button
+                          key={key}
+                          onClick={() => setSpread(key as Spread)}
+                          className={`block border-b pb-3 text-left transition ${
+                            spread === key
+                              ? 'border-[#eee7db] text-[#f4ead9]'
+                              : 'border-white/0 text-[#eee7db]/43 hover:border-white/20 hover:text-[#eee7db]/78'
+                          }`}
+                        >
+                          <span className="block font-serif text-2xl">{value.name}</span>
+                          <span className="mt-1 block text-[11px] tracking-[0.14em] text-current/45">
+                            {value.positions.length} 张牌 / {value.subtitle}
+                          </span>
+                          <span className="mt-2 block text-[11px] leading-5 tracking-[0.08em] text-current/34">
+                            适合：{value.bestFor.join('、')}
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-6 pt-6">
+                    <button
+                      onClick={handleDraw}
+                      disabled={!question.trim() || isDrawing}
+                      className="group relative px-0 py-4 text-sm font-semibold tracking-[0.22em] text-[#f4ead9] transition disabled:cursor-not-allowed disabled:text-white/22"
+                    >
+                      <span>{isDrawing ? text.drawing : text.start}</span>
+                      <span className="absolute bottom-2 left-0 h-px w-full origin-left scale-x-100 bg-[#f4ead9]/72 transition group-hover:scale-x-75 group-disabled:bg-white/20" />
+                    </button>
+                    {drawnCards.length > 0 && (
+                      <button
+                        onClick={resetReading}
+                        className="text-xs tracking-[0.18em] text-[#eee7db]/38 transition hover:text-[#eee7db]/76"
+                      >
+                        {text.reset}
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </aside>
+
+            <section className="min-w-0 pt-6 lg:pt-14">
+              {isDrawing && (
+                <ShuffleAnimation selectedCount={spreads[spread].positions.length} onComplete={handleCardsSelected} />
+              )}
+
+              {!isDrawing && !drawnCards.length && (
+                <div className="relative min-h-[760px] lg:min-h-[calc(100vh-8rem)]">
+                  <div className="absolute left-1/2 top-[43%] h-px w-[90%] -translate-x-1/2 bg-gradient-to-r from-transparent via-white/[0.115] to-transparent lg:left-auto lg:right-0 lg:w-[48%] lg:translate-x-0" />
+
+                  <div className="mx-auto mt-20 h-[390px] w-full max-w-[560px] lg:hidden">
+                    <div className="relative h-full">
+                      <div className="absolute left-1/2 top-1/2 h-[390px] w-[252px] -translate-x-[78%] -translate-y-1/2 rotate-[-8deg] opacity-90">
+                        <TarotCard card={majorArcana[17]} isFlipped={false} />
+                      </div>
+                      <div className="absolute left-1/2 top-1/2 h-[390px] w-[252px] -translate-x-[22%] -translate-y-1/2 rotate-[7deg] opacity-95">
+                        <TarotCard card={majorArcana[18]} isFlipped={false} />
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="absolute bottom-16 left-1/2 w-full max-w-xl -translate-x-1/2 text-center lg:hidden">
+                    <p className="text-[11px] tracking-[0.3em] text-[#eee7db]/28">牌池未启封</p>
+                    <p className="mt-3 text-sm leading-7 text-[#eee7db]/42">{text.emptyHint}</p>
+                  </div>
+                </div>
+              )}
+
+              {!isDrawing && drawnCards.length > 0 && (
+                <div ref={resultRef} className="space-y-24">
+                  <div>
+                    <div className="mb-14 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+                      <div>
+                        <p className="text-[11px] tracking-[0.3em] text-[#eee7db]/30">{spreads[spread].name}</p>
+                        <h2 className="mt-2 font-serif text-5xl text-[#f4ead9]">{text.result}</h2>
+                      </div>
+                    </div>
+
+                    <div className="relative min-h-[520px]">
+                      <div className="absolute left-1/2 top-[46%] h-px w-[96%] -translate-x-1/2 bg-gradient-to-r from-transparent via-white/[0.09] to-transparent" />
+                      <div className="reading-spread-layout">
+                        {drawnCards.map((card, index) => (
+                          <div
+                            key={`${card.id}-${index}`}
+                            className="animate-result-card reading-spread-item"
+                            style={{ animationDelay: `${index * 0.1}s` }}
+                          >
+                            <div className="mb-5 flex items-center justify-between text-xs text-[#eee7db]/38">
+                              <span className="tracking-[0.14em]">{card.position}</span>
+                              <span className="tracking-[0.18em]">{card.isReversed ? text.reversed : text.upright}</span>
+                            </div>
+                            <div className="mx-auto h-[390px] w-[252px]">
+                              <TarotCard card={card} isReversed={card.isReversed} />
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="w-full">
+                    <div className="flex items-center justify-between gap-4">
+                      <h3 className="font-serif text-4xl text-[#f4ead9]">{text.reading}</h3>
+                      {isLoadingReading && (
+                        <span className="text-xs tracking-[0.2em] text-[#eee7db]/32">生成中</span>
+                      )}
+                    </div>
+
+                    {isLoadingReading && (
+                      <div className="mt-6 h-px w-full overflow-hidden bg-white/[0.08]">
+                        <div className="h-full w-1/3 animate-reading-line bg-[#eee7db]/55" />
+                      </div>
+                    )}
+
+                    {reading && (
+                      <p className="mt-9 w-full whitespace-pre-line text-[17px] leading-10 text-[#eee7db]/68">{reading}</p>
+                    )}
+                  </div>
+
+                  <section className="relative w-full overflow-hidden py-12">
+                    {/* 分隔线 + 装饰 */}
+                    <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#f4ead9]/24 to-transparent" />
+                    <div className="pointer-events-none absolute left-1/2 top-0 h-48 w-px bg-gradient-to-b from-[#f4ead9]/12 to-transparent" />
+
+                    <div className="relative">
+                      {/* 顶部标签行 */}
+                      <div className="flex items-center gap-4 text-[11px] tracking-[0.3em] text-[#eee7db]/28">
+                        <span>继续探索</span>
+                        <span className="h-px w-12 bg-[#eee7db]/16" />
+                        <span>{spreads[spread].name} · {spreads[spread].positions.length}张</span>
+                      </div>
+
+                      {/* 主标题 */}
+                      <h3 className="mt-5 font-serif text-4xl leading-tight text-[#f4ead9] md:text-5xl">
+                        换一个问题，<br className="sm:hidden" />重新入牌池
+                      </h3>
+
+                      {/* 类型选择器 */}
+                      <div className="mt-8 flex flex-wrap items-center">
+                        {Object.entries(readingProfiles).map(([key, value], index) => (
+                          <span key={key} className="flex items-center">
+                            {index > 0 && (
+                              <span className="mx-5 block h-4 w-px bg-[#eee7db]/35" />
+                            )}
+                            <button
+                              type="button"
+                              onClick={() => setReadingType(key as ReadingType)}
+                              className={`relative py-1.5 text-[11px] tracking-[0.16em] transition active:scale-[0.95] ${
+                                readingType === key
+                                  ? 'text-[#f4ead9]'
+                                  : 'text-[#eee7db]/32 hover:text-[#eee7db]/68 active:text-[#eee7db]/82'
+                              }`}
+                            >
+                              {value.shortName}
+                              {readingType === key && (
+                                <span className="absolute bottom-0 left-1/2 h-px w-[60%] -translate-x-1/2 bg-[#f4ead9]/65" />
+                              )}
+                            </button>
+                          </span>
+                        ))}
+                      </div>
+
+                      {/* 主体：问题输入 + 背景补充 + CTA */}
+                      <div className="mt-10 grid gap-10 lg:grid-cols-[1fr_auto] lg:items-end">
+                        <div className="space-y-6">
+                          {/* 问题输入 */}
+                          <div className="group relative">
+                            <div className="pointer-events-none absolute -left-4 top-0 h-full w-px bg-gradient-to-b from-transparent via-[#f4ead9]/36 to-transparent opacity-0 transition-opacity group-focus-within:opacity-100" />
+                            <textarea
+                              value={question}
+                              onChange={(event) => setQuestion(event.target.value)}
+                              placeholder={readingProfiles[readingType].placeholder}
+                              className="h-28 w-full resize-none border-0 bg-transparent px-0 py-1 text-[20px] leading-9 text-[#f4ead9] placeholder:text-[#eee7db]/20 outline-none md:text-[24px]"
+                            />
+                            <div className="h-px w-full bg-white/[0.08]">
+                              <div className="h-full w-1/3 origin-left scale-x-0 bg-[#f4ead9]/60 transition-transform duration-500 group-focus-within:scale-x-100" />
+                            </div>
+                          </div>
+
+                          {/* 背景补充 - 更轻量 */}
+                          <textarea
+                            value={contextNote}
+                            onChange={(event) => setContextNote(event.target.value)}
+                            placeholder="补充背景（选填）— 现状、时间范围、对方状态或选项差异"
+                            className="h-12 w-full resize-none border-0 bg-transparent px-0 text-sm leading-7 text-[#eee7db]/48 placeholder:text-[#eee7db]/18 outline-none transition focus:text-[#eee7db]/68 focus:placeholder:text-[#eee7db]/24"
+                          />
+                        </div>
+
+                        {/* CTA 按钮组 */}
+                        <div className="flex flex-col gap-4 min-[480px]:flex-row lg:flex-col lg:items-stretch">
+                          <button
+                            onClick={startFollowUpReading}
+                            disabled={!question.trim()}
+                            className="group flex min-h-[56px] items-center justify-between gap-8 bg-[#f4ead9] px-7 text-sm font-semibold tracking-[0.2em] text-[#17110b] shadow-[0_18px_55px_rgba(244,234,217,0.12)] transition hover:bg-white hover:shadow-[0_24px_70px_rgba(244,234,217,0.18)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#f4ead9] disabled:cursor-not-allowed disabled:bg-white/10 disabled:text-white/20 disabled:shadow-none"
+                          >
+                            <span>进入牌池</span>
+                            <span className="text-lg leading-none transition-transform group-hover:translate-x-1.5 group-disabled:translate-x-0">→</span>
+                          </button>
+                          <button
+                            onClick={resetReading}
+                            className="min-h-[44px] text-xs tracking-[0.18em] text-[#eee7db]/32 transition hover:text-[#eee7db]/72 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#f4ead9]/50"
+                          >
+                            清空并重新开始
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </section>
+                </div>
+              )}
+            </section>
+          </section>
+        </main>
+      </div>
+      </div>
+    </>
+  )
+}
