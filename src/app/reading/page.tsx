@@ -194,7 +194,7 @@ ${cards
       )}
 
       <div className="reading-arrival min-h-screen overflow-hidden bg-[#080807] text-[#eee7db]">
-      <div className="fixed inset-0 pointer-events-none bg-[radial-gradient(circle_at_50%_12%,rgba(245,232,205,0.055),transparent_31%),radial-gradient(circle_at_82%_78%,rgba(143,107,61,0.08),transparent_28%),linear-gradient(180deg,#11100e_0%,#080807_48%,#050504_100%)]" />
+      <div className="fixed inset-0 pointer-events-none bg-[linear-gradient(180deg,#0e0c09_0%,#080807_48%,#050504_100%)]" />
       <div className="fixed left-[39%] top-24 h-[72vh] w-px bg-gradient-to-b from-transparent via-white/[0.045] to-transparent max-lg:hidden" />
 
       <div className="relative z-10">
