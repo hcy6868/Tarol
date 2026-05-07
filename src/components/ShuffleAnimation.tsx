@@ -107,9 +107,9 @@ export const ShuffleAnimation: React.FC<ShuffleAnimationProps> = ({
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_46%,rgba(238,231,219,0.09),transparent_34%),linear-gradient(180deg,rgba(0,0,0,0.16),rgba(0,0,0,0.42))]" />
 
         <div
-          className={`absolute left-1/2 top-[49%] h-[390px] w-[min(1040px,92vw)] -translate-x-1/2 -translate-y-1/2 deck-pool-stage ${
+          className="fixed left-1/2 top-1/2 h-[390px] w-[min(1040px,92vw)] -translate-x-1/2 -translate-y-1/2 z-[121] deck-pool-stage ${
             rollDirection < 0 ? 'is-rolling-left' : rollDirection > 0 ? 'is-rolling-right' : ''
-          }`}
+          }"
         >
           <div className="absolute bottom-[-38px] left-1/2 h-[130px] w-[78%] -translate-x-1/2 rounded-[50%] border border-white/10 border-t-white/20 opacity-70" />
           <div className="absolute bottom-[-8px] left-1/2 h-px w-[86%] -translate-x-1/2 bg-gradient-to-r from-transparent via-white/18 to-transparent" />
