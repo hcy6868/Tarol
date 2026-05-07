@@ -169,6 +169,7 @@ ${cards
   }
 
   const resetReading = () => {
+    setIsDrawing(false)
     setDrawnCards([])
     setReading('')
     setQuestion('')
