@@ -102,9 +102,8 @@ select:focus {
 
 .card-back-bg__inner {
   position: absolute;
-  inset: 3vw;
+  inset: 0;
   border: 1px solid rgba(190, 165, 115, 0.32);
-  border-radius: 2vw;
 }
 
 .card-back-bg__corner {
