@@ -60,10 +60,8 @@ export const ShuffleAnimation: React.FC<ShuffleAnimationProps> = ({
     })
   }
 
-  const selectActiveCard = () => {
+  const selectCard = (card: TarotCardData) => {
     if (isCompleting) return
-
-    const card = deck[activeIndex]
     if (selectedCards.some((selected) => selected.id === card.id)) return
 
     const nextSelected = [...selectedCards, card]
@@ -77,9 +75,30 @@ export const ShuffleAnimation: React.FC<ShuffleAnimationProps> = ({
         const finalSequenceMs = 700 + (selectedCount - 1) * 140 + 1700 + 260
         window.setTimeout(() => onComplete?.(nextSelected), finalSequenceMs)
       }, 1120)
-    } else {
-      move(1, nextSelected)
     }
+  }
+
+  const selectActiveCard = () => {
+    if (isCompleting) return
+    const card = deck[activeIndex]
+    selectCard(card)
+    if (selectedCards.length + 1 < selectedCount) {
+      move(1, [...selectedCards, card])
+    }
+  }
+
+  const autoDraw = () => {
+    if (isCompleting) return
+    const candidates = deck.filter((card) => !selectedCards.some((s) => s.id === card.id))
+    const shuffled = [...candidates].sort(() => Math.random() - 0.5)
+    const picks = shuffled.slice(0, selectedCount - selectedCards.length)
+
+    picks.forEach((card, i) => {
+      window.setTimeout(() => {
+        setActiveIndex(deck.indexOf(card))
+        selectCard(card)
+      }, i * 320)
+    })
   }
 
   const handleCardClick = (index: number) => {
@@ -105,6 +124,15 @@ export const ShuffleAnimation: React.FC<ShuffleAnimationProps> = ({
         }}
       >
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_46%,rgba(238,231,219,0.09),transparent_34%),linear-gradient(180deg,rgba(0,0,0,0.16),rgba(0,0,0,0.42))]" />
+
+        <button
+          type="button"
+          onClick={autoDraw}
+          disabled={isCompleting}
+          className="absolute left-1/2 top-[15vh] -translate-x-1/2 z-[130] text-xs tracking-[0.2em] text-[#d8b46f]/60 hover:text-[#d8b46f] transition-colors disabled:opacity-20"
+        >
+          一键抽取
+        </button>
 
         <div
           className="fixed left-1/2 bottom-[30vh] h-[390px] w-[min(1040px,92vw)] -translate-x-1/2 z-[121] deck-pool-stage ${
