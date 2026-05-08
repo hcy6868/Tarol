@@ -107,11 +107,11 @@ export function CardGenerator({ imageUrl, readingText }: CardGeneratorProps) {
   )
 }
 
-/** 从解读中提取 🔮 行动建议，至多2句，给卡片用 */
+/** 从解读中提取 ✨ 近期提示，至多2句 */
 function extractCardText(fullText: string): string {
-  const match = fullText.match(/🔮[^]*$/)
+  const match = fullText.match(/✨[^]*(?=🔮|$)/)
   if (match) {
-    const text = match[0].replace(/^🔮\s*行动建议\s*/i, '').trim()
+    const text = match[0].replace(/^✨\s*近期提示\s*/i, '').trim()
     const sentences = text.split(/[。！？]/).filter(Boolean).slice(0, 2)
     if (sentences.length) return sentences.join('。') + '。'
   }
