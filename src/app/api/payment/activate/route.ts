@@ -28,7 +28,7 @@ export async function POST(request: Request) {
 
   const order = result.data.list[0]
   const amount = parseFloat(order.total_amount)
-  const tier = amount >= 20 ? 'max' : amount >= 6 ? 'pro' : 'free'
+  const tier = amount === 20 ? 'max' : amount === 6 ? 'pro' : 'free'
   const expiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString()
 
   const adminClient = createSupabaseClient(
