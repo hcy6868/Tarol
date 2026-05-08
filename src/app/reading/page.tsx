@@ -93,6 +93,8 @@ export default function Reading() {
     setDrawnCards(drawn)
     setIsDrawing(false)
     generateReading(drawn, question)
+    setQuestion('')
+    setContextNote('')
   }
 
   const generateReading = async (cards: DrawnCard[], q: string) => {
@@ -484,7 +486,7 @@ ${cards
                         {/* CTA 按钮组 */}
                         <div className="flex flex-col gap-4 min-[480px]:flex-row lg:flex-col lg:items-stretch">
                           <button
-                            onClick={startFollowUpReading}
+                            onClick={handleDraw}
                             disabled={!question.trim()}
                             className="group flex min-h-[56px] items-center justify-between gap-8 bg-[#f4ead9] px-7 text-sm font-semibold tracking-[0.2em] text-[#17110b] shadow-[0_18px_55px_rgba(244,234,217,0.12)] transition hover:bg-white hover:shadow-[0_24px_70px_rgba(244,234,217,0.18)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#f4ead9] disabled:cursor-not-allowed disabled:bg-white/10 disabled:text-white/20 disabled:shadow-none"
                           >
