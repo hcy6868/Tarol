@@ -17,11 +17,12 @@ const modules = [
     available: true,
   },
   {
-    id: 'oracle',
-    icon: '🔮',
-    title: '神谕指引',
-    description: '来自宇宙的温柔提示',
-    available: false,
+    id: 'write',
+    icon: '✍️',
+    title: '灵魂书写',
+    description: '自由书写 × AI 回信，跟自己对话',
+    href: '/write',
+    available: true,
   },
   {
     id: 'dream',
