@@ -129,7 +129,7 @@ export const ShuffleAnimation: React.FC<ShuffleAnimationProps> = ({
           type="button"
           onClick={autoDraw}
           disabled={isCompleting}
-          className="absolute left-1/2 top-[15vh] -translate-x-1/2 z-[130] text-xs tracking-[0.2em] text-[#d8b46f]/60 hover:text-[#d8b46f] transition-colors disabled:opacity-20"
+          className="absolute left-1/2 z-[130] -translate-x-1/2 text-xs tracking-[0.2em] text-[#d8b46f]/60 hover:text-[#d8b46f] transition-colors disabled:opacity-20" style={{ bottom: 'calc(30vh + 410px)' }}
         >
           一键抽取
         </button>
