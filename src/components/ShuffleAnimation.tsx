@@ -119,7 +119,7 @@ export const ShuffleAnimation: React.FC<ShuffleAnimationProps> = ({
   return (
     <>
       <div
-        className={`deck-pool-overlay fixed inset-0 z-[120] overflow-hidden bg-[#050504]/38 backdrop-blur-[2px] ${
+        className={`deck-pool-overlay fixed inset-0 z-[120] overflow-hidden bg-[#050504]/70 ${
           isCompleting ? 'deck-pool-complete' : ''
         }`}
         onWheel={(event) => {
@@ -150,7 +150,8 @@ export const ShuffleAnimation: React.FC<ShuffleAnimationProps> = ({
           {deck.map((card, index) => {
             const offset = getOffset(index, activeIndex, deck.length)
             const distance = Math.abs(offset)
-            const isVisible = distance <= 8
+            const isVisible = distance <= 9
+            if (!isVisible) return null
             const isSelected = selectedCards.some((selected) => selected.id === card.id)
             const arcAngle = offset * 10
             const arcRadians = (arcAngle * Math.PI) / 180
@@ -160,7 +161,7 @@ export const ShuffleAnimation: React.FC<ShuffleAnimationProps> = ({
             const rotateY = arcAngle * -0.62
             const rotateX = distance === 0 ? 0 : Math.min(5, distance * 1.0)
             const scale = Math.max(0.56, 1 - distance * 0.055)
-            const opacity = !isVisible ? 0 : isSelected ? 0.22 : Math.max(0.18, 1 - distance * 0.13)
+            const opacity = isSelected ? 0.22 : Math.max(0.18, 1 - distance * 0.13)
 
             return (
               <div
@@ -179,15 +180,15 @@ export const ShuffleAnimation: React.FC<ShuffleAnimationProps> = ({
                   onClick={() => handleCardClick(index)}
                   className={`deck-pool-card ${index === activeIndex ? 'is-active' : ''} ${
                     isSelected ? 'is-selected' : ''
-                  } ${!isVisible ? 'is-offstage' : ''}`}
+                  }`}
                   style={
                     {
                       '--x': `${x}px`,
                       '--y': `${y}px`,
                       '--z': `${z}px`,
+                      '--scale': scale,
                       '--ry': `${rotateY}deg`,
                       '--rx': `${rotateX}deg`,
-                      '--scale': scale,
                       '--opacity': opacity,
                     } as React.CSSProperties
                   }

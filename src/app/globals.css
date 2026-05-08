@@ -205,6 +205,7 @@ select:focus {
   background: transparent;
   opacity: var(--opacity);
   cursor: pointer;
+  will-change: transform, opacity;
   transform:
     translateX(var(--x))
     translateY(var(--y))
@@ -215,7 +216,7 @@ select:focus {
   transform-style: preserve-3d;
   filter:
     brightness(calc(0.62 + var(--scale) * 0.36))
-    drop-shadow(0 34px 55px rgba(0, 0, 0, 0.62));
+    drop-shadow(0 24px 44px rgba(0, 0, 0, 0.5));
   transition:
     transform 520ms cubic-bezier(0.22, 1, 0.36, 1),
     opacity 320ms ease,
