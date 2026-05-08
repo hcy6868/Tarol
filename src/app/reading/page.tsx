@@ -52,11 +52,25 @@ const getCurrentDate = () =>
     timeZone: 'Asia/Shanghai',
   }).format(new Date())
 
+const READING_TYPE_EN: Record<string, string> = {
+  '综合运势': 'general fortune and energy flow',
+  '感情关系': 'love and relationship dynamics',
+  '事业工作': 'career and professional path',
+  '财运机会': 'wealth and financial opportunities',
+  '学业考试': 'study and academic pursuits',
+  '选择决策': 'decision-making and crossroads',
+  '自我成长': 'self-growth and inner healing',
+  '时间趋势': 'seasonal timing and future trends',
+}
+
 function buildImagePrompt(cards: DrawnCard[], profileName: string, question: string): string {
-  const cardNames = cards.map((c) => c.zhName).join('、')
+  const cardNames = cards.map((c) => c.name).join(', ')
   const isReversed = cards.some((c) => c.isReversed)
-  const mood = isReversed ? '神秘幽暗，深蓝与紫色调' : '温暖光辉，金色与月色交织'
-  return `塔罗占卜主题插画，${profileName}，核心象征：${cardNames}。${mood}，竖版构图，电影级光影，几何线条装饰，空灵梦幻氛围，留白充足`
+  const mood = isReversed
+    ? 'deep navy and indigo tones, mysterious shadows, silver moonlight, dark ambient atmosphere'
+    : 'warm golden light, soft ivory and lunar glow, luminous ethereal atmosphere'
+  const theme = READING_TYPE_EN[profileName] || profileName
+  return `Tarot illustration, ${theme}, key symbols: ${cardNames}. ${mood}, vertical portrait composition, cinematic lighting, geometric decorative lines, dreamy and elegant, negative space for text overlay, mystical fine art style`
 }
 
 const IMAGE_LIMIT_KEY = 'mysterious_daily_images'
@@ -91,6 +105,7 @@ export default function Reading() {
   const [isLoadingReading, setIsLoadingReading] = useState(false)
   const [cardImageUrl, setCardImageUrl] = useState<string | null>(null)
   const [isGeneratingImage, setIsGeneratingImage] = useState(false)
+  const [imageError, setImageError] = useState('')
   const resultRef = useRef<HTMLDivElement>(null)
   const { user, signOut } = useAuth()
   const { isMember } = useMembership()
@@ -214,6 +229,7 @@ ${cards
     if (!isMember && getTodayImageCount() >= 5) return
     setIsGeneratingImage(true)
     setCardImageUrl(null)
+    setImageError('')
     try {
       const imagePrompt = buildImagePrompt(drawnCards, readingProfiles[readingType].name, question || reading)
       const res = await fetch('/api/image/generate', {
@@ -222,11 +238,16 @@ ${cards
         body: JSON.stringify({ prompt: imagePrompt }),
       })
       const data = await res.json()
+      if (!res.ok || data.error) {
+        setImageError(data.error || `请求失败 (${res.status})`)
+        return
+      }
       if (data.imageUrl) {
         setCardImageUrl(data.imageUrl)
         if (!isMember) bumpTodayImageCount()
       }
     } catch (err) {
+      setImageError('网络错误，请稍后再试')
       console.error('Image generation failed:', err)
     } finally {
       setIsGeneratingImage(false)
@@ -478,24 +499,29 @@ ${cards
                     )}
 
                     {reading && !cardImageUrl && (
-                      <div className="mt-8 flex items-center gap-4">
-                        <button
-                          onClick={handleGenerateImage}
-                          disabled={isGeneratingImage || (!isMember && getTodayImageCount() >= 5)}
-                          className="inline-flex items-center gap-2 rounded-full border border-[#f4ead9]/25 px-6 py-3 text-sm tracking-[0.14em] text-[#f4ead9]/75 transition-all hover:border-[#f4ead9]/50 hover:text-[#f4ead9] disabled:opacity-30"
-                        >
-                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-                            <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
-                            <circle cx="8.5" cy="8.5" r="1.5" />
-                            <polyline points="21 15 16 10 5 21" />
-                          </svg>
-                          {isGeneratingImage ? '生成中...' : '生成卡片背景'}
-                        </button>
-                        {!isMember && getTodayImageCount() >= 5 && (
-                          <span className="text-xs tracking-[0.14em] text-[#eee7db]/24">今日次数已用完</span>
-                        )}
-                        {!isMember && getTodayImageCount() < 5 && (
-                          <span className="text-xs tracking-[0.14em] text-[#eee7db]/24">今日剩余 {5 - getTodayImageCount()} 次</span>
+                      <div className="mt-8 space-y-3">
+                        <div className="flex items-center gap-4">
+                          <button
+                            onClick={handleGenerateImage}
+                            disabled={isGeneratingImage || (!isMember && getTodayImageCount() >= 5)}
+                            className="inline-flex items-center gap-2 rounded-full border border-[#f4ead9]/25 px-6 py-3 text-sm tracking-[0.14em] text-[#f4ead9]/75 transition-all hover:border-[#f4ead9]/50 hover:text-[#f4ead9] disabled:opacity-30"
+                          >
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+                              <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+                              <circle cx="8.5" cy="8.5" r="1.5" />
+                              <polyline points="21 15 16 10 5 21" />
+                            </svg>
+                            {isGeneratingImage ? '生成中...' : '生成卡片背景'}
+                          </button>
+                          {!isMember && getTodayImageCount() >= 5 && (
+                            <span className="text-xs tracking-[0.14em] text-[#eee7db]/24">今日次数已用完</span>
+                          )}
+                          {!isMember && getTodayImageCount() < 5 && (
+                            <span className="text-xs tracking-[0.14em] text-[#eee7db]/24">今日剩余 {5 - getTodayImageCount()} 次</span>
+                          )}
+                        </div>
+                        {imageError && (
+                          <p className="text-xs tracking-[0.14em] text-red-400/60">{imageError}</p>
                         )}
                       </div>
                     )}
