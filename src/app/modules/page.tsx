@@ -27,7 +27,8 @@ const modules = [
     icon: '🌙',
     title: '梦境解析',
     description: '让符号说话 · 看见潜意识',
-    available: false,
+    href: '/dream',
+    available: true,
   },
   {
     id: 'zodiac',
