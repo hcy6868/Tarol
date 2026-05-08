@@ -105,9 +105,19 @@ export function MembershipModal({ open, onClose }: MembershipModalProps) {
                 ))}
               </div>
 
+              {tier.key !== currentTier && tier.key !== 'free' && (
+                <a
+                  href={process.env.NEXT_PUBLIC_AFDIAN_URL ?? 'https://afdian.com/a/H61653361'}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-5 block w-full py-3 text-center text-xs tracking-[0.16em] bg-[#f4ead9] text-[#17110b] font-medium hover:bg-white transition-colors"
+                >
+                  购买 {tier.name}
+                </a>
+              )}
               {tier.key !== currentTier && (
-                <p className="mt-6 pt-4 border-t border-white/[0.04] text-[10px] text-[#eee7db]/20 tracking-[0.06em] leading-relaxed">
-                  前往爱发电赞助后输入订单号即可激活
+                <p className="mt-4 text-[10px] text-[#eee7db]/20 tracking-[0.06em] text-center">
+                  赞助后输入订单号即可激活
                 </p>
               )}
             </div>

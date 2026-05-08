@@ -38,7 +38,7 @@ export function AuthForm({ mode }: AuthFormProps) {
         : err.message)
       setLoading(false)
     } else {
-      window.location.href = '/reading'
+      window.location.href = '/'
     }
   }
 
@@ -53,7 +53,7 @@ export function AuthForm({ mode }: AuthFormProps) {
     const { error: err } = await supabase.auth.signInWithOtp({
       email,
       options: {
-        emailRedirectTo: window.location.origin + '/auth/callback?next=/reading',
+        emailRedirectTo: window.location.origin + '/auth/callback',
       },
     })
 
