@@ -96,9 +96,9 @@ ${chartSummary}
           Authorization: `Bearer ${process.env.NEXT_PUBLIC_DEEPSEEK_API_KEY}`,
         },
         body: JSON.stringify({
-          model: 'deepseek-chat',
+          model: 'deepseek-reasoner',
           messages: [{ role: 'user', content: prompt }],
-          max_tokens: 3000,
+          max_tokens: 6000,
         }),
       })
       if (!res.ok) throw new Error(`DeepSeek request failed: ${res.status}`)
