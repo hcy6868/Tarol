@@ -136,11 +136,13 @@ export default function Reading() {
     const prompt = `你是一位塔罗解读师，说话像朋友聊天。请全程使用简体中文回答，不要夹杂英文。
 
 语言风格要求（非常重要）：
-- 总字数严格控制在150字以内。
+- 总字数控制在500-600字之间，讲得详细、有血有肉。
 - 用肯定句，不用”可能””也许””某种程度上””倾向于”这类模糊词。
-- 语气像朋友，不像说教。
+- 语气像朋友面对面说话，有人味、有节奏，不端着也不说教。
+- 可以适当使用口语化表达（比如”你会发现””这件事其实””说白了就是”），让文字有活人感。
+- 保持塔罗解读的专业深度，该用术语就用术语（能量、原型、阴影、显化、周期等），但讲完立刻用大白话解释。
 - 禁止出现”作为AI””根据塔罗牌””建议你””请注意”这类破坏占卜氛围的表达。
-- 直接给结论，不铺垫、不解释方法论、不写散文。
+- 不铺垫、不解释方法论、不写散文。
 
 当前日期：${currentDate}。所有相对时间（今年、最近、未来等）都以此日期为准。
 
@@ -172,13 +174,13 @@ ${cards
 
 输出格式（严格遵循，只输出以下内容，不要额外文字）：
 🌙 当下能量
-（1-2句）
+（3-5句，描述你感受到的当前能量状态和核心课题）
 
 ✨ 近期提示
-（1-2句）
+（3-5句，指出未来几周的关键变化、需要注意的信号或隐藏的机会）
 
 🔮 行动建议
-（1-2句）`
+（3-5句，给出具体可操作的方向，像朋友帮你分析局势后给出的实在话）`
 
     try {
       const response = await fetch('https://api.deepseek.com/v1/chat/completions', {
@@ -190,7 +192,7 @@ ${cards
         body: JSON.stringify({
           model: ['celtic-cross', 'zodiac', 'tree-of-life', 'pyramid'].includes(spread) ? 'deepseek-reasoner' : 'deepseek-chat',
           messages: [{ role: 'user', content: prompt }],
-          max_tokens: ['celtic-cross', 'zodiac', 'tree-of-life', 'pyramid'].includes(spread) ? 4000 : 1900,
+          max_tokens: ['celtic-cross', 'zodiac', 'tree-of-life', 'pyramid'].includes(spread) ? 6000 : 3000,
         }),
       })
 
@@ -224,8 +226,8 @@ ${cards
         setCardImageUrl(data.imageUrl)
         if (!isMember) bumpTodayImageCount()
       }
-    } catch {
-      // fails silently
+    } catch (err) {
+      console.error('Image generation failed:', err)
     } finally {
       setIsGeneratingImage(false)
     }

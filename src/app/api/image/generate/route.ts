@@ -25,7 +25,6 @@ export async function POST(req: Request) {
     headers: {
       Authorization: `Bearer ${apiKey}`,
       'Content-Type': 'application/json',
-      'X-DashScope-Async': 'enable',
     },
     body: JSON.stringify(body),
   })
