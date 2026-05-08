@@ -11,8 +11,10 @@ const text = {
   title: '梦境解析',
   subtitle: '描述你的梦，让符号说话',
   inputPlaceholder: '写下你记得的梦境片段——场景、人物、情绪、颜色、声音……越具体越好',
-  focusLabel: '关注方向（可选）',
+  focusLabel: '梦境情绪',
   focusPlaceholder: '比如：反复出现的梦、某个特定符号、最近的噩梦',
+  moodLabel: '梦境情绪',
+  tagLabel: '梦境类型',
   interpret: '解读梦境',
   interpreting: '解读中...',
   interpretation: '解读',
@@ -46,9 +48,23 @@ function buildDreamImagePrompt(dreamText: string): string {
   return `Surreal dream illustration inspired by: ${snippet}. Ethereal oneiric atmosphere, symbolic imagery, soft focus, luminous mist, cinematic lighting, vertical portrait composition, mystical dreamscape, painterly fine art style`
 }
 
+const moodChips = [
+  { emoji: '😨', label: '恐惧' },
+  { emoji: '😢', label: '悲伤' },
+  { emoji: '😡', label: '愤怒' },
+  { emoji: '😰', label: '焦虑' },
+  { emoji: '😊', label: '喜悦' },
+  { emoji: '😲', label: '惊讶' },
+  { emoji: '😌', label: '平静' },
+  { emoji: '🤔', label: '困惑' },
+]
+
+const dreamTags = ['噩梦', '反复梦', '坠落梦', '追逐梦', '飞行梦', '水梦', '逝者梦', '预知梦']
+
 export default function Dream() {
   const [dreamText, setDreamText] = useState('')
-  const [focus, setFocus] = useState('')
+  const [selectedMoods, setSelectedMoods] = useState<string[]>([])
+  const [selectedTags, setSelectedTags] = useState<string[]>([])
   const [interpretation, setInterpretation] = useState('')
   const [isLoadingInterpretation, setIsLoadingInterpretation] = useState(false)
   const [cardImageUrl, setCardImageUrl] = useState<string | null>(null)
@@ -62,6 +78,7 @@ export default function Dream() {
     setIsLoadingInterpretation(true)
     setInterpretation('')
     setCardImageUrl(null)
+    setImageError('')
 
     const prompt = `你是一位梦境分析师，说话像朋友聊天。请全程使用简体中文回答。
 
@@ -75,7 +92,8 @@ export default function Dream() {
 - 不铺垫、不解释方法论、不写散文。
 
 梦境内容：${dreamText.trim()}
-关注方向：${focus.trim() || '无特定方向，请全面解读'}
+${selectedMoods.length ? `情绪基调：${selectedMoods.join('、')}` : ''}
+${selectedTags.length ? `梦境类型：${selectedTags.join('、')}` : ''}
 
 输出格式（严格遵循，只输出以下内容，不要额外文字）：
 🌙 梦境氛围
@@ -176,13 +194,63 @@ export default function Dream() {
               rows={6}
               className="w-full resize-none border-0 border-b border-white/[0.08] bg-transparent px-1 py-3 text-[17px] leading-8 text-[#f4ead9] placeholder:text-[#eee7db]/22 focus:border-[#f4ead9]/35 focus:outline-none transition-colors"
             />
-            <input
-              type="text"
-              value={focus}
-              onChange={(e) => setFocus(e.target.value)}
-              placeholder={text.focusPlaceholder}
-              className="w-full border-0 border-b border-white/[0.06] bg-transparent px-1 py-2 text-sm tracking-[0.06em] text-[#eee7db]/55 placeholder:text-[#eee7db]/16 focus:border-[#f4ead9]/25 focus:outline-none transition-colors"
-            />
+
+            {/* Emotion chips */}
+            <div>
+              <p className="mb-2 text-[10px] tracking-[0.2em] text-[#eee7db]/22">{text.moodLabel}</p>
+              <div className="flex flex-wrap gap-2">
+                {moodChips.map((m) => {
+                  const active = selectedMoods.includes(m.label)
+                  return (
+                    <button
+                      key={m.label}
+                      type="button"
+                      onClick={() =>
+                        setSelectedMoods((prev) =>
+                          active ? prev.filter((s) => s !== m.label) : [...prev, m.label]
+                        )
+                      }
+                      className={`inline-flex items-center gap-1 rounded-full border px-3 py-1.5 text-xs tracking-[0.08em] transition-all ${
+                        active
+                          ? 'border-[#f4ead9]/30 bg-[#f4ead9]/8 text-[#f4ead9]'
+                          : 'border-white/[0.06] bg-transparent text-[#eee7db]/30 hover:border-white/[0.15] hover:text-[#eee7db]/55'
+                      }`}
+                    >
+                      <span className="text-sm">{m.emoji}</span>
+                      {m.label}
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
+
+            {/* Dream type tags */}
+            <div>
+              <p className="mb-2 text-[10px] tracking-[0.2em] text-[#eee7db]/22">{text.tagLabel}</p>
+              <div className="flex flex-wrap gap-2">
+                {dreamTags.map((tag) => {
+                  const active = selectedTags.includes(tag)
+                  return (
+                    <button
+                      key={tag}
+                      type="button"
+                      onClick={() =>
+                        setSelectedTags((prev) =>
+                          active ? prev.filter((s) => s !== tag) : [...prev, tag]
+                        )
+                      }
+                      className={`rounded-full border px-3 py-1.5 text-xs tracking-[0.08em] transition-all ${
+                        active
+                          ? 'border-[#f4ead9]/25 bg-[#f4ead9]/6 text-[#f4ead9]'
+                          : 'border-white/[0.05] bg-transparent text-[#eee7db]/28 hover:border-white/[0.12] hover:text-[#eee7db]/50'
+                      }`}
+                    >
+                      {tag}
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
           </div>
 
           {/* Interpret button */}

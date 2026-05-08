@@ -1,7 +1,7 @@
 'use client'
 
 import { motion } from 'framer-motion'
-import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 
 interface ModuleCardProps {
   icon: string
@@ -10,6 +10,9 @@ interface ModuleCardProps {
   href?: string
   available?: boolean
   index: number
+  leaving: boolean
+  leavingIndex: number | null
+  onNavigate: (index: number) => void
 }
 
 const cardVariant = {
@@ -21,14 +24,37 @@ const cardVariant = {
   }),
 }
 
-export function ModuleCard({ icon, title, description, href, available = true, index }: ModuleCardProps) {
+export function ModuleCard({ icon, title, description, href, available = true, index, leaving, leavingIndex, onNavigate }: ModuleCardProps) {
+  const router = useRouter()
+
+  const handleClick = (e: React.MouseEvent) => {
+    if (!available || !href) return
+    if (leaving) return
+    e.preventDefault()
+    onNavigate(index)
+    window.setTimeout(() => {
+      router.push(href)
+    }, 500)
+  }
+
+  // Determine animation state
+  let animateState: React.ComponentProps<typeof motion.div>['animate']
+  if (!leaving) {
+    animateState = 'visible'
+  } else if (leavingIndex === index) {
+    animateState = { opacity: 0, scale: 0.96, transition: { duration: 0.35, ease: [0.4, 0, 0.2, 1] as const } }
+  } else {
+    animateState = { opacity: 0, y: -6, transition: { duration: 0.3, ease: [0.4, 0, 0.2, 1] as const } }
+  }
+
   const content = (
     <motion.div
       variants={cardVariant}
       initial="hidden"
-      animate="visible"
+      animate={animateState}
       custom={index}
-      whileHover={available ? { scale: 1.015, y: -2 } : undefined}
+      whileHover={available && !leaving ? { scale: 1.015, y: -2 } : undefined}
+      onClick={handleClick}
       className={`group relative overflow-hidden rounded-xl border transition-colors duration-500 ${
         available
           ? 'border-white/[0.07] bg-white/[0.02] hover:border-white/[0.14] hover:bg-white/[0.04] cursor-pointer'
@@ -76,14 +102,6 @@ export function ModuleCard({ icon, title, description, href, available = true, i
       </div>
     </motion.div>
   )
-
-  if (available && href) {
-    return (
-      <Link href={href} className="block">
-        {content}
-      </Link>
-    )
-  }
 
   return content
 }

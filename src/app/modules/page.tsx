@@ -1,5 +1,6 @@
 'use client'
 
+import { useState } from 'react'
 import { motion } from 'framer-motion'
 import Link from 'next/link'
 import { ModuleCard } from '@/components/ModuleCard'
@@ -41,6 +42,13 @@ const modules = [
 
 export default function Modules() {
   const { user, loading, signOut } = useAuth()
+  const [leaving, setLeaving] = useState(false)
+  const [leavingIndex, setLeavingIndex] = useState<number | null>(null)
+
+  const handleNavigate = (index: number) => {
+    setLeaving(true)
+    setLeavingIndex(index)
+  }
 
   return (
     <div className="tarot-page-grain min-h-screen bg-[#08070a] text-[#eee7db]">
@@ -103,6 +111,9 @@ export default function Modules() {
                 href={mod.href}
                 available={mod.available}
                 index={i}
+                leaving={leaving}
+                leavingIndex={leavingIndex}
+                onNavigate={handleNavigate}
               />
             ))}
           </div>
