@@ -84,7 +84,7 @@ export default function Modules() {
           initial={{ opacity: 0 }}
           animate={
             leaving
-              ? { opacity: 0, y: -40, transition: { duration: 0.5, ease: [0.76, 0, 0.24, 1] } }
+              ? { opacity: 0, y: -40, transition: { duration: 0.35, ease: [0.76, 0, 0.24, 1] } }
               : { opacity: 1, y: 0, transition: { duration: 0.5, ease: [0.4, 0, 0.2, 1] } }
           }
           className="mx-auto max-w-4xl px-5 pb-24 pt-12 sm:pt-20"
