@@ -42,9 +42,9 @@ export function ModuleCard({ icon, title, description, href, available = true, i
   if (!leaving) {
     animateState = 'visible'
   } else if (leavingIndex === index) {
-    animateState = { opacity: 0, scale: 0.96, transition: { duration: 0.35, ease: [0.4, 0, 0.2, 1] as const } }
+    animateState = { opacity: 0, scale: 0.94, y: 28, transition: { duration: 0.45, ease: [0.76, 0, 0.24, 1] as const } }
   } else {
-    animateState = { opacity: 0, y: -6, transition: { duration: 0.3, ease: [0.4, 0, 0.2, 1] as const } }
+    animateState = { opacity: 0, y: -10, transition: { duration: 0.35, ease: [0.4, 0, 0.2, 1] as const } }
   }
 
   const content = (

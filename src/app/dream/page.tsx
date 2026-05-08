@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { motion } from 'framer-motion'
 import Link from 'next/link'
 import { CardGenerator } from '@/components/CardGenerator'
 import { useAuth } from '@/contexts/AuthContext'
@@ -164,7 +165,6 @@ ${selectedTags.length ? `梦境类型：${selectedTags.join('、')}` : ''}
   return (
     <div className="tarot-page-grain min-h-screen overflow-hidden bg-[#080807] text-[#eee7db]">
       <div className="fixed inset-0 pointer-events-none bg-[#080807]" />
-      <div className="fixed left-[39%] top-24 h-[72vh] w-px bg-gradient-to-b from-transparent via-white/[0.045] to-transparent max-lg:hidden" />
 
       <div className="relative z-10">
         <header className="mx-auto flex h-20 max-w-7xl items-center justify-between px-5">
@@ -179,7 +179,12 @@ ${selectedTags.length ? `梦境类型：${selectedTags.join('、')}` : ''}
           </div>
         </header>
 
-        <main className="mx-auto max-w-3xl px-5 pb-20 pt-6 sm:pt-12">
+        <motion.main
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, ease: [0.4, 0, 0.2, 1], delay: 0.1 }}
+          className="mx-auto max-w-3xl px-5 pb-20 pt-6 sm:pt-12"
+        >
           <div className="mb-12">
             <p className="text-[11px] tracking-[0.3em] text-[#eee7db]/28">{text.subtitle}</p>
             <h2 className="mt-2 font-serif text-5xl text-[#f4ead9]">{text.title}</h2>
@@ -320,7 +325,7 @@ ${selectedTags.length ? `梦境类型：${selectedTags.join('、')}` : ''}
               </div>
             </section>
           )}
-        </main>
+        </motion.main>
       </div>
     </div>
   )

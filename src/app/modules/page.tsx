@@ -52,16 +52,12 @@ export default function Modules() {
 
   return (
     <div className="tarot-page-grain min-h-screen bg-[#08070a] text-[#eee7db]">
-      {/* Decorative vertical lines */}
-      <div className="fixed left-[38%] top-20 h-[70vh] w-px bg-gradient-to-b from-transparent via-white/[0.04] to-transparent max-lg:hidden" />
-      <div className="fixed left-[62%] top-20 h-[70vh] w-px bg-gradient-to-b from-transparent via-white/[0.03] to-transparent max-lg:hidden" />
-
       <div className="relative z-10">
         {/* Header */}
         <motion.header
           initial={{ opacity: 0, y: -8 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, ease: [0.4, 0, 0.2, 1] }}
+          animate={leaving ? { opacity: 0 } : { opacity: 1, y: 0 }}
+          transition={{ duration: 0.4, ease: [0.4, 0, 0.2, 1] }}
           className="mx-auto flex h-20 max-w-7xl items-center justify-between px-5"
         >
           <Link href="/" className="font-serif text-lg tracking-[0.28em] text-[#f5ead8]">
@@ -83,11 +79,20 @@ export default function Modules() {
           </div>
         </motion.header>
 
-        <div className="mx-auto max-w-4xl px-5 pb-24 pt-12 sm:pt-20">
+        {/* Main content — pushes up on exit */}
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={
+            leaving
+              ? { opacity: 0, y: -40, transition: { duration: 0.5, ease: [0.76, 0, 0.24, 1] } }
+              : { opacity: 1, y: 0, transition: { duration: 0.5, ease: [0.4, 0, 0.2, 1] } }
+          }
+          className="mx-auto max-w-4xl px-5 pb-24 pt-12 sm:pt-20"
+        >
           {/* Title */}
           <motion.div
             initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
+            animate={leaving ? { opacity: 0 } : { opacity: 1, y: 0 }}
             transition={{ duration: 0.6, ease: [0.4, 0, 0.2, 1], delay: 0.15 }}
             className="mb-16 text-center"
           >
@@ -121,13 +126,13 @@ export default function Modules() {
           {/* Bottom hint */}
           <motion.p
             initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.6, delay: 1.2 }}
+            animate={leaving ? { opacity: 0 } : { opacity: 1 }}
+            transition={{ duration: 0.4, delay: 1.2 }}
             className="mt-16 text-center text-xs tracking-[0.16em] text-[#eee7db]/18"
           >
             更多模块即将开启
           </motion.p>
-        </div>
+        </motion.div>
       </div>
     </div>
   )
