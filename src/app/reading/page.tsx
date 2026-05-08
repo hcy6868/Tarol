@@ -294,8 +294,8 @@ ${cards
 
       <div className="relative z-10">
         <header className="mx-auto flex h-20 max-w-7xl items-center justify-between px-5">
-          <Link href="/modules" className="font-serif text-lg tracking-[0.28em] text-[#f5ead8]">
-            Mysterious
+          <Link href="/modules" className="inline-flex items-center gap-3 font-serif text-lg tracking-[0.28em] text-[#f5ead8] transition-colors hover:text-white">
+            <span className="text-sm">←</span> Mysterious
           </Link>
           <div className="flex items-center gap-6">
             <div className="hidden text-[11px] tracking-[0.28em] text-[#eee7db]/34 sm:block">
