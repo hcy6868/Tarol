@@ -1,7 +1,8 @@
 'use client'
 
-import { createContext, useContext } from 'react'
+import { createContext, useContext, useEffect, useState } from 'react'
 import { useAuth } from '@/contexts/AuthContext'
+import { createClient } from '@/lib/supabase/client'
 
 interface MembershipState {
   isMember: boolean
@@ -15,8 +16,30 @@ const MembershipContext = createContext<MembershipState>({
 
 export function MembershipProvider({ children }: { children: React.ReactNode }) {
   const { user } = useAuth()
-  const isMember = !!user?.user_metadata?.is_member
-  const expiresAt = user?.user_metadata?.membership_expires_at ?? null
+  const [isMember, setIsMember] = useState(false)
+  const [expiresAt, setExpiresAt] = useState<string | null>(null)
+  const supabase = createClient()
+
+  useEffect(() => {
+    if (!user) return
+    supabase
+      .from('memberships')
+      .select('status, expires_at')
+      .eq('user_id', user.id)
+      .single()
+      .then(({ data }) => {
+        if (data?.status === 'active' && data.expires_at) {
+          const expiry = new Date(data.expires_at)
+          if (expiry > new Date()) {
+            setIsMember(true)
+            setExpiresAt(data.expires_at)
+            return
+          }
+        }
+        setIsMember(false)
+        setExpiresAt(null)
+      })
+  }, [user])
 
   return (
     <MembershipContext.Provider value={{ isMember, expiresAt }}>
