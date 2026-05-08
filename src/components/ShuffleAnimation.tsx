@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useEffect, useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { majorArcana, type TarotCard as TarotCardData } from '@/data/tarotCards'
 import { TarotCard } from './TarotCard'
 
@@ -28,6 +28,7 @@ export const ShuffleAnimation: React.FC<ShuffleAnimationProps> = ({
   const [flyingCards, setFlyingCards] = useState<Array<{ card: TarotCardData; slot: number }>>([])
   const [isCompleting, setIsCompleting] = useState(false)
   const [rollDirection, setRollDirection] = useState<-1 | 0 | 1>(0)
+  const selectedIdsRef = useRef<Set<string>>(new Set())
 
   useEffect(() => {
     const originalOverflow = document.body.style.overflow
@@ -62,9 +63,10 @@ export const ShuffleAnimation: React.FC<ShuffleAnimationProps> = ({
 
   const selectCard = (card: TarotCardData) => {
     if (isCompleting) return
-    if (selectedCards.some((selected) => selected.id === card.id)) return
+    if (selectedIdsRef.current.has(card.id)) return
 
     const nextSelected = [...selectedCards, card]
+    selectedIdsRef.current.add(card.id)
     const slot = selectedCards.length
     setSelectedCards(nextSelected)
     setFlyingCards((current) => [...current, { card, slot }])
@@ -81,6 +83,7 @@ export const ShuffleAnimation: React.FC<ShuffleAnimationProps> = ({
   const selectActiveCard = () => {
     if (isCompleting) return
     const card = deck[activeIndex]
+    if (selectedIdsRef.current.has(card.id)) return
     selectCard(card)
     if (selectedCards.length + 1 < selectedCount) {
       move(1, [...selectedCards, card])
@@ -89,9 +92,9 @@ export const ShuffleAnimation: React.FC<ShuffleAnimationProps> = ({
 
   const autoDraw = () => {
     if (isCompleting) return
-    const candidates = deck.filter((card) => !selectedCards.some((s) => s.id === card.id))
+    const candidates = deck.filter((card) => !selectedIdsRef.current.has(card.id))
     const shuffled = [...candidates].sort(() => Math.random() - 0.5)
-    const picks = shuffled.slice(0, selectedCount - selectedCards.length)
+    const picks = shuffled.slice(0, selectedCount)
 
     picks.forEach((card, i) => {
       window.setTimeout(() => {
