@@ -514,10 +514,10 @@ ${cards
                             {isGeneratingImage ? '生成中...' : '生成卡片背景'}
                           </button>
                           {!isMember && getTodayImageCount() >= 5 && (
-                            <span className="text-xs tracking-[0.14em] text-[#eee7db]/24">今日次数已用完</span>
+                            <span className="text-xs tracking-[0.14em] text-amber-400/50">今日次数已用完</span>
                           )}
                           {!isMember && getTodayImageCount() < 5 && (
-                            <span className="text-xs tracking-[0.14em] text-[#eee7db]/24">今日剩余 {5 - getTodayImageCount()} 次</span>
+                            <span className="text-xs tracking-[0.14em] text-[#eee7db]/40">今日剩余 {5 - getTodayImageCount()} 次生图</span>
                           )}
                         </div>
                         {imageError && (
@@ -527,8 +527,14 @@ ${cards
                     )}
 
                     {reading && cardImageUrl && (
-                      <div className="mt-8">
+                      <div className="mt-8 space-y-3">
                         <CardGenerator imageUrl={cardImageUrl} readingText={reading} />
+                        {!isMember && getTodayImageCount() < 5 && (
+                          <p className="text-xs tracking-[0.14em] text-[#eee7db]/40">今日剩余 {5 - getTodayImageCount()} 次生图</p>
+                        )}
+                        {!isMember && getTodayImageCount() >= 5 && (
+                          <p className="text-xs tracking-[0.14em] text-amber-400/50">今日次数已用完，明天再来</p>
+                        )}
                       </div>
                     )}
                   </div>
