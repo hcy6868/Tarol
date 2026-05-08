@@ -17,6 +17,7 @@ import { UserMenu } from '@/components/UserMenu'
 import { useAuth } from '@/contexts/AuthContext'
 import { useMembership } from '@/contexts/MembershipContext'
 import { UpgradePrompt } from '@/components/UpgradePrompt'
+import { CardGenerator } from '@/components/CardGenerator'
 
 type Spread = keyof typeof spreads
 type ReadingType = ReadingProfileKey
@@ -51,6 +52,34 @@ const getCurrentDate = () =>
     timeZone: 'Asia/Shanghai',
   }).format(new Date())
 
+function buildImagePrompt(cards: DrawnCard[], profileName: string, question: string): string {
+  const cardNames = cards.map((c) => c.zhName).join('、')
+  const isReversed = cards.some((c) => c.isReversed)
+  const mood = isReversed ? '神秘幽暗，深蓝与紫色调' : '温暖光辉，金色与月色交织'
+  return `塔罗占卜主题插画，${profileName}，核心象征：${cardNames}。${mood}，竖版构图，电影级光影，几何线条装饰，空灵梦幻氛围，留白充足`
+}
+
+const IMAGE_LIMIT_KEY = 'mysterious_daily_images'
+
+function getTodayImageCount(): number {
+  if (typeof window === 'undefined') return 0
+  const raw = localStorage.getItem(IMAGE_LIMIT_KEY)
+  if (!raw) return 0
+  try {
+    const data = JSON.parse(raw)
+    if (data.date !== new Date().toDateString()) return 0
+    return data.count ?? 0
+  } catch {
+    return 0
+  }
+}
+
+function bumpTodayImageCount() {
+  if (typeof window === 'undefined') return
+  const count = getTodayImageCount()
+  localStorage.setItem(IMAGE_LIMIT_KEY, JSON.stringify({ date: new Date().toDateString(), count: count + 1 }))
+}
+
 export default function Reading() {
   const [question, setQuestion] = useState('')
   const [contextNote, setContextNote] = useState('')
@@ -60,6 +89,8 @@ export default function Reading() {
   const [drawnCards, setDrawnCards] = useState<DrawnCard[]>([])
   const [reading, setReading] = useState('')
   const [isLoadingReading, setIsLoadingReading] = useState(false)
+  const [cardImageUrl, setCardImageUrl] = useState<string | null>(null)
+  const [isGeneratingImage, setIsGeneratingImage] = useState(false)
   const resultRef = useRef<HTMLDivElement>(null)
   const { user, signOut } = useAuth()
   const { isMember } = useMembership()
@@ -102,30 +133,28 @@ export default function Reading() {
     const currentDate = getCurrentDate()
     const profile = readingProfiles[readingType]
 
-    const prompt = `你是一位经验丰富的塔罗解读师，说话简洁犀利、一针见血。请全程使用简体中文回答，不要夹杂英文。
+    const prompt = `你是一位塔罗解读师，说话像朋友聊天。请全程使用简体中文回答，不要夹杂英文。
 
 语言风格要求（非常重要）：
-- 适当使用塔罗专业术语（如：能量、原型、周期、显化、阴影、投射等），但不要堆砌术语。
-- 每句话都用大白话说清楚，像朋友直白地告诉你现状，不要用生涩、学术化、文艺腔的语句。
-- 表达要犀利、直白、不绕弯子，一句话能说清的不要用三句。
-- 少用"或许""可能""某种程度上"这种模棱两可的词，该肯定就肯定。
-- 不要写散文式的铺陈，直接给结论和建议。
+- 总字数严格控制在150字以内。
+- 用肯定句，不用”可能””也许””某种程度上””倾向于”这类模糊词。
+- 语气像朋友，不像说教。
+- 禁止出现”作为AI””根据塔罗牌””建议你””请注意”这类破坏占卜氛围的表达。
+- 直接给结论，不铺垫、不解释方法论、不写散文。
 
-当前日期：${currentDate}。所有“今年、明年、最近、未来”等相对时间，都必须以这个日期为准。
-重要要求：如果用户说“今年”，请明确理解为当前日期所在的公历年份，不要默认 2024 或任何旧年份。涉及年份时，请直接写出具体年份。
+当前日期：${currentDate}。所有相对时间（今年、最近、未来等）都以此日期为准。
 
 测算类型：${profile.name}
 本类型解读侧重点：${profile.prompt}
-建议输出结构：${profile.sections.join(' / ')}
 
-塔罗解读原则：
+解读规则：
 ${tarotReadingPrinciples.map((item) => `- ${item}`).join('\n')}
 
 牌面关系提示：
 ${cardRelationHints.map((item) => `- ${item}`).join('\n')}
 
 用户问题：${q}
-用户补充背景：${contextNote.trim() || '用户没有补充背景，请根据问题本身和牌面谨慎解读。'}
+用户补充背景：${contextNote.trim() || '用户没有补充背景。'}
 牌阵：${spreads[spread].name}
 
 抽到的牌：
@@ -141,7 +170,15 @@ ${cards
   )
   .join('\n')}
 
-请包含：每张牌在对应位置的含义、牌与牌之间的关系、对用户当下问题的实际建议。请结合”测算类型”调整重点，不要泛泛而谈。记住：用大白话说人话，犀利直白，不写散文。`
+输出格式（严格遵循，只输出以下内容，不要额外文字）：
+🌙 当下能量
+（1-2句）
+
+✨ 近期提示
+（1-2句）
+
+🔮 行动建议
+（1-2句）`
 
     try {
       const response = await fetch('https://api.deepseek.com/v1/chat/completions', {
@@ -162,7 +199,8 @@ ${cards
       }
 
       const data = await response.json()
-      setReading(data.choices?.[0]?.message?.content ?? text.noReading)
+      const result = data.choices?.[0]?.message?.content ?? text.noReading
+      setReading(result)
     } catch (error) {
       setReading(text.error)
     } finally {
@@ -170,10 +208,34 @@ ${cards
     }
   }
 
+  const handleGenerateImage = async () => {
+    if (!isMember && getTodayImageCount() >= 5) return
+    setIsGeneratingImage(true)
+    setCardImageUrl(null)
+    try {
+      const imagePrompt = buildImagePrompt(drawnCards, readingProfiles[readingType].name, question || reading)
+      const res = await fetch('/api/image/generate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ prompt: imagePrompt }),
+      })
+      const data = await res.json()
+      if (data.imageUrl) {
+        setCardImageUrl(data.imageUrl)
+        if (!isMember) bumpTodayImageCount()
+      }
+    } catch {
+      // fails silently
+    } finally {
+      setIsGeneratingImage(false)
+    }
+  }
+
   const resetReading = () => {
     setIsDrawing(false)
     setDrawnCards([])
     setReading('')
+    setCardImageUrl(null)
     setQuestion('')
     setContextNote('')
   }
@@ -411,6 +473,35 @@ ${cards
 
                     {reading && (
                       <p className="mt-9 w-full whitespace-pre-line text-[17px] leading-10 text-[#eee7db]/68">{reading}</p>
+                    )}
+
+                    {reading && !cardImageUrl && (
+                      <div className="mt-8 flex items-center gap-4">
+                        <button
+                          onClick={handleGenerateImage}
+                          disabled={isGeneratingImage || (!isMember && getTodayImageCount() >= 5)}
+                          className="inline-flex items-center gap-2 rounded-full border border-[#f4ead9]/25 px-6 py-3 text-sm tracking-[0.14em] text-[#f4ead9]/75 transition-all hover:border-[#f4ead9]/50 hover:text-[#f4ead9] disabled:opacity-30"
+                        >
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+                            <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+                            <circle cx="8.5" cy="8.5" r="1.5" />
+                            <polyline points="21 15 16 10 5 21" />
+                          </svg>
+                          {isGeneratingImage ? '生成中...' : '生成卡片背景'}
+                        </button>
+                        {!isMember && getTodayImageCount() >= 5 && (
+                          <span className="text-xs tracking-[0.14em] text-[#eee7db]/24">今日次数已用完</span>
+                        )}
+                        {!isMember && getTodayImageCount() < 5 && (
+                          <span className="text-xs tracking-[0.14em] text-[#eee7db]/24">今日剩余 {5 - getTodayImageCount()} 次</span>
+                        )}
+                      </div>
+                    )}
+
+                    {reading && cardImageUrl && (
+                      <div className="mt-8">
+                        <CardGenerator imageUrl={cardImageUrl} readingText={reading} />
+                      </div>
                     )}
                   </div>
 
