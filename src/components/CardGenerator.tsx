@@ -41,27 +41,27 @@ export function CardGenerator({ imageUrl, readingText }: CardGeneratorProps) {
       drawDefaultBackground(ctx)
     }
 
-    // 2. Bottom gradient overlay (bottom 55%)
-    const gradient = ctx.createLinearGradient(0, CANVAS_H * 0.45, 0, CANVAS_H)
+    // 2. Bottom gradient overlay
+    const gradient = ctx.createLinearGradient(0, CANVAS_H * 0.5, 0, CANVAS_H)
     gradient.addColorStop(0, 'rgba(0, 0, 0, 0)')
-    gradient.addColorStop(0.35, 'rgba(0, 0, 0, 0.35)')
-    gradient.addColorStop(1, 'rgba(0, 0, 0, 0.75)')
+    gradient.addColorStop(0.3, 'rgba(0, 0, 0, 0.35)')
+    gradient.addColorStop(1, 'rgba(0, 0, 0, 0.78)')
     ctx.fillStyle = gradient
     ctx.fillRect(0, 0, CANVAS_W, CANVAS_H)
 
-    // 3. Draw reading text
-    const textX = 64
-    const textMaxWidth = CANVAS_W - 128
-    const textStartY = CANVAS_H * 0.58
-    const lineHeight = 48
-
-    const lines = wrapText(readingText, 20)
+    // 3. Draw condensed card text — only the 🔮 action advice
+    const cardText = extractCardText(readingText)
+    const lines = wrapText(cardText, 16)
+    const textX = 72
+    const textMaxWidth = CANVAS_W - 144
+    const lineHeight = 52
+    const textStartY = CANVAS_H - 180 - lines.length * lineHeight
 
     ctx.fillStyle = '#ffffff'
-    ctx.font = '400 26px "Noto Serif SC", "Source Han Serif SC", "SimSun", "Georgia", serif'
+    ctx.font = '400 28px "Noto Serif SC", "Source Han Serif SC", "SimSun", "Georgia", serif'
     ctx.textBaseline = 'top'
-    ctx.shadowColor = 'rgba(0, 0, 0, 0.6)'
-    ctx.shadowBlur = 8
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.7)'
+    ctx.shadowBlur = 10
 
     lines.forEach((line, i) => {
       ctx.fillText(line, textX, textStartY + i * lineHeight, textMaxWidth)
@@ -69,8 +69,8 @@ export function CardGenerator({ imageUrl, readingText }: CardGeneratorProps) {
 
     // 4. Watermark
     ctx.shadowBlur = 0
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.45)'
-    ctx.font = '400 22px "Georgia", "Noto Serif SC", serif'
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.4)'
+    ctx.font = '400 20px "Georgia", "Noto Serif SC", serif'
     ctx.textAlign = 'right'
     ctx.textBaseline = 'bottom'
     ctx.fillText('Mysterious', CANVAS_W - 48, CANVAS_H - 48)
@@ -105,6 +105,17 @@ export function CardGenerator({ imageUrl, readingText }: CardGeneratorProps) {
       </button>
     </>
   )
+}
+
+/** 从解读中提取 🔮 行动建议，至多2句，给卡片用 */
+function extractCardText(fullText: string): string {
+  const match = fullText.match(/🔮[^]*$/)
+  if (match) {
+    const text = match[0].replace(/^🔮\s*行动建议\s*/i, '').trim()
+    const sentences = text.split(/[。！？]/).filter(Boolean).slice(0, 2)
+    if (sentences.length) return sentences.join('。') + '。'
+  }
+  return fullText.slice(-40).replace(/^[，,、\s]+/, '')
 }
 
 function loadImage(src: string): Promise<HTMLImageElement> {
