@@ -297,7 +297,7 @@ ${cards
                         >
                           <span className="block font-serif text-2xl">
                             {value.name}
-                            {locked && (
+                            {isPremium && (
                               <><span className="ml-2 text-sm text-[#b99052]/60">◆</span><span className="ml-1 text-[10px] text-[#b99052]/40 tracking-[0.08em]">深刻预测</span></>
                             )}
                           </span>
