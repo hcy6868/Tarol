@@ -1,0 +1,333 @@
+'use client'
+
+import { useState } from 'react'
+import { motion } from 'framer-motion'
+import Link from 'next/link'
+import { astro } from 'iztro'
+import { useAuth } from '@/contexts/AuthContext'
+import { UserMenu } from '@/components/UserMenu'
+
+const CHINESE_HOURS = [
+  { index: 0, label: '子时 (23:00~01:00)' },
+  { index: 1, label: '丑时 (01:00~03:00)' },
+  { index: 2, label: '寅时 (03:00~05:00)' },
+  { index: 3, label: '卯时 (05:00~07:00)' },
+  { index: 4, label: '辰时 (07:00~09:00)' },
+  { index: 5, label: '巳时 (09:00~11:00)' },
+  { index: 6, label: '午时 (11:00~13:00)' },
+  { index: 7, label: '未时 (13:00~15:00)' },
+  { index: 8, label: '申时 (15:00~17:00)' },
+  { index: 9, label: '酉时 (17:00~19:00)' },
+  { index: 10, label: '戌时 (19:00~21:00)' },
+  { index: 11, label: '亥时 (21:00~23:00)' },
+]
+
+const BRIGHTNESS_COLOR: Record<string, string> = {
+  '庙': 'text-amber-400',
+  '旺': 'text-amber-400/80',
+  '得': 'text-lime-400/70',
+  '利': 'text-lime-400/55',
+  '平': 'text-[#eee7db]/45',
+  '不': 'text-sky-400/55',
+  '陷': 'text-sky-400/40',
+}
+
+export default function Ziwei() {
+  const [birthDate, setBirthDate] = useState('2000-01-01')
+  const [hourIndex, setHourIndex] = useState(2)
+  const [gender, setGender] = useState<'男' | '女'>('男')
+  const [astrolabe, setAstrolabe] = useState<any>(null)
+  const [error, setError] = useState('')
+  const [interpretation, setInterpretation] = useState('')
+  const [isInterpreting, setIsInterpreting] = useState(false)
+  const { user, signOut } = useAuth()
+
+  const handleGenerate = () => {
+    setError('')
+    try {
+      const result = astro.bySolar(birthDate, hourIndex, gender === '男' ? 'male' : 'female', true, 'zh-CN')
+      setAstrolabe(result)
+    } catch (e) {
+      setError('排盘失败，请检查日期格式')
+      console.error(e)
+    }
+  }
+
+  const handleInterpret = async () => {
+    if (!astrolabe) return
+    setIsInterpreting(true)
+    setInterpretation('')
+
+    const chartSummary = astrolabe.palaces.map((p: any) =>
+      `${p.name}（${p.earthlyBranch}）：主星[${p.majorStars.map((s: any) => s.name + (s.brightness ? `·${s.brightness}` : '')).join('、') || '无'}] 辅星[${p.minorStars.map((s: any) => s.name).join('、') || '无'}]`
+    ).join('\n')
+
+    const prompt = `你是一位精通紫微斗数的命理师，说话像朋友聊天。请全程使用简体中文。
+
+风格要求：
+- 总字数500-600字，讲得详细有血有肉
+- 用肯定句，不用"可能""也许"这类模糊词
+- 语气像朋友，不像说教，有人味
+- 禁止出现"作为AI""根据命盘"等破坏氛围的表达
+
+命主信息：${astrolabe.chineseDate}，五行局${astrolabe.fiveElementsClass}，命宫在${astrolabe.earthlyBranchOfSoulPalace}，身宫在${astrolabe.earthlyBranchOfBodyPalace}，命主${astrolabe.soul}，身主${astrolabe.body}
+
+十二宫星曜分布：
+${chartSummary}
+
+请按以下格式输出：
+🔮 命宫总览
+（2-3句，命宫主星格局与核心气质）
+
+💰 事业财运
+（2-3句，官禄宫+财帛宫联动分析）
+
+💫 情感人际
+（2-3句，夫妻宫+迁移宫联动分析）
+
+🌅 今生课题
+（2-3句，综合各宫指出的成长方向）`
+
+    try {
+      const res = await fetch('https://api.deepseek.com/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${process.env.NEXT_PUBLIC_DEEPSEEK_API_KEY}`,
+        },
+        body: JSON.stringify({
+          model: 'deepseek-chat',
+          messages: [{ role: 'user', content: prompt }],
+          max_tokens: 3000,
+        }),
+      })
+      if (!res.ok) throw new Error(`DeepSeek request failed: ${res.status}`)
+      const data = await res.json()
+      setInterpretation(data.choices?.[0]?.message?.content ?? '解读生成失败')
+    } catch {
+      setInterpretation('出错了，检查下 API Key 或者等会儿再试。')
+    } finally {
+      setIsInterpreting(false)
+    }
+  }
+
+  return (
+    <div className="tarot-page-grain min-h-screen overflow-hidden bg-[#080807] text-[#eee7db]">
+      <div className="fixed inset-0 pointer-events-none bg-[#080807]" />
+
+      <div className="relative z-10">
+        <header className="mx-auto flex h-20 max-w-7xl items-center justify-between px-5">
+          <Link href="/modules" className="inline-flex items-center gap-3 font-serif text-lg tracking-[0.28em] text-[#f5ead8] transition-colors hover:text-white">
+            <span className="text-sm">←</span> Mysterious
+          </Link>
+          <div className="flex items-center gap-6">
+            <div className="hidden text-[11px] tracking-[0.28em] text-[#eee7db]/34 sm:block">
+              紫微斗数
+            </div>
+            {user && <UserMenu user={user} onSignOut={signOut} />}
+          </div>
+        </header>
+
+        <motion.main
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, ease: [0.4, 0, 0.2, 1], delay: 0.1 }}
+          className="mx-auto max-w-6xl px-5 pb-20 pt-6 sm:pt-12"
+        >
+          <div className="mb-12">
+            <p className="text-[11px] tracking-[0.3em] text-[#eee7db]/28">命盘排盘</p>
+            <h2 className="mt-2 font-serif text-5xl text-[#f4ead9]">紫微斗数</h2>
+          </div>
+
+          <div className="mb-10 flex flex-wrap items-end gap-4">
+            <div>
+              <label className="block mb-1 text-[10px] tracking-[0.2em] text-[#eee7db]/24">出生日期</label>
+              <input
+                type="date"
+                value={birthDate}
+                onChange={(e) => setBirthDate(e.target.value)}
+                className="rounded-lg border border-white/[0.08] bg-transparent px-4 py-2.5 text-sm text-[#f4ead9] focus:border-[#f4ead9]/30 focus:outline-none transition-colors"
+                style={{ colorScheme: 'dark' }}
+              />
+            </div>
+            <div>
+              <label className="block mb-1 text-[10px] tracking-[0.2em] text-[#eee7db]/24">出生时辰</label>
+              <select
+                value={hourIndex}
+                onChange={(e) => setHourIndex(Number(e.target.value))}
+                className="rounded-lg border border-white/[0.08] bg-transparent px-4 py-2.5 text-sm text-[#f4ead9] focus:border-[#f4ead9]/30 focus:outline-none transition-colors"
+              >
+                {CHINESE_HOURS.map((h) => (
+                  <option key={h.index} value={h.index} className="bg-[#1a1a1a]">
+                    {h.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="block mb-1 text-[10px] tracking-[0.2em] text-[#eee7db]/24">性别</label>
+              <div className="flex rounded-lg border border-white/[0.08] overflow-hidden">
+                {(['男', '女'] as const).map((g) => (
+                  <button
+                    key={g}
+                    onClick={() => setGender(g)}
+                    className={`px-5 py-2.5 text-sm transition-colors ${
+                      gender === g
+                        ? 'bg-[#f4ead9] text-[#17110b] font-medium'
+                        : 'text-[#eee7db]/40 hover:text-[#eee7db]/65'
+                    }`}
+                  >
+                    {g}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <button
+              onClick={handleGenerate}
+              className="group flex min-h-[44px] items-center gap-3 bg-[#f4ead9] px-6 text-sm font-semibold tracking-[0.2em] text-[#17110b] shadow-[0_8px_30px_rgba(244,234,217,0.08)] transition hover:bg-white hover:shadow-[0_12px_40px_rgba(244,234,217,0.15)]"
+            >
+              排盘
+              <span className="text-lg leading-none transition-transform group-hover:translate-x-1">→</span>
+            </button>
+          </div>
+
+          {error && (
+            <p className="mb-8 text-xs tracking-[0.14em] text-red-400/60">{error}</p>
+          )}
+
+          {astrolabe && (
+            <motion.div
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, ease: [0.4, 0, 0.2, 1] }}
+            >
+              <div className="mb-10 grid grid-cols-2 gap-x-8 gap-y-3 sm:grid-cols-4 text-sm">
+                {[
+                  ['四柱', astrolabe.chineseDate],
+                  ['生肖', astrolabe.zodiac],
+                  ['五行局', astrolabe.fiveElementsClass],
+                  ['命宫地支', astrolabe.earthlyBranchOfSoulPalace],
+                ].map(([label, value], i) => (
+                  <motion.div
+                    key={label}
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.35, ease: [0.4, 0, 0.2, 1], delay: i * 0.06 }}
+                  >
+                    <InfoItem label={label} value={value as string} />
+                  </motion.div>
+                ))}
+              </div>
+
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+                {astrolabe.palaces.map((palace: any, i: number) => (
+                  <PalaceCard key={i} palace={palace} index={i} />
+                ))}
+              </div>
+
+              {/* Interpret button */}
+              <div className="mt-10 flex items-center gap-5">
+                {!interpretation && (
+                  <button
+                    onClick={handleInterpret}
+                    disabled={isInterpreting}
+                    className="group flex min-h-[48px] items-center gap-3 bg-[#f4ead9] px-6 text-sm font-semibold tracking-[0.2em] text-[#17110b] shadow-[0_12px_40px_rgba(244,234,217,0.1)] transition hover:bg-white hover:shadow-[0_18px_55px_rgba(244,234,217,0.15)] disabled:opacity-30"
+                  >
+                    {isInterpreting ? '解盘中...' : 'AI 解盘'}
+                    <span className="text-lg leading-none transition-transform group-hover:translate-x-1">→</span>
+                  </button>
+                )}
+                {isInterpreting && (
+                  <div className="h-px flex-1 overflow-hidden bg-white/[0.08]">
+                    <div className="h-full w-1/3 animate-reading-line bg-[#eee7db]/55" />
+                  </div>
+                )}
+              </div>
+
+              {interpretation && (
+                <div className="mt-10">
+                  <h3 className="font-serif text-3xl text-[#f4ead9]">解盘</h3>
+                  <p className="mt-8 whitespace-pre-line text-[17px] leading-10 text-[#eee7db]/68">{interpretation}</p>
+                </div>
+              )}
+            </motion.div>
+          )}
+        </motion.main>
+      </div>
+    </div>
+  )
+}
+
+function InfoItem({ label, value }: { label: string; value: string }) {
+  return (
+    <div>
+      <span className="text-[10px] tracking-[0.18em] text-[#eee7db]/24">{label}</span>
+      <p className="mt-1 text-[15px] text-[#eee7db]/70">{value || '-'}</p>
+    </div>
+  )
+}
+
+function PalaceCard({ palace, index }: { palace: any; index: number }) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.4, ease: [0.4, 0, 0.2, 1], delay: index * 0.04 }}
+      whileHover={{ y: -3, borderColor: 'rgba(244,234,217,0.2)' }}
+      className={`rounded-xl border p-5 transition-colors duration-300 cursor-default ${
+        palace.isBodyPalace
+          ? 'border-amber-400/20 bg-amber-400/[0.04]'
+          : 'border-white/[0.06] bg-white/[0.015]'
+      }`}
+    >
+      <div className="mb-3 flex items-center justify-between">
+        <span className="font-serif text-[15px] tracking-[0.08em] text-[#f4ead9]">
+          {palace.name}
+        </span>
+        <span className="text-[11px] tracking-[0.12em] text-[#eee7db]/28">
+          {palace.earthlyBranch}
+        </span>
+      </div>
+
+      {palace.majorStars.length > 0 && (
+        <div className="space-y-1">
+          {palace.majorStars.map((s: any, j: number) => (
+            <div key={j} className="flex items-center justify-between text-xs">
+              <span className="text-[#eee7db]/70">{s.name}</span>
+              {s.brightness && (
+                <span className={`text-[10px] ${BRIGHTNESS_COLOR[s.brightness] || 'text-[#eee7db]/30'}`}>
+                  {s.brightness}
+                </span>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+
+      {palace.minorStars.length > 0 && (
+        <div className="mt-2 pt-2 border-t border-white/[0.04]">
+          <div className="flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-[#eee7db]/35">
+            {palace.minorStars.map((s: any, j: number) => (
+              <span key={j}>{s.name}</span>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {palace.adjectiveStars.length > 0 && (
+        <div className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-[10px] text-[#eee7db]/22">
+          {palace.adjectiveStars.slice(0, 6).map((s: any, j: number) => (
+            <span key={j}>{s.name}</span>
+          ))}
+          {palace.adjectiveStars.length > 6 && (
+            <span className="text-[#eee7db]/14">+{palace.adjectiveStars.length - 6}</span>
+          )}
+        </div>
+      )}
+
+      {palace.majorStars.length === 0 && palace.minorStars.length === 0 && (
+        <p className="text-[11px] text-[#eee7db]/16">空宫</p>
+      )}
+    </motion.div>
+  )
+}

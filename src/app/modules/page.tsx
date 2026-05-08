@@ -33,11 +33,12 @@ const modules = [
     available: true,
   },
   {
-    id: 'zodiac',
-    icon: '⭐',
-    title: '星盘运势',
-    description: '星座与行星过境',
-    available: false,
+    id: 'ziwei',
+    icon: '☯️',
+    title: '紫微斗数',
+    description: '命盘排盘 · 十二宫详解',
+    href: '/ziwei',
+    available: true,
   },
 ]
 
