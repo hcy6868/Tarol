@@ -44,6 +44,29 @@ function bumpTodayImageCount() {
   localStorage.setItem(IMAGE_LIMIT_KEY, JSON.stringify({ date: new Date().toDateString(), count: count + 1 }))
 }
 
+function getImageLimit(tier: string) { if (tier === 'max') return 999; return tier === 'pro' ? 15 : 5 }
+
+const DREAM_KEY = 'mysterious_dream_usage'
+
+function getTodayDreamCount(): number {
+  if (typeof window === 'undefined') return 0
+  const raw = localStorage.getItem(DREAM_KEY)
+  if (!raw) return 0
+  try {
+    const data = JSON.parse(raw)
+    if (data.date !== new Date().toDateString()) return 0
+    return data.count ?? 0
+  } catch { return 0 }
+}
+
+function bumpTodayDreamCount() {
+  if (typeof window === 'undefined') return
+  const count = getTodayDreamCount()
+  localStorage.setItem(DREAM_KEY, JSON.stringify({ date: new Date().toDateString(), count: count + 1 }))
+}
+
+function getDreamLimit(tier: string) { if (tier === 'max') return 999; return tier === 'pro' ? 20 : 5 }
+
 function buildDreamImagePrompt(dreamText: string): string {
   const snippet = dreamText.slice(0, 80).replace(/[，。！？、\s]+/g, ' ')
   return `Surreal dream illustration inspired by: ${snippet}. Ethereal oneiric atmosphere, symbolic imagery, soft focus, luminous mist, cinematic lighting, vertical portrait composition, mystical dreamscape, painterly fine art style`
@@ -72,10 +95,10 @@ export default function Dream() {
   const [isGeneratingImage, setIsGeneratingImage] = useState(false)
   const [imageError, setImageError] = useState('')
   const { user, signOut } = useAuth()
-  const { isMember } = useMembership()
+  const { tier } = useMembership()
 
   const handleInterpret = async () => {
-    if (!dreamText.trim()) return
+    if (!dreamText.trim() || getTodayDreamCount() >= getDreamLimit(tier)) return
     setIsLoadingInterpretation(true)
     setInterpretation('')
     setCardImageUrl(null)
@@ -126,6 +149,7 @@ ${selectedTags.length ? `梦境类型：${selectedTags.join('、')}` : ''}
       if (!res.ok) throw new Error(`DeepSeek request failed: ${res.status}`)
       const data = await res.json()
       setInterpretation(data.choices?.[0]?.message?.content ?? text.noInterpretation)
+      bumpTodayDreamCount()
     } catch {
       setInterpretation(text.error)
     } finally {
@@ -134,7 +158,7 @@ ${selectedTags.length ? `梦境类型：${selectedTags.join('、')}` : ''}
   }
 
   const handleGenerateImage = async () => {
-    if (!isMember && getTodayImageCount() >= 5) return
+    if (getTodayImageCount() >= getImageLimit(tier)) return
     setIsGeneratingImage(true)
     setCardImageUrl(null)
     setImageError('')
@@ -152,7 +176,7 @@ ${selectedTags.length ? `梦境类型：${selectedTags.join('、')}` : ''}
       }
       if (data.imageUrl) {
         setCardImageUrl(data.imageUrl)
-        if (!isMember) bumpTodayImageCount()
+        if (tier === 'free') bumpTodayImageCount()
       }
     } catch (err) {
       setImageError('网络错误，请稍后再试')
@@ -262,12 +286,18 @@ ${selectedTags.length ? `梦境类型：${selectedTags.join('、')}` : ''}
           <div className="mt-10 flex items-center gap-5">
             <button
               onClick={handleInterpret}
-              disabled={!dreamText.trim() || isLoadingInterpretation}
+              disabled={!dreamText.trim() || isLoadingInterpretation || getTodayDreamCount() >= getDreamLimit(tier)}
               className="group flex min-h-[48px] items-center gap-3 bg-[#f4ead9] px-6 text-sm font-semibold tracking-[0.2em] text-[#17110b] shadow-[0_12px_40px_rgba(244,234,217,0.1)] transition hover:bg-white hover:shadow-[0_18px_55px_rgba(244,234,217,0.15)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#f4ead9] disabled:cursor-not-allowed disabled:bg-white/10 disabled:text-white/20 disabled:shadow-none"
             >
               {isLoadingInterpretation ? text.interpreting : text.interpret}
               <span className="text-lg leading-none transition-transform group-hover:translate-x-1 group-disabled:translate-x-0">→</span>
             </button>
+            {getTodayDreamCount() < getDreamLimit(tier) && (
+              <span className="text-xs tracking-[0.14em] text-[#eee7db]/30">今日剩余 {getDreamLimit(tier) - getTodayDreamCount()} 次</span>
+            )}
+            {getTodayDreamCount() >= getDreamLimit(tier) && (
+              <span className="text-xs tracking-[0.14em] text-amber-400/45">今日次数已用完</span>
+            )}
             {isLoadingInterpretation && (
               <div className="h-px flex-1 overflow-hidden bg-white/[0.08]">
                 <div className="h-full w-1/3 animate-reading-line bg-[#eee7db]/55" />
@@ -288,7 +318,7 @@ ${selectedTags.length ? `梦境类型：${selectedTags.join('、')}` : ''}
                     <div className="flex items-center gap-4">
                       <button
                         onClick={handleGenerateImage}
-                        disabled={isGeneratingImage || (!isMember && getTodayImageCount() >= 5)}
+                        disabled={isGeneratingImage || (getTodayImageCount() >= getImageLimit(tier))}
                         className="inline-flex items-center gap-2 rounded-full border border-[#f4ead9]/25 px-6 py-3 text-sm tracking-[0.14em] text-[#f4ead9]/75 transition-all hover:border-[#f4ead9]/50 hover:text-[#f4ead9] disabled:opacity-30"
                       >
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
@@ -298,11 +328,11 @@ ${selectedTags.length ? `梦境类型：${selectedTags.join('、')}` : ''}
                         </svg>
                         {isGeneratingImage ? '生成中...' : '生成梦境卡片'}
                       </button>
-                      {!isMember && getTodayImageCount() >= 5 && (
+                      {getTodayImageCount() >= getImageLimit(tier) && (
                         <span className="text-xs tracking-[0.14em] text-amber-400/50">今日次数已用完</span>
                       )}
-                      {!isMember && getTodayImageCount() < 5 && (
-                        <span className="text-xs tracking-[0.14em] text-[#eee7db]/40">今日剩余 {5 - getTodayImageCount()} 次生图</span>
+                      {tier === 'free' && getTodayImageCount() < 5 && (
+                        <span className="text-xs tracking-[0.14em] text-[#eee7db]/40">今日剩余 {getImageLimit(tier) - getTodayImageCount()} 次生图</span>
                       )}
                     </div>
                     {imageError && (
@@ -314,10 +344,10 @@ ${selectedTags.length ? `梦境类型：${selectedTags.join('、')}` : ''}
                 {cardImageUrl && (
                   <div className="space-y-3">
                     <CardGenerator imageUrl={cardImageUrl} readingText={interpretation} />
-                    {!isMember && getTodayImageCount() < 5 && (
-                      <p className="text-xs tracking-[0.14em] text-[#eee7db]/40">今日剩余 {5 - getTodayImageCount()} 次生图</p>
+                    {tier === 'free' && getTodayImageCount() < 5 && (
+                      <p className="text-xs tracking-[0.14em] text-[#eee7db]/40">今日剩余 {getImageLimit(tier) - getTodayImageCount()} 次生图</p>
                     )}
-                    {!isMember && getTodayImageCount() >= 5 && (
+                    {getTodayImageCount() >= getImageLimit(tier) && (
                       <p className="text-xs tracking-[0.14em] text-amber-400/50">今日次数已用完，明天再来</p>
                     )}
                   </div>

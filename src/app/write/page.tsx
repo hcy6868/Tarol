@@ -44,6 +44,8 @@ function bumpTodayImageCount() {
   localStorage.setItem(IMAGE_LIMIT_KEY, JSON.stringify({ date: new Date().toDateString(), count: count + 1 }))
 }
 
+function getImageLimit(tier: string) { if (tier === 'max') return 999; return tier === 'pro' ? 15 : 5 }
+
 function buildWriteImagePrompt(content: string): string {
   const snippet = content.slice(0, 80).replace(/[，。！？、\s]+/g, ' ')
   return `Ethereal art inspired by letter writing and inner reflection: ${snippet}. Soft warm light, ink and paper texture, vintage letter aesthetic, cinematic atmosphere, vertical portrait composition, delicate emotional mood, painterly fine art style`
@@ -62,7 +64,7 @@ export default function Write() {
   const [isChatLoading, setIsChatLoading] = useState(false)
   const chatEndRef = useRef<HTMLDivElement>(null)
   const { user, signOut } = useAuth()
-  const { isMember } = useMembership()
+  const { tier } = useMembership()
 
   useEffect(() => {
     chatEndRef.current?.scrollIntoView({ behavior: 'smooth' })
@@ -105,7 +107,7 @@ export default function Write() {
   }
 
   const handleGenerateImage = async () => {
-    if (!isMember && getTodayImageCount() >= 5) return
+    if (getTodayImageCount() >= getImageLimit(tier)) return
     setIsGeneratingImage(true)
     setCardImageUrl(null)
     setImageError('')
@@ -123,7 +125,7 @@ export default function Write() {
       }
       if (data.imageUrl) {
         setCardImageUrl(data.imageUrl)
-        if (!isMember) bumpTodayImageCount()
+        if (tier === 'free') bumpTodayImageCount()
       }
     } catch (err) {
       setImageError('网络错误，请稍后再试')
@@ -266,7 +268,7 @@ export default function Write() {
                         <div className="flex items-center gap-4">
                           <button
                             onClick={handleGenerateImage}
-                            disabled={isGeneratingImage || (!isMember && getTodayImageCount() >= 5)}
+                            disabled={isGeneratingImage || (getTodayImageCount() >= getImageLimit(tier))}
                             className="inline-flex items-center gap-2 rounded-full border border-[#f4ead9]/25 px-6 py-3 text-sm tracking-[0.14em] text-[#f4ead9]/75 transition-all hover:border-[#f4ead9]/50 hover:text-[#f4ead9] disabled:opacity-30"
                           >
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
@@ -276,11 +278,11 @@ export default function Write() {
                             </svg>
                             {isGeneratingImage ? '生成中...' : '生成回信卡片'}
                           </button>
-                          {!isMember && getTodayImageCount() >= 5 && (
+                          {getTodayImageCount() >= getImageLimit(tier) && (
                             <span className="text-xs tracking-[0.14em] text-amber-400/50">今日次数已用完</span>
                           )}
-                          {!isMember && getTodayImageCount() < 5 && (
-                            <span className="text-xs tracking-[0.14em] text-[#eee7db]/40">今日剩余 {5 - getTodayImageCount()} 次生图</span>
+                          {tier === 'free' && getTodayImageCount() < 5 && (
+                            <span className="text-xs tracking-[0.14em] text-[#eee7db]/40">今日剩余 {getImageLimit(tier) - getTodayImageCount()} 次生图</span>
                           )}
                         </div>
                         {imageError && (
@@ -292,10 +294,10 @@ export default function Write() {
                     {cardImageUrl && (
                       <div className="space-y-3">
                         <CardGenerator imageUrl={cardImageUrl} readingText={response} />
-                        {!isMember && getTodayImageCount() < 5 && (
-                          <p className="text-xs tracking-[0.14em] text-[#eee7db]/40">今日剩余 {5 - getTodayImageCount()} 次生图</p>
+                        {tier === 'free' && getTodayImageCount() < 5 && (
+                          <p className="text-xs tracking-[0.14em] text-[#eee7db]/40">今日剩余 {getImageLimit(tier) - getTodayImageCount()} 次生图</p>
                         )}
-                        {!isMember && getTodayImageCount() >= 5 && (
+                        {getTodayImageCount() >= getImageLimit(tier) && (
                           <p className="text-xs tracking-[0.14em] text-amber-400/50">今日次数已用完，明天再来</p>
                         )}
                       </div>

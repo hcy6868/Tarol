@@ -56,6 +56,39 @@ select:focus {
   border-radius: 999px;
 }
 
+.badge-max {
+  position: relative;
+  display: inline-block;
+  padding: 1px 4px;
+  border-radius: 3px;
+  background: #0a0a0a;
+}
+
+.badge-max::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: 4px;
+  padding: 1px;
+  background: conic-gradient(
+    from 0deg,
+    #ff6b9d, #c44dff, #4da6ff, #44d9e6, #5cff7e, #ffe94d, #ff9d4d, #ff6b9d
+  );
+  background-size: 200% 200%;
+  animation: badgeFlow 3s linear infinite;
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  z-index: -1;
+}
+
+@keyframes badgeFlow {
+  0% { background-position: 0% 0%; }
+  50% { background-position: 100% 100%; }
+  100% { background-position: 0% 0%; }
+}
+
 .tarot-page-grain {
   background-image:
     linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),

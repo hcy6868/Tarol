@@ -94,6 +94,31 @@ function bumpTodayImageCount() {
   localStorage.setItem(IMAGE_LIMIT_KEY, JSON.stringify({ date: new Date().toDateString(), count: count + 1 }))
 }
 
+function getImageLimit(tier: string) { if (tier === 'max') return 999; return tier === 'pro' ? 15 : 5 }
+
+const TAROT_PAID_KEY = 'mysterious_tarot_paid'
+
+function getTodayTarotPaidCount(): number {
+  if (typeof window === 'undefined') return 0
+  const raw = localStorage.getItem(TAROT_PAID_KEY)
+  if (!raw) return 0
+  try {
+    const data = JSON.parse(raw)
+    if (data.date !== new Date().toDateString()) return 0
+    return data.count ?? 0
+  } catch { return 0 }
+}
+
+function bumpTodayTarotPaidCount() {
+  if (typeof window === 'undefined') return
+  const count = getTodayTarotPaidCount()
+  localStorage.setItem(TAROT_PAID_KEY, JSON.stringify({ date: new Date().toDateString(), count: count + 1 }))
+}
+
+function getTarotPaidLimit(tier: string) { if (tier === 'max') return 999; return tier === 'pro' ? 10 : 1 }
+
+const PAID_SPREADS = ['celtic-cross', 'zodiac', 'tree-of-life', 'pyramid']
+
 export default function Reading() {
   const [question, setQuestion] = useState('')
   const [contextNote, setContextNote] = useState('')
@@ -108,7 +133,8 @@ export default function Reading() {
   const [imageError, setImageError] = useState('')
   const resultRef = useRef<HTMLDivElement>(null)
   const { user, signOut } = useAuth()
-  const { isMember } = useMembership()
+  const { tier } = useMembership()
+  const isMember = tier !== 'free'
   const [showUpgrade, setShowUpgrade] = useState(false)
 
   useEffect(() => {
@@ -218,6 +244,7 @@ ${cards
       const data = await response.json()
       const result = data.choices?.[0]?.message?.content ?? text.noReading
       setReading(result)
+      if (PAID_SPREADS.includes(spread)) bumpTodayTarotPaidCount()
     } catch (error) {
       setReading(text.error)
     } finally {
@@ -226,7 +253,7 @@ ${cards
   }
 
   const handleGenerateImage = async () => {
-    if (!isMember && getTodayImageCount() >= 5) return
+    if (getTodayImageCount() >= getImageLimit(tier)) return
     setIsGeneratingImage(true)
     setCardImageUrl(null)
     setImageError('')
@@ -244,7 +271,7 @@ ${cards
       }
       if (data.imageUrl) {
         setCardImageUrl(data.imageUrl)
-        if (!isMember) bumpTodayImageCount()
+        if (tier !== 'max') bumpTodayImageCount()
       }
     } catch (err) {
       setImageError('网络错误，请稍后再试')
@@ -366,8 +393,9 @@ ${cards
                     <label className="mb-4 block text-xs tracking-[0.2em] text-[#eee7db]/38">{text.spread}</label>
                     <div className="space-y-5">
                       {Object.entries(spreads).map(([key, value]) => {
-                        const isPremium = ['celtic-cross', 'zodiac', 'tree-of-life', 'pyramid'].includes(key)
-                        const locked = isPremium && !isMember
+                        const isPremium = PAID_SPREADS.includes(key)
+                        const limit = getTarotPaidLimit(tier)
+                        const locked = isPremium && getTodayTarotPaidCount() >= limit
 
                         return (
                         <button
@@ -503,7 +531,7 @@ ${cards
                         <div className="flex items-center gap-4">
                           <button
                             onClick={handleGenerateImage}
-                            disabled={isGeneratingImage || (!isMember && getTodayImageCount() >= 5)}
+                            disabled={isGeneratingImage || (getTodayImageCount() >= getImageLimit(tier))}
                             className="inline-flex items-center gap-2 rounded-full border border-[#f4ead9]/25 px-6 py-3 text-sm tracking-[0.14em] text-[#f4ead9]/75 transition-all hover:border-[#f4ead9]/50 hover:text-[#f4ead9] disabled:opacity-30"
                           >
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
@@ -513,11 +541,11 @@ ${cards
                             </svg>
                             {isGeneratingImage ? '生成中...' : '生成卡片背景'}
                           </button>
-                          {!isMember && getTodayImageCount() >= 5 && (
+                          {getTodayImageCount() >= getImageLimit(tier) && (
                             <span className="text-xs tracking-[0.14em] text-amber-400/50">今日次数已用完</span>
                           )}
-                          {!isMember && getTodayImageCount() < 5 && (
-                            <span className="text-xs tracking-[0.14em] text-[#eee7db]/40">今日剩余 {5 - getTodayImageCount()} 次生图</span>
+                          {tier === 'free' && getTodayImageCount() < 5 && (
+                            <span className="text-xs tracking-[0.14em] text-[#eee7db]/40">今日剩余 {getImageLimit(tier) - getTodayImageCount()} 次生图</span>
                           )}
                         </div>
                         {imageError && (
@@ -529,10 +557,10 @@ ${cards
                     {reading && cardImageUrl && (
                       <div className="mt-8 space-y-3">
                         <CardGenerator imageUrl={cardImageUrl} readingText={reading} />
-                        {!isMember && getTodayImageCount() < 5 && (
-                          <p className="text-xs tracking-[0.14em] text-[#eee7db]/40">今日剩余 {5 - getTodayImageCount()} 次生图</p>
+                        {tier === 'free' && getTodayImageCount() < 5 && (
+                          <p className="text-xs tracking-[0.14em] text-[#eee7db]/40">今日剩余 {getImageLimit(tier) - getTodayImageCount()} 次生图</p>
                         )}
-                        {!isMember && getTodayImageCount() >= 5 && (
+                        {getTodayImageCount() >= getImageLimit(tier) && (
                           <p className="text-xs tracking-[0.14em] text-amber-400/50">今日次数已用完，明天再来</p>
                         )}
                       </div>

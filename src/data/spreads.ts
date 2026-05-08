@@ -11,12 +11,6 @@ export const spreads = {
     positions: ['过去', '现在', '未来'],
     bestFor: ['趋势判断', '近期运势', '关系走向'],
   },
-  'five-card': {
-    name: '五张趋势',
-    subtitle: '现状 / 阻碍 / 资源 / 变化 / 建议',
-    positions: ['当前状态', '主要阻碍', '可用资源', '即将变化', '行动建议'],
-    bestFor: ['事业', '财运', '学业', '中期趋势'],
-  },
   relationship: {
     name: '关系牌阵',
     subtitle: '你 / 对方 / 连接 / 阻碍 / 走向',

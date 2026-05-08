@@ -3,7 +3,12 @@
 import { useState } from 'react'
 
 const premiumSpreads = ['凯尔特十字', '十二宫占星', '生命之树', '金字塔牌阵']
-const AFDIAN_URL = process.env.NEXT_PUBLIC_AFDIAN_URL ?? 'https://afdian.com/a/your-page'
+const AFDIAN_URL = process.env.NEXT_PUBLIC_AFDIAN_URL ?? 'https://afdian.com/a/H61653361'
+
+const TIERS = [
+  { key: 'pro', name: 'PRO 基础会员', price: '6', perks: '高级牌阵 10 次/天 · 解梦 20 次/天 · 紫微 10 次/天' },
+  { key: 'max', name: 'MAX 顶级会员', price: '20', perks: '所有模块无限制 · 专属炫彩标识' },
+] as const
 
 export function UpgradePrompt({ onClose }: { onClose: () => void }) {
   const [loading, setLoading] = useState(false)
@@ -47,7 +52,7 @@ export function UpgradePrompt({ onClose }: { onClose: () => void }) {
         <div className="mt-3 h-px w-12 bg-gradient-to-r from-transparent via-[#b99052]/40 to-transparent mx-auto" />
 
         <p className="mt-5 text-sm text-[#eee7db]/48 text-center leading-relaxed">
-          在爱发电赞助后，输入订单号即可激活会员
+          在爱发电赞助后，输入订单号即可激活
         </p>
 
         <div className="mt-5 space-y-2">
@@ -59,9 +64,25 @@ export function UpgradePrompt({ onClose }: { onClose: () => void }) {
           ))}
         </div>
 
-        <div className="mt-6 text-center">
-          <span className="text-2xl font-light text-[#f5ead8]">¥6</span>
-          <span className="text-xs text-[#eee7db]/32 ml-1">/ 月</span>
+        {/* Tier cards */}
+        <div className="mt-6 grid grid-cols-2 gap-3">
+          {TIERS.map((t) => (
+            <div
+              key={t.key}
+              className={`border p-4 text-center ${
+                t.key === 'max'
+                  ? 'border-[#c44dff]/30 bg-[#c44dff]/[0.04]'
+                  : 'border-[#b99052]/25 bg-[#b99052]/[0.03]'
+              }`}
+            >
+              <p className="text-xs tracking-[0.1em] text-[#f5ead8]">{t.name}</p>
+              <p className="mt-2">
+                <span className="text-xl font-light text-[#f5ead8]">¥{t.price}</span>
+                <span className="text-xs text-[#eee7db]/32 ml-1">/ 月</span>
+              </p>
+              <p className="mt-1.5 text-[10px] text-[#eee7db]/30 leading-relaxed">{t.perks}</p>
+            </div>
+          ))}
         </div>
 
         <button

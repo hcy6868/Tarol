@@ -5,6 +5,7 @@ import { motion } from 'framer-motion'
 import Link from 'next/link'
 import { astro } from 'iztro'
 import { useAuth } from '@/contexts/AuthContext'
+import { useMembership } from '@/contexts/MembershipContext'
 import { UserMenu } from '@/components/UserMenu'
 
 const CHINESE_HOURS = [
@@ -32,6 +33,27 @@ const BRIGHTNESS_COLOR: Record<string, string> = {
   '陷': 'text-sky-400/40',
 }
 
+const ZIWEI_KEY = 'mysterious_ziwei_usage'
+
+function getTodayZiweiCount(): number {
+  if (typeof window === 'undefined') return 0
+  const raw = localStorage.getItem(ZIWEI_KEY)
+  if (!raw) return 0
+  try {
+    const data = JSON.parse(raw)
+    if (data.date !== new Date().toDateString()) return 0
+    return data.count ?? 0
+  } catch { return 0 }
+}
+
+function bumpTodayZiweiCount() {
+  if (typeof window === 'undefined') return
+  const count = getTodayZiweiCount()
+  localStorage.setItem(ZIWEI_KEY, JSON.stringify({ date: new Date().toDateString(), count: count + 1 }))
+}
+
+function getZiweiLimit(tier: string) { if (tier === 'max') return 999; return tier === 'pro' ? 10 : 1 }
+
 export default function Ziwei() {
   const [birthDate, setBirthDate] = useState('2000-01-01')
   const [hourIndex, setHourIndex] = useState(2)
@@ -41,12 +63,15 @@ export default function Ziwei() {
   const [interpretation, setInterpretation] = useState('')
   const [isInterpreting, setIsInterpreting] = useState(false)
   const { user, signOut } = useAuth()
+  const { tier } = useMembership()
 
   const handleGenerate = () => {
+    if (getTodayZiweiCount() >= getZiweiLimit(tier)) return
     setError('')
     try {
       const result = astro.bySolar(birthDate, hourIndex, gender === '男' ? 'male' : 'female', true, 'zh-CN')
       setAstrolabe(result)
+      bumpTodayZiweiCount()
     } catch (e) {
       setError('排盘失败，请检查日期格式')
       console.error(e)
@@ -189,6 +214,12 @@ ${chartSummary}
               排盘
               <span className="text-lg leading-none transition-transform group-hover:translate-x-1">→</span>
             </button>
+            {getTodayZiweiCount() < getZiweiLimit(tier) && (
+              <span className="text-xs tracking-[0.14em] text-[#eee7db]/30">今日剩余 {getZiweiLimit(tier) - getTodayZiweiCount()} 次</span>
+            )}
+            {getTodayZiweiCount() >= getZiweiLimit(tier) && (
+              <span className="text-xs tracking-[0.14em] text-amber-400/45">今日次数已用完</span>
+            )}
           </div>
 
           {error && (
