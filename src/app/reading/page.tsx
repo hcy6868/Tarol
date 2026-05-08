@@ -294,7 +294,7 @@ ${cards
 
       <div className="relative z-10">
         <header className="mx-auto flex h-20 max-w-7xl items-center justify-between px-5">
-          <Link href="/" className="font-serif text-lg tracking-[0.28em] text-[#f5ead8]">
+          <Link href="/modules" className="font-serif text-lg tracking-[0.28em] text-[#f5ead8]">
             Mysterious
           </Link>
           <div className="flex items-center gap-6">

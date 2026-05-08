@@ -13,7 +13,7 @@ export default function Home() {
   const [isLeaving, setIsLeaving] = useState(false)
 
   useEffect(() => {
-    router.prefetch('/reading')
+    router.prefetch('/modules')
   }, [router])
 
   const handleClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
@@ -22,7 +22,7 @@ export default function Home() {
     if (isLeaving) return
     setIsLeaving(true)
     window.setTimeout(() => {
-      router.push('/reading')
+      router.push('/modules')
     }, 850)
   }
 
@@ -65,7 +65,7 @@ export default function Home() {
         </p>
 
         <a
-          href="/reading"
+          href="/modules"
           onClick={handleClick}
           className="inline-flex items-center justify-center px-8 py-4 bg-white text-black font-medium rounded-lg group relative overflow-hidden transition-all duration-300 hover:shadow-lg hover:shadow-purple-500/20"
           style={{
