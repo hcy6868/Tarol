@@ -95,12 +95,12 @@ export function UpgradePrompt({ onClose }: { onClose: () => void }) {
 
         {showCodeInput && (
           <div className="mt-5 space-y-3">
-            <p className="text-xs text-[#eee7db]/38">赞助完成后，输入订单号激活</p>
+            <p className="text-xs text-[#eee7db]/38">赞助完成后，粘贴爱发电订单号激活</p>
             <input
               type="text"
               value={code}
               onChange={(e) => setCode(e.target.value)}
-              placeholder="输入爱发电订单号"
+              placeholder="粘贴爱发电订单号"
               className="w-full border-0 border-b border-white/[0.14] bg-transparent py-2 text-sm text-[#f4ead9] placeholder:text-[#eee7db]/18 focus:border-[#eee7db]/46 transition-colors"
             />
             {error && <p className="text-xs text-[#d55a4a]/80">{error}</p>}

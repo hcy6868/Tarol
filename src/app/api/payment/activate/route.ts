@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { createClient as createSupabaseClient } from '@supabase/supabase-js'
-import { queryOrdersByRemark } from '@/lib/payment'
+import { queryOrdersByTradeNo } from '@/lib/payment'
 
 export async function POST(request: Request) {
   const supabase = await createClient()
@@ -20,13 +20,15 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: '请输入订单号' }, { status: 400 })
   }
 
-  const result = await queryOrdersByRemark(code)
+  const result = await queryOrdersByTradeNo(code)
 
   if (result.ec !== 200 || !result.data?.list?.length) {
     return NextResponse.json({ error: '未找到匹配的赞助订单' }, { status: 400 })
   }
 
   const order = result.data.list[0]
+  const amount = parseFloat(order.total_amount)
+  const tier = amount >= 20 ? 'max' : amount >= 6 ? 'pro' : 'free'
   const expiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString()
 
   const adminClient = createSupabaseClient(
@@ -38,6 +40,7 @@ export async function POST(request: Request) {
     {
       user_id: user.id,
       status: 'active',
+      tier,
       expires_at: expiresAt,
       updated_at: new Date().toISOString(),
     },

@@ -35,7 +35,7 @@ export function MembershipProvider({ children }: { children: React.ReactNode }) 
         if (data?.status === 'active' && data.expires_at) {
           const expiry = new Date(data.expires_at)
           if (expiry > new Date()) {
-            const t = (data.tier === 'max' ? 'max' : 'pro') as MemberTier
+            const t: MemberTier = (data as any).tier || 'pro'
             setTier(t)
             setExpiresAt(data.expires_at)
             return

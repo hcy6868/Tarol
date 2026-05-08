@@ -10,9 +10,9 @@ function afdianSign(params: Record<string, string>): string {
   return crypto.createHash('md5').update(AFDIAN_TOKEN + raw).digest('hex')
 }
 
-export async function queryOrdersByRemark(remark: string) {
+export async function queryOrdersByTradeNo(out_trade_no: string) {
   const ts = String(Math.floor(Date.now() / 1000))
-  const paramsObj = { page: '1', remark }
+  const paramsObj = { page: '1', out_trade_no }
 
   const body: Record<string, string> = {
     user_id: AFDIAN_USER_ID,
