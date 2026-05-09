@@ -36,8 +36,8 @@ export async function POST(request: Request) {
   // 检查订单号是否已被其他用户使用
   const { data: usedBy } = await adminClient.from('memberships')
     .select('user_id').eq('order_no', code).maybeSingle()
-  if (usedBy && usedBy.user_id !== user.id) {
-    return NextResponse.json({ error: '该订单已被其他账号使用' }, { status: 400 })
+  if (usedBy) {
+    return NextResponse.json({ error: '该订单已被使用' }, { status: 400 })
   }
 
   const amount = parseFloat(order.total_amount)

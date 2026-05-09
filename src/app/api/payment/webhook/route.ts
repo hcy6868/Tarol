@@ -57,8 +57,8 @@ export async function POST(request: Request) {
   if (outTradeNo) {
     const { data: usedBy } = await getAdminClient().from('memberships')
       .select('user_id').eq('order_no', outTradeNo).maybeSingle()
-    if (usedBy && usedBy.user_id !== matched.id) {
-      console.log('[webhook] order already used by another user:', outTradeNo)
+    if (usedBy) {
+      console.log('[webhook] order already used:', outTradeNo)
       return NextResponse.json({ ec: 200, em: 'ok, order already used' })
     }
   }
