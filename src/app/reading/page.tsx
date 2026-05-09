@@ -5,9 +5,7 @@ import Link from 'next/link'
 import { majorArcana, type TarotCard as TarotCardData } from '@/data/tarotCards'
 import { spreads } from '@/data/spreads'
 import {
-  cardRelationHints,
   readingProfiles,
-  tarotReadingPrinciples,
   type ReadingProfileKey,
 } from '@/data/readingProfiles'
 import { cardDepth, type CardDepthKey } from '@/data/cardDepth'
@@ -179,55 +177,40 @@ export default function Reading() {
     setIsLoadingReading(true)
     const currentDate = getCurrentDate()
     const profile = readingProfiles[readingType]
+    const currentSpread = spreads[spread]
 
-    const prompt = `你是一位塔罗解读师，说话像朋友聊天。请全程使用简体中文回答，不要夹杂英文。
+    const cardsDetail = cards
+      .map((card) => {
+        const depth = cardDepth[card.id as CardDepthKey]
+        const meaning = card.isReversed ? card.reversed : card.upright
+        const direction = card.isReversed ? '逆位' : '正位'
+        return `${card.position}：${card.zhName}（${direction}）
+牌义：${meaning}
+原型：${depth?.archetype ?? '暂无'}
+行动提示：${depth?.advice ?? '结合牌位判断'}`
+      })
+      .join('\n\n')
 
-语言风格要求（非常重要）：
-- 总字数控制在500-600字之间，讲得详细、有血有肉。
-- 用肯定句，不用”可能””也许””某种程度上””倾向于”这类模糊词。
-- 语气像朋友面对面说话，有人味、有节奏，不端着也不说教。
-- 可以适当使用口语化表达（比如”你会发现””这件事其实””说白了就是”），让文字有活人感。
-- 保持塔罗解读的专业深度，该用术语就用术语（能量、原型、阴影、显化、周期等），但讲完立刻用大白话解释。
-- 禁止出现”作为AI””根据塔罗牌””建议你””请注意”这类破坏占卜氛围的表达。
-- 不铺垫、不解释方法论、不写散文。
+    const prompt = `你是塔罗解读师。像朋友聊天一样说话，用简体中文，400-800字。
 
-当前日期：${currentDate}。所有相对时间（今年、最近、未来等）都以此日期为准。
+当前日期：${currentDate}
 
-测算类型：${profile.name}
-本类型解读侧重点：${profile.prompt}
-
-解读规则：
-${tarotReadingPrinciples.map((item) => `- ${item}`).join('\n')}
-
-牌面关系提示：
-${cardRelationHints.map((item) => `- ${item}`).join('\n')}
-
-用户问题：${q}
-用户补充背景：${contextNote.trim() || '用户没有补充背景。'}
-牌阵：${spreads[spread].name}
+类型：${profile.name}。${profile.prompt}
+牌阵：${currentSpread.name}
+问题：${q}
+背景：${contextNote.trim() || '无'}
 
 抽到的牌：
-${cards
-  .map(
-    (card) => {
-      const depth = cardDepth[card.id as CardDepthKey]
+${cardsDetail}
 
-      return `- ${card.position}：${card.zhName}（${card.isReversed ? text.reversed : text.upright}），关键词：${card.keywords.join('、')}，牌义：${
-        card.isReversed ? card.reversed : card.upright
-      }，深层原型：${depth?.archetype ?? '无'}，行动建议：${depth?.advice ?? '结合牌位谨慎判断'}，时间倾向：${depth?.timing ?? '不做绝对时间判断'}`
-    }
-  )
-  .join('\n')}
+请围绕以下要点展开解读：
+${profile.sections.map((s) => `· ${s}`).join('\n')}
 
-输出格式（严格遵循，只输出以下内容，不要额外文字）：
-🌙 当下能量
-（3-5句，描述你感受到的当前能量状态和核心课题）
-
-✨ 近期提示
-（3-5句，指出未来几周的关键变化、需要注意的信号或隐藏的机会）
-
-🔮 行动建议
-（3-5句，给出具体可操作的方向，像朋友帮你分析局势后给出的实在话）`
+要求：
+- 紧扣每张牌的具体含义和牌位来解释，不要空泛讲套话
+- 用肯定句，别用”可能””也许””某种程度上”
+- 建议要具体可操作
+- 别出现”作为AI””根据塔罗牌””建议你”这类话`
 
     try {
       const response = await fetch('https://api.deepseek.com/v1/chat/completions', {
