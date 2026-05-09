@@ -66,12 +66,10 @@ export default function Ziwei() {
   const { tier } = useMembership()
 
   const handleGenerate = () => {
-    if (getTodayZiweiCount(user?.id ?? '') >= getZiweiLimit(tier)) return
     setError('')
     try {
       const result = astro.bySolar(birthDate, hourIndex, gender === '男' ? 'male' : 'female', true, 'zh-CN')
       setAstrolabe(result)
-      bumpTodayZiweiCount(user?.id ?? '')
     } catch (e) {
       setError('排盘失败，请检查日期格式')
       console.error(e)
@@ -80,6 +78,7 @@ export default function Ziwei() {
 
   const handleInterpret = async () => {
     if (!astrolabe) return
+    if (getTodayZiweiCount(user?.id ?? '') >= getZiweiLimit(tier)) return
     setIsInterpreting(true)
     setInterpretation('')
 
@@ -179,6 +178,7 @@ ${chartSummary}
       if (!res.ok) throw new Error(`DeepSeek request failed: ${res.status}`)
       const data = await res.json()
       setInterpretation(data.choices?.[0]?.message?.content ?? '解读生成失败')
+      bumpTodayZiweiCount(user?.id ?? '')
     } catch {
       setInterpretation('出错了，检查下 API Key 或者等会儿再试。')
     } finally {
