@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { createClient } from '@/lib/supabase/client'
 
 interface AuthFormProps {
@@ -16,6 +16,23 @@ export function AuthForm({ mode }: AuthFormProps) {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
+  const [isResending, setIsResending] = useState(false)
+  const [alreadyRegistered, setAlreadyRegistered] = useState(false)
+  const [resendCooldown, setResendCooldown] = useState(0)
+  const cooldownRef = useRef<ReturnType<typeof setInterval> | null>(null)
+
+  useEffect(() => {
+    if (resendCooldown <= 0) {
+      if (cooldownRef.current) clearInterval(cooldownRef.current)
+      return
+    }
+    cooldownRef.current = setInterval(() => {
+      setResendCooldown((c) => c - 1)
+    }, 1000)
+    return () => {
+      if (cooldownRef.current) clearInterval(cooldownRef.current)
+    }
+  }, [resendCooldown])
 
   const isLogin = mode === 'login'
 
@@ -66,6 +83,31 @@ export function AuthForm({ mode }: AuthFormProps) {
     }
   }
 
+  const handleResendConfirmation = async () => {
+    if (!email) {
+      setError('请填写邮箱地址')
+      return
+    }
+    setIsResending(true)
+    setError('')
+
+    const { error: err } = await supabase.auth.resend({
+      type: 'signup',
+      email,
+      options: {
+        emailRedirectTo: window.location.origin + '/auth/callback',
+      },
+    })
+
+    if (err) {
+      setError('发送失败，请稍后重试')
+    } else {
+      setMessage('验证邮件已重新发送，请查收')
+      setResendCooldown(60)
+    }
+    setIsResending(false)
+  }
+
   const handleSignUp = async () => {
     if (!email || !password) {
       setError('请填写邮箱和密码')
@@ -82,6 +124,8 @@ export function AuthForm({ mode }: AuthFormProps) {
 
     setLoading(true)
     setError('')
+    setMessage('')
+    setAlreadyRegistered(false)
 
     const { data, error: err } = await supabase.auth.signUp({
       email,
@@ -95,9 +139,11 @@ export function AuthForm({ mode }: AuthFormProps) {
       setError(err.message.includes('already')
         ? '该邮箱已注册，请直接登录'
         : err.message)
+      setAlreadyRegistered(err.message.includes('already'))
       setLoading(false)
     } else if (data.user?.identities?.length === 0) {
-      setError('该邮箱已注册，请直接登录')
+      setError('该邮箱已注册，还没验证的话可以重发验证邮件')
+      setAlreadyRegistered(true)
       setLoading(false)
     } else if (!data.user) {
       setError('注册失败，请稍后重试')
@@ -166,6 +212,18 @@ export function AuthForm({ mode }: AuthFormProps) {
 
         {error && (
           <p className="text-xs text-[#d55a4a]/80">{error}</p>
+        )}
+        {alreadyRegistered && (
+          <button
+            type="button"
+            onClick={handleResendConfirmation}
+            disabled={isResending || resendCooldown > 0}
+            className="w-full py-2.5 text-xs tracking-[0.16em] border border-[#eee7db]/12 text-[#d8b46f]/50 hover:text-[#d8b46f] hover:border-[#eee7db]/22 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+          >
+            {isResending ? '发送中...'
+              : resendCooldown > 0 ? `重新发送 (${resendCooldown}s)`
+              : '重新发送验证邮件'}
+          </button>
         )}
         {message && (
           <p className="text-xs text-[#b99052]/80">{message}</p>
