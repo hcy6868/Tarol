@@ -345,17 +345,6 @@ select:focus {
     box-shadow: inset 0 0 40px rgba(244, 234, 217, 0.035);
   }
 
-  .floating-deck-orbit::after {
-    content: '';
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    height: 1px;
-    width: 84%;
-    transform: translate(-50%, -50%);
-    background: linear-gradient(90deg, transparent, rgba(238, 231, 219, 0.18), transparent);
-  }
-
   .floating-deck-card {
     position: absolute;
     top: 50%;
