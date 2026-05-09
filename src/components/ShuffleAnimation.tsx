@@ -170,7 +170,7 @@ export const ShuffleAnimation: React.FC<ShuffleAnimationProps> = ({
                 className="deck-pool-card-enter"
                 style={
                   {
-                    '--enter-delay': `${Math.min(distance, 7) * 0.045 + index * 0.012}s`,
+                    '--enter-delay': `${Math.min(distance, 9) * 0.05}s`,
                     zIndex: 200 - distance,
                   } as React.CSSProperties
                 }
