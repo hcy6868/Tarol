@@ -83,35 +83,57 @@ export default function Ziwei() {
     setIsInterpreting(true)
     setInterpretation('')
 
-    const chartSummary = astrolabe.palaces.map((p: any) =>
-      `${p.name}（${p.earthlyBranch}）：主星[${p.majorStars.map((s: any) => s.name + (s.brightness ? `·${s.brightness}` : '')).join('、') || '无'}] 辅星[${p.minorStars.map((s: any) => s.name).join('、') || '无'}]`
-    ).join('\n')
+    // 提取四化信息
+    const mutagens: Record<string, { star: string; palace: string }[]> = { '禄': [], '权': [], '科': [], '忌': [] }
+    astrolabe.palaces.forEach((p: any) => {
+      p.majorStars.forEach((s: any) => {
+        if (s.mutagen) mutagens[s.mutagen].push({ star: s.name, palace: p.name })
+      })
+    })
+    const mutagenSummary = Object.entries(mutagens)
+      .filter(([, list]) => list.length > 0)
+      .map(([key, list]) => `化${key}：${list.map((m) => `${m.star}（${m.palace}）`).join('、')}`)
+      .join('\n')
 
-    const prompt = `你是一位精通紫微斗数的命理师，说话像朋友聊天。请全程使用简体中文。
+    const originalPalace = astrolabe.palaces.find((p: any) => p.isOriginalPalace)
 
-风格要求：
-- 总字数500-600字，讲得详细有血有肉
-- 用肯定句，不用"可能""也许"这类模糊词
-- 语气像朋友，不像说教，有人味
-- 禁止出现"作为AI""根据命盘"等破坏氛围的表达
+    const chartSummary = astrolabe.palaces.map((p: any) => {
+      const stars = p.majorStars.map((s: any) =>
+        s.name + (s.brightness ? `·${s.brightness}` : '') + (s.mutagen ? `·化${s.mutagen}` : '')
+      ).join('、') || '空宫'
+      const minors = p.minorStars.map((s: any) => s.name).join('、')
+      const tags: string[] = []
+      if (p.isBodyPalace) tags.push('身宫')
+      if (p.isOriginalPalace) tags.push('来因宫')
+      return `${p.name}（${p.earthlyBranch}${p.heavenlyStem}干）${tags.length ? '【' + tags.join('') + '】' : ''}
+  主星：${stars}${minors ? `\n  辅星：${minors}` : ''}`
+    }).join('\n\n')
 
-命主信息：${astrolabe.chineseDate}，五行局${astrolabe.fiveElementsClass}，命宫在${astrolabe.earthlyBranchOfSoulPalace}，身宫在${astrolabe.earthlyBranchOfBodyPalace}，命主${astrolabe.soul}，身主${astrolabe.body}
+    const prompt = `你是精通紫微斗数的命理师。像朋友聊天一样说话，用简体中文，600-900字。
 
-十二宫星曜分布：
+命主：${astrolabe.chineseDate}，五行局${astrolabe.fiveElementsClass}，命宫在${astrolabe.earthlyBranchOfSoulPalace}，身宫在${astrolabe.earthlyBranchOfBodyPalace}
+命主星${astrolabe.soul}，身主星${astrolabe.body}${originalPalace ? `，来因宫在${originalPalace.name}` : ''}
+
+生年四化：
+${mutagenSummary || '无'}
+
+十二宫分布：
 ${chartSummary}
 
-请按以下格式输出：
-🔮 命宫总览
-（2-3句，命宫主星格局与核心气质）
+请从以下角度逐项解读，每项3-5句，讲具体不能空泛：
 
-💰 事业财运
-（2-3句，官禄宫+财帛宫联动分析）
+· 命宫格局 — 命宫主星格局、身宫影响、核心气质与人生基调
+· 事业财运 — 官禄宫+财帛宫联动，四化对事业财运的直接影响
+· 情感婚姻 — 夫妻宫+迁移宫+福德宫，关系模式与情感需求
+· 健康疾厄 — 疾厄宫主星与煞星分布，身体倾向与保养方向
+· 家庭田宅 — 田宅宫+父母宫+子女宫，家庭根基与亲缘关系
+· 今生课题 — 综合四化与来因宫，指出人生核心课题与成长方向
 
-💫 情感人际
-（2-3句，夫妻宫+迁移宫联动分析）
-
-🌅 今生课题
-（2-3句，综合各宫指出的成长方向）`
+要求：
+- 紧扣每宫具体星曜和四化来解释，不要空泛讲套话
+- 用肯定句，别用"可能""也许""某种程度上"
+- 建议要具体可操作
+- 别出现"作为AI""根据命盘""建议你"这类话`
 
     try {
       const res = await fetch('https://api.deepseek.com/v1/chat/completions', {
