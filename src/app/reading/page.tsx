@@ -376,7 +376,7 @@ ${profile.sections.map((s) => `· ${s}`).join('\n')}
                         <button
                           key={key}
                           type="button"
-                          onClick={() => setReadingType(key as ReadingType)}
+                          onClick={() => setReadingType(readingType === key ? null : key as ReadingType)}
                           className={`border px-3 py-2 text-left text-xs tracking-[0.12em] transition ${
                             readingType === key
                               ? 'border-[#f4ead9]/76 bg-[#f4ead9]/10 text-[#f4ead9]'
@@ -402,7 +402,7 @@ ${profile.sections.map((s) => `· ${s}`).join('\n')}
                           key={key}
                           onClick={() => {
                             if (locked) { setShowUpgrade(true); return }
-                            setSpread(key as Spread)
+                            setSpread(spread === key ? null : key as Spread)
                           }}
                           className={`block border-b pb-3 text-left transition ${
                             spread === key
@@ -594,7 +594,7 @@ ${profile.sections.map((s) => `· ${s}`).join('\n')}
                             )}
                             <button
                               type="button"
-                              onClick={() => setReadingType(key as ReadingType)}
+                              onClick={() => setReadingType(readingType === key ? null : key as ReadingType)}
                               className={`relative py-1.5 text-[11px] tracking-[0.16em] transition active:scale-[0.95] ${
                                 readingType === key
                                   ? 'text-[#f4ead9]'
