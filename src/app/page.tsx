@@ -1,11 +1,32 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { Suspense, useEffect, useState } from 'react'
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
+import { useRouter, useSearchParams } from 'next/navigation'
 import { CardBackBackground } from '@/components/CardBackBackground'
 import { UserMenu } from '@/components/UserMenu'
 import { useAuth } from '@/contexts/AuthContext'
+
+function VerifiedToast() {
+  const searchParams = useSearchParams()
+  const [visible, setVisible] = useState(false)
+
+  useEffect(() => {
+    if (searchParams?.get('verified') === '1') {
+      setVisible(true)
+      const timer = setTimeout(() => setVisible(false), 4000)
+      return () => clearTimeout(timer)
+    }
+  }, [searchParams])
+
+  if (!visible) return null
+
+  return (
+    <div className="fixed top-6 left-1/2 -translate-x-1/2 z-50 px-6 py-3 bg-white/[0.08] backdrop-blur-md border border-white/[0.12] rounded-full text-sm text-[#f4ead9] animate-[fadeInUp_0.5s_ease]">
+      ✓ 邮箱验证成功，已自动登录
+    </div>
+  )
+}
 
 export default function Home() {
   const router = useRouter()
@@ -28,6 +49,9 @@ export default function Home() {
 
   return (
     <main className="min-h-screen bg-black flex flex-col items-center justify-center p-6 relative overflow-hidden">
+      <Suspense fallback={null}>
+        <VerifiedToast />
+      </Suspense>
       <CardBackBackground className={isLeaving ? 'card-back-slide-up' : ''} />
 
       {!loading && (
