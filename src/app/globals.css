@@ -824,3 +824,20 @@ select:focus {
   0%, 100% { opacity: 1; }
   50% { opacity: 0.5; }
 }
+
+.draw-pulse {
+  animation: drawPulse 2.4s ease-in-out infinite;
+}
+
+@keyframes drawPulse {
+  0%, 100% {
+    border-color: rgba(216, 182, 111, 0.5);
+    box-shadow: 0 0 22px rgba(216, 182, 111, 0.18);
+    color: #efd08d;
+  }
+  50% {
+    border-color: rgba(241, 209, 139, 0.85);
+    box-shadow: 0 0 42px rgba(216, 182, 111, 0.42);
+    color: #ffffff;
+  }
+}
