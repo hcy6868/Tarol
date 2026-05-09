@@ -123,7 +123,7 @@ export default function Reading() {
   const [question, setQuestion] = useState('')
   const [contextNote, setContextNote] = useState('')
   const [readingType, setReadingType] = useState<ReadingType>('general')
-  const [spread, setSpread] = useState<Spread>('three-card')
+  const [spread, setSpread] = useState<Spread | null>(null)
   const [isDrawing, setIsDrawing] = useState(false)
   const [drawnCards, setDrawnCards] = useState<DrawnCard[]>([])
   const [reading, setReading] = useState('')
@@ -148,7 +148,7 @@ export default function Reading() {
   }, [drawnCards.length, isDrawing])
 
   const handleDraw = async () => {
-    if (!question.trim()) return
+    if (!question.trim() || !spread) return
 
     setIsDrawing(true)
     setDrawnCards([])
@@ -156,6 +156,7 @@ export default function Reading() {
   }
 
   const handleCardsSelected = (cards: TarotCardData[]) => {
+    if (!spread) return
     const drawn = cards.map((card, index) => ({
       ...card,
       position: spreads[spread].positions[index],
@@ -170,6 +171,7 @@ export default function Reading() {
   }
 
   const generateReading = async (cards: DrawnCard[], q: string) => {
+    if (!spread) return
     setIsLoadingReading(true)
     const currentDate = getCurrentDate()
     const profile = readingProfiles[readingType]
@@ -430,7 +432,7 @@ ${cards
                   <div className="flex items-center gap-6 pt-6">
                     <button
                       onClick={handleDraw}
-                      disabled={!question.trim() || isDrawing}
+                      disabled={!question.trim() || !spread || isDrawing}
                       className="group relative px-0 py-4 text-sm font-semibold tracking-[0.22em] text-[#f4ead9] transition disabled:cursor-not-allowed disabled:text-white/22"
                     >
                       <span>{isDrawing ? text.drawing : text.start}</span>
@@ -451,7 +453,7 @@ ${cards
 
             <section className="min-w-0 pt-6 lg:pt-14">
               {isDrawing && (
-                <ShuffleAnimation selectedCount={spreads[spread].positions.length} onComplete={handleCardsSelected} onExit={resetReading} />
+                <ShuffleAnimation selectedCount={spreads[spread!].positions.length} onComplete={handleCardsSelected} onExit={resetReading} />
               )}
 
               {!isDrawing && !drawnCards.length && (
@@ -481,7 +483,7 @@ ${cards
                   <div>
                     <div className="mb-14 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
                       <div>
-                        <p className="text-[11px] tracking-[0.3em] text-[#eee7db]/30">{spreads[spread].name}</p>
+                        <p className="text-[11px] tracking-[0.3em] text-[#eee7db]/30">{spreads[spread!].name}</p>
                         <h2 className="mt-2 font-serif text-5xl text-[#f4ead9]">{text.result}</h2>
                       </div>
                     </div>
@@ -577,7 +579,7 @@ ${cards
                       <div className="flex items-center gap-4 text-[11px] tracking-[0.3em] text-[#eee7db]/28">
                         <span>继续探索</span>
                         <span className="h-px w-12 bg-[#eee7db]/16" />
-                        <span>{spreads[spread].name} · {spreads[spread].positions.length}张</span>
+                        <span>{spreads[spread!].name} · {spreads[spread!].positions.length}张</span>
                       </div>
 
                       {/* 主标题 */}
@@ -640,7 +642,7 @@ ${cards
                         <div className="flex flex-col gap-4 min-[480px]:flex-row lg:flex-col lg:items-stretch">
                           <button
                             onClick={handleDraw}
-                            disabled={!question.trim()}
+                            disabled={!question.trim() || !spread}
                             className="group flex min-h-[56px] items-center justify-between gap-8 bg-[#f4ead9] px-7 text-sm font-semibold tracking-[0.2em] text-[#17110b] shadow-[0_18px_55px_rgba(244,234,217,0.12)] transition hover:bg-white hover:shadow-[0_24px_70px_rgba(244,234,217,0.18)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#f4ead9] disabled:cursor-not-allowed disabled:bg-white/10 disabled:text-white/20 disabled:shadow-none"
                           >
                             <span>抽牌</span>
