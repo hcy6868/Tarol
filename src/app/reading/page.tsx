@@ -120,8 +120,8 @@ const PAID_SPREADS = ['celtic-cross', 'zodiac', 'tree-of-life', 'pyramid']
 export default function Reading() {
   const [question, setQuestion] = useState('')
   const [contextNote, setContextNote] = useState('')
-  const [readingType, setReadingType] = useState<ReadingType>('general')
-  const [spread, setSpread] = useState<Spread | null>('three-card')
+  const [readingType, setReadingType] = useState<ReadingType | null>(null)
+  const [spread, setSpread] = useState<Spread | null>(null)
   const [isDrawing, setIsDrawing] = useState(false)
   const [drawnCards, setDrawnCards] = useState<DrawnCard[]>([])
   const [reading, setReading] = useState('')
@@ -176,7 +176,7 @@ export default function Reading() {
     if (!spread) return
     setIsLoadingReading(true)
     const currentDate = getCurrentDate()
-    const profile = readingProfiles[readingType]
+    const profile = readingProfiles[readingType ?? 'general']
     const currentSpread = spreads[spread]
 
     const cardsDetail = cards
@@ -247,7 +247,7 @@ ${profile.sections.map((s) => `· ${s}`).join('\n')}
     setCardImageUrl(null)
     setImageError('')
     try {
-      const imagePrompt = buildImagePrompt(drawnCards, readingProfiles[readingType].name, question || reading)
+      const imagePrompt = buildImagePrompt(drawnCards, readingProfiles[readingType ?? 'general'].name, question || reading)
       const res = await fetch('/api/image/generate', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -303,7 +303,7 @@ ${profile.sections.map((s) => `· ${s}`).join('\n')}
               style={{ pointerEvents: 'auto' }}
               aria-label={text.start}
             >
-              <span className={`flex h-[24%] w-[24%] items-center justify-center rounded-full border border-[#d8b66f]/50 bg-[#090807]/90 text-[10px] font-semibold tracking-[0.18em] text-[#efd08d] shadow-[0_0_22px_rgba(216,182,111,0.18)] transition-all hover:border-[#f1d18b]/80 hover:text-white hover:shadow-[0_0_38px_rgba(216,182,111,0.4)] disabled:opacity-25 disabled:cursor-not-allowed disabled:hover:border-[#d8b66f]/50 disabled:hover:text-[#efd08d] disabled:hover:shadow-[0_0_22px_rgba(216,182,111,0.18)] ${question.trim() && spread && !isDrawing ? 'draw-pulse' : ''}`} style={{ writingMode: 'vertical-rl' }}>
+              <span className={`flex h-[24%] w-[24%] items-center justify-center rounded-full border border-[#d8b66f]/50 bg-[#090807]/90 text-[10px] font-semibold tracking-[0.18em] text-[#efd08d] shadow-[0_0_22px_rgba(216,182,111,0.18)] transition-all hover:border-[#f1d18b]/80 hover:text-white hover:shadow-[0_0_38px_rgba(216,182,111,0.4)] disabled:opacity-25 disabled:cursor-not-allowed disabled:hover:border-[#d8b66f]/50 disabled:hover:text-[#efd08d] disabled:hover:shadow-[0_0_22px_rgba(216,182,111,0.18)] ${question.trim() && readingType && spread && !isDrawing ? 'draw-pulse' : ''}`} style={{ writingMode: 'vertical-rl' }}>
                 {isDrawing ? '抽取中' : '开始抽牌'}
               </span>
             </button>
@@ -354,7 +354,7 @@ ${profile.sections.map((s) => `· ${s}`).join('\n')}
                     <textarea
                       value={question}
                       onChange={(event) => setQuestion(event.target.value)}
-                      placeholder={readingProfiles[readingType].placeholder}
+                      placeholder={readingType ? readingProfiles[readingType].placeholder : '输入你的问题…'}
                       className="h-40 w-full resize-none border-0 border-b border-white/[0.14] bg-transparent px-0 py-3 text-[17px] leading-8 text-[#f4ead9] placeholder:text-[#eee7db]/22 outline-none transition focus:border-[#eee7db]/46"
                     />
                   </div>
@@ -619,7 +619,7 @@ ${profile.sections.map((s) => `· ${s}`).join('\n')}
                             <textarea
                               value={question}
                               onChange={(event) => setQuestion(event.target.value)}
-                              placeholder={readingProfiles[readingType].placeholder}
+                              placeholder={readingType ? readingProfiles[readingType].placeholder : '输入你的问题…'}
                               className="h-28 w-full resize-none border-0 bg-transparent px-0 py-1 text-[20px] leading-9 text-[#f4ead9] placeholder:text-[#eee7db]/20 outline-none md:text-[24px]"
                             />
                             <div className="h-px w-full bg-white/[0.08]">
