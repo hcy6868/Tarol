@@ -31,6 +31,7 @@ export const ShuffleAnimation: React.FC<ShuffleAnimationProps> = ({
   const [rollDirection, setRollDirection] = useState<-1 | 0 | 1>(0)
   const selectedIdsRef = useRef<Set<string>>(new Set())
   const selectedCardsRef = useRef<TarotCardData[]>([])
+  const enterDelays = useRef<Record<string, number>>({})
 
   useEffect(() => {
     const originalOverflow = document.body.style.overflow
@@ -170,7 +171,7 @@ export const ShuffleAnimation: React.FC<ShuffleAnimationProps> = ({
                 className="deck-pool-card-enter"
                 style={
                   {
-                    '--enter-delay': `${Math.min(distance, 9) * 0.05}s`,
+                    '--enter-delay': `${enterDelays.current[card.id] ?? (enterDelays.current[card.id] = Math.min(distance, 9) * 0.05)}s`,
                     zIndex: 200 - distance,
                   } as React.CSSProperties
                 }
