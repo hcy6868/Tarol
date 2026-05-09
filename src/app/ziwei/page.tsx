@@ -80,6 +80,7 @@ export default function Ziwei() {
       if (isNewData) {
         bumpTodayZiweiCount(user?.id ?? '')
         setLastGeneratedKey(dataKey)
+        setInterpretation('')
       }
     } catch (e) {
       setError('排盘失败，请检查日期格式')
