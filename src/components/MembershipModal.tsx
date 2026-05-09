@@ -1,6 +1,7 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useMembership, type MemberTier } from '@/contexts/MembershipContext'
 
@@ -27,9 +28,14 @@ const TIERS: { key: MemberTier; name: string; price: string; perks: string[] }[]
 export function MembershipModal({ open, onClose }: MembershipModalProps) {
   const { tier: currentTier } = useMembership()
   const [activeTab, setActiveTab] = useState<MemberTier>(currentTier)
+  const [mounted, setMounted] = useState(false)
   const tier = TIERS.find((t) => t.key === activeTab)!
 
-  return (
+  useEffect(() => { setMounted(true) }, [])
+
+  if (!mounted) return null
+
+  return createPortal(
     <AnimatePresence>
       {open && (
         <motion.div
@@ -37,7 +43,7 @@ export function MembershipModal({ open, onClose }: MembershipModalProps) {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.25 }}
-          className="fixed inset-0 z-[300] flex items-center justify-center bg-[#050504]/80 backdrop-blur-sm p-6"
+          className="fixed inset-0 z-[500] flex items-center justify-center bg-[#050504]/80 backdrop-blur-sm p-6"
           onClick={onClose}
         >
           <motion.div
@@ -117,7 +123,7 @@ export function MembershipModal({ open, onClose }: MembershipModalProps) {
               )}
               {tier.key !== currentTier && (
                 <p className="mt-4 text-[10px] text-[#eee7db]/20 tracking-[0.06em] text-center">
-                  赞助后输入订单号即可激活
+                  赞助时备注邮箱即可自动激活
                 </p>
               )}
             </div>
@@ -131,6 +137,7 @@ export function MembershipModal({ open, onClose }: MembershipModalProps) {
           </motion.div>
         </motion.div>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body
   )
 }
