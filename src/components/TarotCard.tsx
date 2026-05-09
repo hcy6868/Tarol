@@ -10,29 +10,29 @@ interface TarotCardProps {
   className?: string
 }
 
+const suitLabels: Record<string, string> = { wands: '权杖', cups: '圣杯', swords: '宝剑', pentacles: '星币' }
+
 const glyphs: Record<string, string> = {
-  fool: '旅',
-  magician: '术',
-  'high-priestess': '月',
-  empress: '丰',
-  emperor: '王',
-  hierophant: '钥',
-  lovers: '合',
-  chariot: '车',
-  strength: '狮',
-  hermit: '灯',
-  'wheel-of-fortune': '轮',
-  justice: '衡',
-  'hanged-man': '悬',
-  death: '变',
-  temperance: '泉',
-  devil: '影',
-  tower: '雷',
-  star: '星',
-  moon: '梦',
-  sun: '日',
-  judgement: '召',
-  world: '界',
+  fool: '旅', magician: '术', 'high-priestess': '月', empress: '丰', emperor: '王',
+  hierophant: '钥', lovers: '合', chariot: '车', strength: '狮', hermit: '灯',
+  'wheel-of-fortune': '轮', justice: '衡', 'hanged-man': '悬', death: '变', temperance: '泉',
+  devil: '影', tower: '雷', star: '星', moon: '梦', sun: '日', judgement: '召', world: '界',
+  'ace-of-wands': '焰', 'two-of-wands': '谋', 'three-of-wands': '眺', 'four-of-wands': '庆',
+  'five-of-wands': '争', 'six-of-wands': '凯', 'seven-of-wands': '御', 'eight-of-wands': '疾',
+  'nine-of-wands': '戍', 'ten-of-wands': '担', 'page-of-wands': '探', 'knight-of-wands': '骋',
+  'queen-of-wands': '媚', 'king-of-wands': '率',
+  'ace-of-cups': '源', 'two-of-cups': '侣', 'three-of-cups': '宴', 'four-of-cups': '默',
+  'five-of-cups': '哀', 'six-of-cups': '忆', 'seven-of-cups': '幻', 'eight-of-cups': '渡',
+  'nine-of-cups': '圆', 'ten-of-cups': '满', 'page-of-cups': '童', 'knight-of-cups': '逐',
+  'queen-of-cups': '慈', 'king-of-cups': '润',
+  'ace-of-swords': '锋', 'two-of-swords': '衡', 'three-of-swords': '创', 'four-of-swords': '憩',
+  'five-of-swords': '伐', 'six-of-swords': '徙', 'seven-of-swords': '策', 'eight-of-swords': '缚',
+  'nine-of-swords': '魇', 'ten-of-swords': '尽', 'page-of-swords': '察', 'knight-of-swords': '袭',
+  'queen-of-swords': '睿', 'king-of-swords': '裁',
+  'ace-of-pentacles': '种', 'two-of-pentacles': '衡', 'three-of-pentacles': '匠', 'four-of-pentacles': '囤',
+  'five-of-pentacles': '寒', 'six-of-pentacles': '济', 'seven-of-pentacles': '耘', 'eight-of-pentacles': '琢',
+  'nine-of-pentacles': '盈', 'ten-of-pentacles': '承', 'page-of-pentacles': '习', 'knight-of-pentacles': '稳',
+  'queen-of-pentacles': '育', 'king-of-pentacles': '成',
 }
 
 const figureKind: Record<string, string> = {
@@ -83,11 +83,12 @@ const CardBack = React.memo(function CardBack() {
   )
 })
 
-function getAtmosphere(id: string): 'radiant' | 'veiled' | 'angular' {
+function getAtmosphere(card: TarotCardData): 'radiant' | 'veiled' | 'angular' {
+  if (card.type === 'minor') return card.suit === 'cups' || card.suit === 'swords' ? 'veiled' : 'radiant'
   const radiant = ['sun', 'star', 'world', 'lovers', 'empress', 'judgement', 'temperance']
   const veiled = ['moon', 'high-priestess', 'hermit', 'hanged-man', 'wheel-of-fortune', 'strength', 'chariot']
-  if (radiant.includes(id)) return 'radiant'
-  if (veiled.includes(id)) return 'veiled'
+  if (radiant.includes(card.id)) return 'radiant'
+  if (veiled.includes(card.id)) return 'veiled'
   return 'angular'
 }
 
@@ -119,7 +120,7 @@ const CardIllustration = React.memo(function CardIllustration({ card }: { card: 
   const [warm, mid, dark] = card.image.palette
   const glyph = glyphs[card.id] ?? '秘'
   const kind = figureKind[card.id] ?? 'mystic'
-  const atmosphere = getAtmosphere(card.id)
+  const atmosphere = getAtmosphere(card)
   const isWheel = kind === 'wheel'
   const isTower = kind === 'tower'
   const isTwin = kind === 'twins'
@@ -185,10 +186,10 @@ const CardFront = React.memo(function CardFront({ card, isReversed }: { card: Ta
         <div className="relative mb-[5px] flex items-center justify-between border-b border-[#8d673d]/35 pb-[4px] font-serif">
           <div className="flex items-center gap-1.5">
             <span className="text-[6px] leading-none text-[#8d673d]/50">{'◆'}</span>
-            <span className="text-[10px] font-semibold leading-none tracking-[0.22em] text-[#3d2210]">大阿卡那</span>
+            <span className="text-[10px] font-semibold leading-none tracking-[0.22em] text-[#3d2210]">{card.type === 'major' ? '大阿卡那' : suitLabels[card.suit ?? '']}</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <span className="text-[10px] leading-none text-[#5c3f24]">{String(card.number).padStart(2, '0')}</span>
+            <span className="text-[10px] leading-none text-[#5c3f24]">{String(card.number ?? 0).padStart(2, '0')}</span>
             <span className="text-[6px] leading-none text-[#8d673d]/50">{'◆'}</span>
           </div>
         </div>
@@ -204,7 +205,7 @@ const CardFront = React.memo(function CardFront({ card, isReversed }: { card: Ta
             <span className="text-[7px] leading-none text-[#8d673d]/40">{'◆'}</span>
           </div>
           <div className="mt-[2px] truncate text-[10px] leading-none tracking-[0.12em] text-[#67482b]">
-            大阿卡那
+            {card.type === 'major' ? '大阿卡那' : suitLabels[card.suit ?? '']}
           </div>
         </div>
         {isReversed && (

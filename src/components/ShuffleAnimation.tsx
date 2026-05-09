@@ -1,7 +1,7 @@
 'use client'
 
 import React, { useEffect, useMemo, useRef, useState } from 'react'
-import { majorArcana, type TarotCard as TarotCardData } from '@/data/tarotCards'
+import { tarotCards, type TarotCard as TarotCardData } from '@/data/tarotCards'
 import { TarotCard } from './TarotCard'
 
 interface ShuffleAnimationProps {
@@ -22,7 +22,7 @@ export const ShuffleAnimation: React.FC<ShuffleAnimationProps> = ({
   onComplete,
   onExit,
 }) => {
-  const deck = useMemo(() => [...majorArcana].sort(() => Math.random() - 0.5), [])
+  const deck = useMemo(() => [...tarotCards].sort(() => Math.random() - 0.5), [])
   const [activeIndex, setActiveIndex] = useState(Math.floor(deck.length / 2))
   const [selectedCards, setSelectedCards] = useState<TarotCardData[]>([])
   const [flyingCards, setFlyingCards] = useState<Array<{ card: TarotCardData; slot: number }>>([])

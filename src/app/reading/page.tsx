@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
-import { majorArcana, type TarotCard as TarotCardData } from '@/data/tarotCards'
+import { majorArcana, tarotCards, type TarotCard as TarotCardData } from '@/data/tarotCards'
 import { spreads } from '@/data/spreads'
 import {
   readingProfiles,
