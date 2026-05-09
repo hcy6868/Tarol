@@ -149,6 +149,10 @@ export default function Reading() {
 
   const handleDraw = async () => {
     if (!question.trim() || !spread) return
+    if (PAID_SPREADS.includes(spread) && getTodayTarotPaidCount() >= getTarotPaidLimit(tier)) {
+      setShowUpgrade(true)
+      return
+    }
 
     setIsDrawing(true)
     setDrawnCards([])
