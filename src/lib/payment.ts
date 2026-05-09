@@ -6,7 +6,7 @@ const AFDIAN_TOKEN = process.env.AFDIAN_TOKEN!
 
 function afdianSign(params: Record<string, string>): string {
   const sorted = Object.keys(params).sort()
-  const raw = sorted.map((k) => `${k}=${params[k]}`).join('')
+  const raw = sorted.map((k) => k + params[k]).join('')
   return crypto.createHash('md5').update(AFDIAN_TOKEN + raw).digest('hex')
 }
 
@@ -37,11 +37,20 @@ export async function queryOrdersByTradeNo(out_trade_no: string) {
   return json
 }
 
+function toSignValue(v: unknown): string {
+  if (typeof v === 'string') return v
+  return JSON.stringify(v)
+}
+
 export function verifyWebhook(body: Record<string, unknown>): boolean {
   const incomingSign = body.sign as string | undefined
   if (!incomingSign) return false
 
   const { sign: _, ...rest } = body
-  const expected = afdianSign(rest as Record<string, string>)
+  const flat: Record<string, string> = {}
+  for (const [k, v] of Object.entries(rest)) {
+    flat[k] = toSignValue(v)
+  }
+  const expected = afdianSign(flat)
   return incomingSign === expected
 }
