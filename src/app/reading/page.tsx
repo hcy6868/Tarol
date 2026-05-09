@@ -303,8 +303,8 @@ ${profile.sections.map((s) => `· ${s}`).join('\n')}
               style={{ pointerEvents: 'auto' }}
               aria-label={text.start}
             >
-              <span className="flex h-[24%] w-[24%] items-center justify-center rounded-full border border-[#d8b66f]/50 bg-[#090807]/90 text-[10px] font-semibold tracking-[0.26em] text-[#efd08d] shadow-[0_0_22px_rgba(216,182,111,0.18)] transition-all hover:border-[#f1d18b]/80 hover:text-white hover:shadow-[0_0_38px_rgba(216,182,111,0.4)] disabled:opacity-25 disabled:cursor-not-allowed disabled:hover:border-[#d8b66f]/50 disabled:hover:text-[#efd08d] disabled:hover:shadow-[0_0_22px_rgba(216,182,111,0.18)]">
-                {isDrawing ? '抽取中…' : '开始抽牌'}
+              <span className="flex h-[24%] w-[24%] items-center justify-center rounded-full border border-[#d8b66f]/50 bg-[#090807]/90 text-[10px] font-semibold tracking-[0.18em] text-[#efd08d] shadow-[0_0_22px_rgba(216,182,111,0.18)] transition-all hover:border-[#f1d18b]/80 hover:text-white hover:shadow-[0_0_38px_rgba(216,182,111,0.4)] disabled:opacity-25 disabled:cursor-not-allowed disabled:hover:border-[#d8b66f]/50 disabled:hover:text-[#efd08d] disabled:hover:shadow-[0_0_22px_rgba(216,182,111,0.18)]" style={{ writingMode: 'vertical-rl' }}>
+                {isDrawing ? '抽取中' : '开始抽牌'}
               </span>
             </button>
           </div>
