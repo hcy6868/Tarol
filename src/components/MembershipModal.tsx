@@ -10,6 +10,8 @@ interface MembershipModalProps {
   onClose: () => void
 }
 
+const TIER_RANK: Record<MemberTier, number> = { free: 0, pro: 1, max: 2 }
+
 const TIERS: { key: MemberTier; name: string; price: string; perks: string[] }[] = [
   {
     key: 'free', name: 'FREE', price: '免费',
@@ -111,7 +113,7 @@ export function MembershipModal({ open, onClose }: MembershipModalProps) {
                 ))}
               </div>
 
-              {tier.key !== currentTier && tier.key !== 'free' && (
+              {TIER_RANK[tier.key] > TIER_RANK[currentTier] && (
                 <a
                   href={process.env.NEXT_PUBLIC_AFDIAN_URL ?? 'https://afdian.com/a/H61653361'}
                   target="_blank"
@@ -121,7 +123,7 @@ export function MembershipModal({ open, onClose }: MembershipModalProps) {
                   购买 {tier.name}
                 </a>
               )}
-              {tier.key !== currentTier && (
+              {TIER_RANK[tier.key] > TIER_RANK[currentTier] && (
                 <p className="mt-4 text-[10px] text-[#eee7db]/20 tracking-[0.06em] text-center">
                   赞助时备注邮箱即可自动激活
                 </p>
