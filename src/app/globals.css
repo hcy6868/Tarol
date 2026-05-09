@@ -404,6 +404,79 @@ select:focus {
   animation: finalArrangeCard 1.7s cubic-bezier(0.18, 0.88, 0.16, 1) forwards;
 }
 
+/* ── 一键抽取按钮 ── */
+
+.auto-draw-btn {
+  position: absolute;
+  left: 50%;
+  z-index: 130;
+  transform: translateX(-50%);
+  padding: 10px 32px;
+  border: 1px solid rgba(216, 180, 111, 0.28);
+  border-radius: 999px;
+  background: rgba(10, 8, 5, 0.78);
+  backdrop-filter: blur(6px);
+  cursor: pointer;
+  overflow: hidden;
+  transition:
+    border-color 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.45s ease;
+}
+
+.auto-draw-btn:hover {
+  border-color: rgba(216, 180, 111, 0.55);
+  box-shadow:
+    0 0 48px rgba(216, 180, 111, 0.1),
+    0 0 8px rgba(216, 180, 111, 0.08);
+  transform: translateX(-50%) translateY(-1px);
+}
+
+.auto-draw-btn:active {
+  transform: translateX(-50%) scale(0.97);
+  transition: transform 0.15s ease;
+}
+
+.auto-draw-btn:disabled {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-50%) translateY(10px);
+}
+
+.auto-draw-btn__text {
+  position: relative;
+  z-index: 1;
+  font-size: 13px;
+  letter-spacing: 0.22em;
+  color: rgba(216, 180, 111, 0.68);
+  transition: color 0.5s ease;
+}
+
+.auto-draw-btn:hover .auto-draw-btn__text {
+  color: rgba(216, 180, 111, 0.92);
+}
+
+.auto-draw-btn__glow {
+  position: absolute;
+  inset: -1px;
+  border-radius: 999px;
+  background: conic-gradient(from 0deg, transparent, rgba(216, 180, 111, 0.14), transparent, rgba(216, 180, 111, 0.06), transparent);
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+
+.auto-draw-btn:hover .auto-draw-btn__glow {
+  opacity: 1;
+  animation: autoDrawGlowSpin 4s linear infinite;
+}
+
+@keyframes autoDrawGlowSpin {
+  to { transform: rotate(360deg); }
+}
+
+/* ── 牌池导航 ── */
+
 .deck-pool-nav {
   position: absolute;
   top: 50%;
