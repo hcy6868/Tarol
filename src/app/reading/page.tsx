@@ -289,15 +289,26 @@ ${profile.sections.map((s) => `· ${s}`).join('\n')}
   return (
     <>
       {showFloatingDeck && (
-        <div className="floating-deck-pool" aria-hidden="true">
-          <div className="floating-deck-orbit" />
-          <div className="floating-deck-card floating-deck-card-left">
+        <div className="floating-deck-pool">
+          <div className="floating-deck-orbit" aria-hidden="true" />
+          <div className="floating-deck-card floating-deck-card-left" aria-hidden="true">
             <TarotCard card={majorArcana[17]} isFlipped={false} />
           </div>
           <div className="floating-deck-card floating-deck-card-right">
             <TarotCard card={majorArcana[18]} isFlipped={false} />
+            <button
+              onClick={handleDraw}
+              disabled={!question.trim() || !spread || isDrawing}
+              className="absolute inset-0 z-10 flex items-center justify-center"
+              style={{ pointerEvents: 'auto' }}
+              aria-label={text.start}
+            >
+              <span className="flex h-[24%] w-[24%] items-center justify-center rounded-full border border-[#d8b66f]/50 bg-[#090807]/90 text-[10px] font-semibold tracking-[0.26em] text-[#efd08d] shadow-[0_0_22px_rgba(216,182,111,0.18)] transition-all hover:border-[#f1d18b]/80 hover:text-white hover:shadow-[0_0_38px_rgba(216,182,111,0.4)] disabled:opacity-25 disabled:cursor-not-allowed disabled:hover:border-[#d8b66f]/50 disabled:hover:text-[#efd08d] disabled:hover:shadow-[0_0_22px_rgba(216,182,111,0.18)]">
+                {isDrawing ? '抽取中…' : '开始抽牌'}
+              </span>
+            </button>
           </div>
-          <div className="floating-deck-caption">
+          <div className="floating-deck-caption" aria-hidden="true">
             <p className="text-[11px] tracking-[0.3em] text-[#eee7db]/28">牌池未启封</p>
             <p className="mt-3 text-sm leading-7 text-[#eee7db]/42">{text.emptyHint}</p>
           </div>
@@ -416,7 +427,7 @@ ${profile.sections.map((s) => `· ${s}`).join('\n')}
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-6 pt-6">
+                  <div className="flex items-center gap-6 pt-6 lg:hidden">
                     <button
                       onClick={handleDraw}
                       disabled={!question.trim() || !spread || isDrawing}
