@@ -83,7 +83,7 @@ export function AuthForm({ mode }: AuthFormProps) {
     setLoading(true)
     setError('')
 
-    const { error: err } = await supabase.auth.signUp({
+    const { data, error: err } = await supabase.auth.signUp({
       email,
       password,
       options: {
@@ -94,7 +94,13 @@ export function AuthForm({ mode }: AuthFormProps) {
     if (err) {
       setError(err.message.includes('already')
         ? '该邮箱已注册，请直接登录'
-        : '注册失败，请稍后重试')
+        : err.message)
+      setLoading(false)
+    } else if (data.user?.identities?.length === 0) {
+      setError('该邮箱已注册，请直接登录')
+      setLoading(false)
+    } else if (!data.user) {
+      setError('注册失败，请稍后重试')
       setLoading(false)
     } else {
       setMessage('注册成功！请检查邮箱中的确认链接。')
