@@ -122,7 +122,7 @@ export const ShuffleAnimation: React.FC<ShuffleAnimationProps> = ({
   return (
     <>
       <div
-        className={`deck-pool-overlay fixed inset-0 z-[120] overflow-hidden bg-[#050504]/70 ${
+        className={`deck-pool-overlay fixed inset-0 z-[999] overflow-hidden bg-[#050504]/70 ${
           isCompleting ? 'deck-pool-complete' : ''
         }`}
         onWheel={(event) => {
