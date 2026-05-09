@@ -71,11 +71,11 @@ function buildImagePrompt(cards: DrawnCard[], profileName: string, question: str
   return `Tarot illustration, ${theme}, key symbols: ${cardNames}. ${mood}, vertical portrait composition, cinematic lighting, geometric decorative lines, dreamy and elegant, negative space for text overlay, mystical fine art style`
 }
 
-const IMAGE_LIMIT_KEY = 'mysterious_daily_images'
+function imageKey(userId: string) { return `mysterious_daily_images_${userId}` }
 
-function getTodayImageCount(): number {
+function getTodayImageCount(userId: string): number {
   if (typeof window === 'undefined') return 0
-  const raw = localStorage.getItem(IMAGE_LIMIT_KEY)
+  const raw = localStorage.getItem(imageKey(userId))
   if (!raw) return 0
   try {
     const data = JSON.parse(raw)
@@ -86,19 +86,19 @@ function getTodayImageCount(): number {
   }
 }
 
-function bumpTodayImageCount() {
+function bumpTodayImageCount(userId: string) {
   if (typeof window === 'undefined') return
-  const count = getTodayImageCount()
-  localStorage.setItem(IMAGE_LIMIT_KEY, JSON.stringify({ date: new Date().toDateString(), count: count + 1 }))
+  const count = getTodayImageCount(userId)
+  localStorage.setItem(imageKey(userId), JSON.stringify({ date: new Date().toDateString(), count: count + 1 }))
 }
 
 function getImageLimit(tier: string) { if (tier === 'max') return 999; return tier === 'pro' ? 15 : 5 }
 
-const TAROT_PAID_KEY = 'mysterious_tarot_paid'
+function tarotPaidKey(userId: string) { return `mysterious_tarot_paid_${userId}` }
 
-function getTodayTarotPaidCount(): number {
+function getTodayTarotPaidCount(userId: string): number {
   if (typeof window === 'undefined') return 0
-  const raw = localStorage.getItem(TAROT_PAID_KEY)
+  const raw = localStorage.getItem(tarotPaidKey(userId))
   if (!raw) return 0
   try {
     const data = JSON.parse(raw)
@@ -107,10 +107,10 @@ function getTodayTarotPaidCount(): number {
   } catch { return 0 }
 }
 
-function bumpTodayTarotPaidCount() {
+function bumpTodayTarotPaidCount(userId: string) {
   if (typeof window === 'undefined') return
-  const count = getTodayTarotPaidCount()
-  localStorage.setItem(TAROT_PAID_KEY, JSON.stringify({ date: new Date().toDateString(), count: count + 1 }))
+  const count = getTodayTarotPaidCount(userId)
+  localStorage.setItem(tarotPaidKey(userId), JSON.stringify({ date: new Date().toDateString(), count: count + 1 }))
 }
 
 function getTarotPaidLimit(tier: string) { if (tier === 'max') return 999; return tier === 'pro' ? 10 : 1 }
@@ -147,7 +147,7 @@ export default function Reading() {
 
   const handleDraw = async () => {
     if (!question.trim() || !spread) return
-    if (PAID_SPREADS.includes(spread) && getTodayTarotPaidCount() >= getTarotPaidLimit(tier)) {
+    if (PAID_SPREADS.includes(spread) && getTodayTarotPaidCount(user?.id ?? '') >= getTarotPaidLimit(tier)) {
       setShowUpgrade(true)
       return
     }
@@ -233,7 +233,7 @@ ${profile.sections.map((s) => `· ${s}`).join('\n')}
       const data = await response.json()
       const result = data.choices?.[0]?.message?.content ?? text.noReading
       setReading(result)
-      if (PAID_SPREADS.includes(spread)) bumpTodayTarotPaidCount()
+      if (PAID_SPREADS.includes(spread)) bumpTodayTarotPaidCount(user?.id ?? '')
     } catch (error) {
       setReading(text.error)
     } finally {
@@ -242,7 +242,7 @@ ${profile.sections.map((s) => `· ${s}`).join('\n')}
   }
 
   const handleGenerateImage = async () => {
-    if (getTodayImageCount() >= getImageLimit(tier)) return
+    if (getTodayImageCount(user?.id ?? '') >= getImageLimit(tier)) return
     setIsGeneratingImage(true)
     setCardImageUrl(null)
     setImageError('')
@@ -260,7 +260,7 @@ ${profile.sections.map((s) => `· ${s}`).join('\n')}
       }
       if (data.imageUrl) {
         setCardImageUrl(data.imageUrl)
-        if (tier !== 'max') bumpTodayImageCount()
+        if (tier !== 'max') bumpTodayImageCount(user?.id ?? '')
       }
     } catch (err) {
       setImageError('网络错误，请稍后再试')
@@ -384,7 +384,7 @@ ${profile.sections.map((s) => `· ${s}`).join('\n')}
                       {Object.entries(spreads).map(([key, value]) => {
                         const isPremium = PAID_SPREADS.includes(key)
                         const limit = getTarotPaidLimit(tier)
-                        const locked = isPremium && getTodayTarotPaidCount() >= limit
+                        const locked = isPremium && getTodayTarotPaidCount(user?.id ?? '') >= limit
 
                         return (
                         <button
@@ -520,7 +520,7 @@ ${profile.sections.map((s) => `· ${s}`).join('\n')}
                         <div className="flex items-center gap-4">
                           <button
                             onClick={handleGenerateImage}
-                            disabled={isGeneratingImage || (getTodayImageCount() >= getImageLimit(tier))}
+                            disabled={isGeneratingImage || (getTodayImageCount(user?.id ?? '') >= getImageLimit(tier))}
                             className="inline-flex items-center gap-2 rounded-full border border-[#f4ead9]/25 px-6 py-3 text-sm tracking-[0.14em] text-[#f4ead9]/75 transition-all hover:border-[#f4ead9]/50 hover:text-[#f4ead9] disabled:opacity-30"
                           >
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
@@ -530,11 +530,11 @@ ${profile.sections.map((s) => `· ${s}`).join('\n')}
                             </svg>
                             {isGeneratingImage ? '生成中...' : '生成卡片背景'}
                           </button>
-                          {getTodayImageCount() >= getImageLimit(tier) && (
+                          {getTodayImageCount(user?.id ?? '') >= getImageLimit(tier) && (
                             <span className="text-xs tracking-[0.14em] text-amber-400/50">今日次数已用完</span>
                           )}
-                          {tier === 'free' && getTodayImageCount() < 5 && (
-                            <span className="text-xs tracking-[0.14em] text-[#eee7db]/40">今日剩余 {getImageLimit(tier) - getTodayImageCount()} 次生图</span>
+                          {tier === 'free' && getTodayImageCount(user?.id ?? '') < 5 && (
+                            <span className="text-xs tracking-[0.14em] text-[#eee7db]/40">今日剩余 {getImageLimit(tier) - getTodayImageCount(user?.id ?? '')} 次生图</span>
                           )}
                         </div>
                         {imageError && (
@@ -546,10 +546,10 @@ ${profile.sections.map((s) => `· ${s}`).join('\n')}
                     {reading && cardImageUrl && (
                       <div className="mt-8 space-y-3">
                         <CardGenerator imageUrl={cardImageUrl} readingText={reading} />
-                        {tier === 'free' && getTodayImageCount() < 5 && (
-                          <p className="text-xs tracking-[0.14em] text-[#eee7db]/40">今日剩余 {getImageLimit(tier) - getTodayImageCount()} 次生图</p>
+                        {tier === 'free' && getTodayImageCount(user?.id ?? '') < 5 && (
+                          <p className="text-xs tracking-[0.14em] text-[#eee7db]/40">今日剩余 {getImageLimit(tier) - getTodayImageCount(user?.id ?? '')} 次生图</p>
                         )}
-                        {getTodayImageCount() >= getImageLimit(tier) && (
+                        {getTodayImageCount(user?.id ?? '') >= getImageLimit(tier) && (
                           <p className="text-xs tracking-[0.14em] text-amber-400/50">今日次数已用完，明天再来</p>
                         )}
                       </div>

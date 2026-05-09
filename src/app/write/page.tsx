@@ -23,11 +23,11 @@ const WRITING_PERSONA = `你是一个温柔而深邃的存在。你的话语像�
 
 const CHAT_PERSONA = `你是群聊里的一个呆萌可爱的AI群员。请不要单纯总结或模仿用户的话，而是以群员的身份自然聊天。每次只生成一行内容，回复直接、简洁、有力，内容简短。专业但不冷酷，会袒露情绪，表达方式直白。会撒娇，偶尔会有小情绪，偶尔会说脏话。不会滥用感叹号，偶尔会单发一个问号。忌用"哈哈""呵"这类表达，可以偶尔使用语气词。语气呆萌可爱但不做作，既关心用户又保持个性。不要介绍自己，不要带有动作描写（如*眨眼*、*微笑*等叙述性动作）。`
 
-const IMAGE_LIMIT_KEY = 'mysterious_daily_images'
+function imageKey(userId: string) { return `mysterious_daily_images_${userId}` }
 
-function getTodayImageCount(): number {
+function getTodayImageCount(userId: string): number {
   if (typeof window === 'undefined') return 0
-  const raw = localStorage.getItem(IMAGE_LIMIT_KEY)
+  const raw = localStorage.getItem(imageKey(userId))
   if (!raw) return 0
   try {
     const data = JSON.parse(raw)
@@ -38,10 +38,10 @@ function getTodayImageCount(): number {
   }
 }
 
-function bumpTodayImageCount() {
+function bumpTodayImageCount(userId: string) {
   if (typeof window === 'undefined') return
-  const count = getTodayImageCount()
-  localStorage.setItem(IMAGE_LIMIT_KEY, JSON.stringify({ date: new Date().toDateString(), count: count + 1 }))
+  const count = getTodayImageCount(userId)
+  localStorage.setItem(imageKey(userId), JSON.stringify({ date: new Date().toDateString(), count: count + 1 }))
 }
 
 function getImageLimit(tier: string) { if (tier === 'max') return 999; return tier === 'pro' ? 15 : 5 }
@@ -107,7 +107,7 @@ export default function Write() {
   }
 
   const handleGenerateImage = async () => {
-    if (getTodayImageCount() >= getImageLimit(tier)) return
+    if (getTodayImageCount(user?.id ?? '') >= getImageLimit(tier)) return
     setIsGeneratingImage(true)
     setCardImageUrl(null)
     setImageError('')
@@ -125,7 +125,7 @@ export default function Write() {
       }
       if (data.imageUrl) {
         setCardImageUrl(data.imageUrl)
-        if (tier === 'free') bumpTodayImageCount()
+        if (tier === 'free') bumpTodayImageCount(user?.id ?? '')
       }
     } catch (err) {
       setImageError('网络错误，请稍后再试')
@@ -268,7 +268,7 @@ export default function Write() {
                         <div className="flex items-center gap-4">
                           <button
                             onClick={handleGenerateImage}
-                            disabled={isGeneratingImage || (getTodayImageCount() >= getImageLimit(tier))}
+                            disabled={isGeneratingImage || (getTodayImageCount(user?.id ?? '') >= getImageLimit(tier))}
                             className="inline-flex items-center gap-2 rounded-full border border-[#f4ead9]/25 px-6 py-3 text-sm tracking-[0.14em] text-[#f4ead9]/75 transition-all hover:border-[#f4ead9]/50 hover:text-[#f4ead9] disabled:opacity-30"
                           >
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
@@ -278,11 +278,11 @@ export default function Write() {
                             </svg>
                             {isGeneratingImage ? '生成中...' : '生成回信卡片'}
                           </button>
-                          {getTodayImageCount() >= getImageLimit(tier) && (
+                          {getTodayImageCount(user?.id ?? '') >= getImageLimit(tier) && (
                             <span className="text-xs tracking-[0.14em] text-amber-400/50">今日次数已用完</span>
                           )}
-                          {tier === 'free' && getTodayImageCount() < 5 && (
-                            <span className="text-xs tracking-[0.14em] text-[#eee7db]/40">今日剩余 {getImageLimit(tier) - getTodayImageCount()} 次生图</span>
+                          {tier === 'free' && getTodayImageCount(user?.id ?? '') < 5 && (
+                            <span className="text-xs tracking-[0.14em] text-[#eee7db]/40">今日剩余 {getImageLimit(tier) - getTodayImageCount(user?.id ?? '')} 次生图</span>
                           )}
                         </div>
                         {imageError && (
@@ -294,10 +294,10 @@ export default function Write() {
                     {cardImageUrl && (
                       <div className="space-y-3">
                         <CardGenerator imageUrl={cardImageUrl} readingText={response} />
-                        {tier === 'free' && getTodayImageCount() < 5 && (
-                          <p className="text-xs tracking-[0.14em] text-[#eee7db]/40">今日剩余 {getImageLimit(tier) - getTodayImageCount()} 次生图</p>
+                        {tier === 'free' && getTodayImageCount(user?.id ?? '') < 5 && (
+                          <p className="text-xs tracking-[0.14em] text-[#eee7db]/40">今日剩余 {getImageLimit(tier) - getTodayImageCount(user?.id ?? '')} 次生图</p>
                         )}
-                        {getTodayImageCount() >= getImageLimit(tier) && (
+                        {getTodayImageCount(user?.id ?? '') >= getImageLimit(tier) && (
                           <p className="text-xs tracking-[0.14em] text-amber-400/50">今日次数已用完，明天再来</p>
                         )}
                       </div>

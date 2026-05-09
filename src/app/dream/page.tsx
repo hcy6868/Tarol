@@ -23,11 +23,11 @@ const text = {
   error: '出错了，检查下 API Key 或者等会儿再试。',
 }
 
-const IMAGE_LIMIT_KEY = 'mysterious_daily_images'
+function imageKey(userId: string) { return `mysterious_daily_images_${userId}` }
 
-function getTodayImageCount(): number {
+function getTodayImageCount(userId: string): number {
   if (typeof window === 'undefined') return 0
-  const raw = localStorage.getItem(IMAGE_LIMIT_KEY)
+  const raw = localStorage.getItem(imageKey(userId))
   if (!raw) return 0
   try {
     const data = JSON.parse(raw)
@@ -38,19 +38,19 @@ function getTodayImageCount(): number {
   }
 }
 
-function bumpTodayImageCount() {
+function bumpTodayImageCount(userId: string) {
   if (typeof window === 'undefined') return
-  const count = getTodayImageCount()
-  localStorage.setItem(IMAGE_LIMIT_KEY, JSON.stringify({ date: new Date().toDateString(), count: count + 1 }))
+  const count = getTodayImageCount(userId)
+  localStorage.setItem(imageKey(userId), JSON.stringify({ date: new Date().toDateString(), count: count + 1 }))
 }
 
 function getImageLimit(tier: string) { if (tier === 'max') return 999; return tier === 'pro' ? 15 : 5 }
 
-const DREAM_KEY = 'mysterious_dream_usage'
+function dreamKey(userId: string) { return `mysterious_dream_usage_${userId}` }
 
-function getTodayDreamCount(): number {
+function getTodayDreamCount(userId: string): number {
   if (typeof window === 'undefined') return 0
-  const raw = localStorage.getItem(DREAM_KEY)
+  const raw = localStorage.getItem(dreamKey(userId))
   if (!raw) return 0
   try {
     const data = JSON.parse(raw)
@@ -59,10 +59,10 @@ function getTodayDreamCount(): number {
   } catch { return 0 }
 }
 
-function bumpTodayDreamCount() {
+function bumpTodayDreamCount(userId: string) {
   if (typeof window === 'undefined') return
-  const count = getTodayDreamCount()
-  localStorage.setItem(DREAM_KEY, JSON.stringify({ date: new Date().toDateString(), count: count + 1 }))
+  const count = getTodayDreamCount(userId)
+  localStorage.setItem(dreamKey(userId), JSON.stringify({ date: new Date().toDateString(), count: count + 1 }))
 }
 
 function getDreamLimit(tier: string) { if (tier === 'max') return 999; return tier === 'pro' ? 20 : 5 }
@@ -98,7 +98,7 @@ export default function Dream() {
   const { tier } = useMembership()
 
   const handleInterpret = async () => {
-    if (!dreamText.trim() || getTodayDreamCount() >= getDreamLimit(tier)) return
+    if (!dreamText.trim() || getTodayDreamCount(user?.id ?? '') >= getDreamLimit(tier)) return
     setIsLoadingInterpretation(true)
     setInterpretation('')
     setCardImageUrl(null)
@@ -149,7 +149,7 @@ ${selectedTags.length ? `梦境类型：${selectedTags.join('、')}` : ''}
       if (!res.ok) throw new Error(`DeepSeek request failed: ${res.status}`)
       const data = await res.json()
       setInterpretation(data.choices?.[0]?.message?.content ?? text.noInterpretation)
-      bumpTodayDreamCount()
+      bumpTodayDreamCount(user?.id ?? '')
     } catch {
       setInterpretation(text.error)
     } finally {
@@ -158,7 +158,7 @@ ${selectedTags.length ? `梦境类型：${selectedTags.join('、')}` : ''}
   }
 
   const handleGenerateImage = async () => {
-    if (getTodayImageCount() >= getImageLimit(tier)) return
+    if (getTodayImageCount(user?.id ?? '') >= getImageLimit(tier)) return
     setIsGeneratingImage(true)
     setCardImageUrl(null)
     setImageError('')
@@ -176,7 +176,7 @@ ${selectedTags.length ? `梦境类型：${selectedTags.join('、')}` : ''}
       }
       if (data.imageUrl) {
         setCardImageUrl(data.imageUrl)
-        if (tier === 'free') bumpTodayImageCount()
+        if (tier === 'free') bumpTodayImageCount(user?.id ?? '')
       }
     } catch (err) {
       setImageError('网络错误，请稍后再试')
@@ -286,16 +286,16 @@ ${selectedTags.length ? `梦境类型：${selectedTags.join('、')}` : ''}
           <div className="mt-10 flex items-center gap-5">
             <button
               onClick={handleInterpret}
-              disabled={!dreamText.trim() || isLoadingInterpretation || getTodayDreamCount() >= getDreamLimit(tier)}
+              disabled={!dreamText.trim() || isLoadingInterpretation || getTodayDreamCount(user?.id ?? '') >= getDreamLimit(tier)}
               className="group flex min-h-[48px] items-center gap-3 bg-[#f4ead9] px-6 text-sm font-semibold tracking-[0.2em] text-[#17110b] shadow-[0_12px_40px_rgba(244,234,217,0.1)] transition hover:bg-white hover:shadow-[0_18px_55px_rgba(244,234,217,0.15)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#f4ead9] disabled:cursor-not-allowed disabled:bg-white/10 disabled:text-white/20 disabled:shadow-none"
             >
               {isLoadingInterpretation ? text.interpreting : text.interpret}
               <span className="text-lg leading-none transition-transform group-hover:translate-x-1 group-disabled:translate-x-0">→</span>
             </button>
-            {getTodayDreamCount() < getDreamLimit(tier) && (
-              <span className="text-xs tracking-[0.14em] text-[#eee7db]/30">今日剩余 {getDreamLimit(tier) - getTodayDreamCount()} 次</span>
+            {getTodayDreamCount(user?.id ?? '') < getDreamLimit(tier) && (
+              <span className="text-xs tracking-[0.14em] text-[#eee7db]/30">今日剩余 {getDreamLimit(tier) - getTodayDreamCount(user?.id ?? '')} 次</span>
             )}
-            {getTodayDreamCount() >= getDreamLimit(tier) && (
+            {getTodayDreamCount(user?.id ?? '') >= getDreamLimit(tier) && (
               <span className="text-xs tracking-[0.14em] text-amber-400/45">今日次数已用完</span>
             )}
             {isLoadingInterpretation && (
@@ -318,7 +318,7 @@ ${selectedTags.length ? `梦境类型：${selectedTags.join('、')}` : ''}
                     <div className="flex items-center gap-4">
                       <button
                         onClick={handleGenerateImage}
-                        disabled={isGeneratingImage || (getTodayImageCount() >= getImageLimit(tier))}
+                        disabled={isGeneratingImage || (getTodayImageCount(user?.id ?? '') >= getImageLimit(tier))}
                         className="inline-flex items-center gap-2 rounded-full border border-[#f4ead9]/25 px-6 py-3 text-sm tracking-[0.14em] text-[#f4ead9]/75 transition-all hover:border-[#f4ead9]/50 hover:text-[#f4ead9] disabled:opacity-30"
                       >
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
@@ -328,11 +328,11 @@ ${selectedTags.length ? `梦境类型：${selectedTags.join('、')}` : ''}
                         </svg>
                         {isGeneratingImage ? '生成中...' : '生成梦境卡片'}
                       </button>
-                      {getTodayImageCount() >= getImageLimit(tier) && (
+                      {getTodayImageCount(user?.id ?? '') >= getImageLimit(tier) && (
                         <span className="text-xs tracking-[0.14em] text-amber-400/50">今日次数已用完</span>
                       )}
-                      {tier === 'free' && getTodayImageCount() < 5 && (
-                        <span className="text-xs tracking-[0.14em] text-[#eee7db]/40">今日剩余 {getImageLimit(tier) - getTodayImageCount()} 次生图</span>
+                      {tier === 'free' && getTodayImageCount(user?.id ?? '') < 5 && (
+                        <span className="text-xs tracking-[0.14em] text-[#eee7db]/40">今日剩余 {getImageLimit(tier) - getTodayImageCount(user?.id ?? '')} 次生图</span>
                       )}
                     </div>
                     {imageError && (
@@ -344,10 +344,10 @@ ${selectedTags.length ? `梦境类型：${selectedTags.join('、')}` : ''}
                 {cardImageUrl && (
                   <div className="space-y-3">
                     <CardGenerator imageUrl={cardImageUrl} readingText={interpretation} />
-                    {tier === 'free' && getTodayImageCount() < 5 && (
-                      <p className="text-xs tracking-[0.14em] text-[#eee7db]/40">今日剩余 {getImageLimit(tier) - getTodayImageCount()} 次生图</p>
+                    {tier === 'free' && getTodayImageCount(user?.id ?? '') < 5 && (
+                      <p className="text-xs tracking-[0.14em] text-[#eee7db]/40">今日剩余 {getImageLimit(tier) - getTodayImageCount(user?.id ?? '')} 次生图</p>
                     )}
-                    {getTodayImageCount() >= getImageLimit(tier) && (
+                    {getTodayImageCount(user?.id ?? '') >= getImageLimit(tier) && (
                       <p className="text-xs tracking-[0.14em] text-amber-400/50">今日次数已用完，明天再来</p>
                     )}
                   </div>
