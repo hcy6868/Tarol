@@ -83,13 +83,24 @@ export default function Ziwei() {
     setIsInterpreting(true)
     setInterpretation('')
 
-    // 提取四化信息
+    // 四化
     const mutagens: Record<string, { star: string; palace: string }[]> = { '禄': [], '权': [], '科': [], '忌': [] }
+    // 吉星煞星
+    const toughStars = ['擎羊', '陀罗', '火星', '铃星', '地空', '地劫']
+    const softStars = ['左辅', '右弼', '文昌', '文曲', '天魁', '天钺']
+    const toughHits: string[] = []
+    const softHits: string[] = []
+
     astrolabe.palaces.forEach((p: any) => {
       p.majorStars.forEach((s: any) => {
         if (s.mutagen) mutagens[s.mutagen].push({ star: s.name, palace: p.name })
       })
+      p.minorStars.forEach((s: any) => {
+        if (toughStars.includes(s.name)) toughHits.push(`${s.name}（${p.name}）`)
+        if (softStars.includes(s.name)) softHits.push(`${s.name}（${p.name}）`)
+      })
     })
+
     const mutagenSummary = Object.entries(mutagens)
       .filter(([, list]) => list.length > 0)
       .map(([key, list]) => `化${key}：${list.map((m) => `${m.star}（${m.palace}）`).join('、')}`)
@@ -110,12 +121,15 @@ export default function Ziwei() {
     }).join('\n\n')
 
     // 命宫三方四正
-    const soulSurrounded = astrolabe.surroundedPalaces('命宫')
-    const surroundedParts = [
-      `命宫：${soulSurrounded.target.majorStars.map((s: any) => s.name + (s.brightness ? `·${s.brightness}` : '')).join('、') || '空宫'}`,
-      `迁移宫：${soulSurrounded.opposite.majorStars.map((s: any) => s.name + (s.brightness ? `·${s.brightness}` : '')).join('、') || '空宫'}`,
-      `财帛宫：${soulSurrounded.wealth.majorStars.map((s: any) => s.name + (s.brightness ? `·${s.brightness}` : '')).join('、') || '空宫'}`,
-      `官禄宫：${soulSurrounded.career.majorStars.map((s: any) => s.name + (s.brightness ? `·${s.brightness}` : '')).join('、') || '空宫'}`,
+    const soulS = astrolabe.surroundedPalaces('命宫')
+    const formatStars = (stars: any[]) => stars.length
+      ? stars.map((s: any) => s.name + (s.brightness ? `·${s.brightness}` : '') + (s.mutagen ? `·化${s.mutagen}` : '')).join('、')
+      : '无主星'
+    const surroundSummary = [
+      `命宫：${formatStars(soulS.target.majorStars)}`,
+      `迁移宫：${formatStars(soulS.opposite.majorStars)}`,
+      `财帛宫：${formatStars(soulS.wealth.majorStars)}`,
+      `官禄宫：${formatStars(soulS.career.majorStars)}`,
     ].join('\n')
 
     const prompt = `你是紫微斗数分析师。用大白话解读命盘，专业深入但不端着，用简体中文，600-900字。
@@ -126,8 +140,11 @@ export default function Ziwei() {
 生年四化：
 ${mutagenSummary || '无'}
 
+吉星分布：${softHits.join('、') || '无'}
+煞星分布：${toughHits.join('、') || '无'}
+
 命宫三方四正：
-${surroundedParts}
+${surroundSummary}
 
 十二宫分布：
 ${chartSummary}
