@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useEffect, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { majorArcana, tarotCards, type TarotCard as TarotCardData } from '@/data/tarotCards'
 import { TarotCard } from './TarotCard'
 
@@ -28,12 +29,14 @@ export const ShuffleAnimation: React.FC<ShuffleAnimationProps> = ({
   const [flyingCards, setFlyingCards] = useState<Array<{ card: TarotCardData; slot: number }>>([])
   const [isCompleting, setIsCompleting] = useState(false)
   const [hasAutoDraw, setHasAutoDraw] = useState(false)
+  const [mounted, setMounted] = useState(false)
   const [rollDirection, setRollDirection] = useState<-1 | 0 | 1>(0)
   const selectedIdsRef = useRef<Set<string>>(new Set())
   const selectedCardsRef = useRef<TarotCardData[]>([])
   const enterDelays = useRef<Record<string, number>>({})
 
   useEffect(() => {
+    setMounted(true)
     const originalOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
 
@@ -119,12 +122,12 @@ export const ShuffleAnimation: React.FC<ShuffleAnimationProps> = ({
     selectActiveCard()
   }
 
-  return (
-    <>
-      <div
-        className={`deck-pool-overlay fixed inset-0 z-[999] overflow-hidden bg-[#050504]/70 ${
-          isCompleting ? 'deck-pool-complete' : ''
-        }`}
+  if (!mounted) return null
+  return createPortal(
+    <div
+      className={`deck-pool-overlay fixed inset-0 z-[999] overflow-hidden bg-[#050504]/70 ${
+        isCompleting ? 'deck-pool-complete' : ''
+      }`}
         onWheel={(event) => {
           event.preventDefault()
           event.stopPropagation()
@@ -293,7 +296,7 @@ export const ShuffleAnimation: React.FC<ShuffleAnimationProps> = ({
             </button>
           )}
         </div>
-      </div>
-    </>
+      </div>,
+    document.body
   )
 }
