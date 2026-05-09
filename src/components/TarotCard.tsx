@@ -84,11 +84,17 @@ const CardBack = React.memo(function CardBack() {
 })
 
 function getAtmosphere(card: TarotCardData): 'radiant' | 'veiled' | 'angular' {
-  if (card.type === 'minor') return card.suit === 'cups' || card.suit === 'swords' ? 'veiled' : 'radiant'
-  const radiant = ['sun', 'star', 'world', 'lovers', 'empress', 'judgement', 'temperance']
-  const veiled = ['moon', 'high-priestess', 'hermit', 'hanged-man', 'wheel-of-fortune', 'strength', 'chariot']
-  if (radiant.includes(card.id)) return 'radiant'
-  if (veiled.includes(card.id)) return 'veiled'
+  const radiantIds = ['sun', 'star', 'world', 'lovers', 'empress', 'judgement', 'temperance']
+  const veiledIds = ['moon', 'high-priestess', 'hermit', 'hanged-man', 'wheel-of-fortune', 'strength', 'chariot']
+  if (card.type === 'major') {
+    if (radiantIds.includes(card.id)) return 'radiant'
+    if (veiledIds.includes(card.id)) return 'veiled'
+    return 'angular'
+  }
+  const r = ['ace-of-wands', 'two-of-wands', 'three-of-wands', 'four-of-wands', 'six-of-wands', 'eight-of-wands', 'page-of-wands', 'knight-of-wands', 'queen-of-wands', 'king-of-wands', 'two-of-cups', 'three-of-cups', 'nine-of-cups', 'ten-of-cups', 'ace-of-pentacles', 'two-of-pentacles', 'three-of-pentacles', 'six-of-pentacles', 'eight-of-pentacles', 'nine-of-pentacles', 'ten-of-pentacles', 'page-of-pentacles', 'knight-of-pentacles', 'queen-of-pentacles', 'king-of-pentacles']
+  const v = ['ace-of-cups', 'four-of-cups', 'five-of-cups', 'six-of-cups', 'seven-of-cups', 'eight-of-cups', 'page-of-cups', 'knight-of-cups', 'queen-of-cups', 'king-of-cups', 'four-of-swords', 'six-of-swords', 'seven-of-pentacles']
+  if (r.includes(card.id)) return 'radiant'
+  if (v.includes(card.id)) return 'veiled'
   return 'angular'
 }
 
@@ -166,6 +172,37 @@ const CardIllustration = React.memo(function CardIllustration({ card }: { card: 
       >
         {glyph}
       </div>
+
+      {card.type === 'minor' && card.suit === 'wands' && (
+        <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
+          <span className="absolute left-[18%] top-[22%] h-0.5 w-0.5 rounded-full bg-[#ffcc66]/35" />
+          <span className="absolute right-[22%] top-[26%] h-0.5 w-0.5 rounded-full bg-[#ffaa44]/30" />
+          <span className="absolute left-[28%] top-[30%] h-px w-px rounded-full bg-[#ffdd88]/25" />
+          <span className="absolute right-[16%] top-[20%] h-0.5 w-0.5 rounded-full bg-[#ff9944]/28" />
+        </div>
+      )}
+      {card.type === 'minor' && card.suit === 'cups' && (
+        <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
+          <span className="absolute left-[14%] top-[24%] h-px w-8 rounded-full bg-[#aad4f0]/18" />
+          <span className="absolute right-[12%] top-[32%] h-px w-6 rounded-full bg-[#b8ddf8]/15" />
+          <span className="absolute left-[20%] top-[38%] h-px w-7 rounded-full bg-[#aad4f0]/12" />
+        </div>
+      )}
+      {card.type === 'minor' && card.suit === 'swords' && (
+        <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
+          <span className="absolute left-[22%] top-[18%] h-4 w-px rotate-45 bg-[#c0ccd8]/18" />
+          <span className="absolute right-[24%] top-[28%] h-4 w-px -rotate-45 bg-[#c0ccd8]/15" />
+          <span className="absolute left-[30%] top-[26%] h-3 w-px rotate-12 bg-[#d0dae4]/12" />
+        </div>
+      )}
+      {card.type === 'minor' && card.suit === 'pentacles' && (
+        <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
+          <span className="absolute left-[16%] top-[20%] h-1 w-1 rounded-full border border-[#d8b66f]/30" />
+          <span className="absolute right-[20%] top-[28%] h-1.5 w-1.5 rounded-full border border-[#c8a050]/25" />
+          <span className="absolute left-[24%] top-[34%] h-1 w-1 rounded-full border border-[#d8b66f]/22" />
+          <span className="absolute right-[14%] top-[22%] h-0.5 w-0.5 rounded-full bg-[#d8b66f]/20" />
+        </div>
+      )}
 
       <div className="absolute inset-0" style={{ background: `radial-gradient(circle at 50% 40%, transparent 0 45%, rgba(23,14,9,0.42) 100%)` }} />
     </div>
