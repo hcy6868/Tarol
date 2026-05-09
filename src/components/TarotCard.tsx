@@ -143,28 +143,81 @@ const CardIllustration = React.memo(function CardIllustration({ card }: { card: 
       <div className="absolute inset-x-0 bottom-0 h-[38%]" style={{ background: `linear-gradient(180deg, transparent, rgba(42,25,12,0.45))` }} />
       <div className="absolute bottom-[18%] left-1/2 h-[30%] w-[64%] -translate-x-1/2 rounded-[50%] border-t border-[#2d1a10]/50 bg-[radial-gradient(ellipse_at_center,rgba(255,244,204,0.38),rgba(34,20,12,0.30)_72%,transparent_73%)]" />
 
-      {isTower ? (
-        <div className="absolute bottom-[16%] left-1/2 h-[50%] w-[28%] -translate-x-1/2 skew-x-[-6deg] border border-[#f3d99b]/60 bg-[#261b18]/70 shadow-[0_0_0_3px_rgba(0,0,0,0.1)]">
-          <div className="absolute -top-[16%] left-[12%] h-[42%] w-[8px] rotate-[24deg] bg-[#f4d56b] shadow-[0_0_20px_rgba(244,213,107,0.8)]" />
-          <div className="absolute left-[30%] top-[24%] h-4 w-3 bg-[#f6e7b7]/75" />
-          <div className="absolute right-[24%] top-[48%] h-4 w-3 bg-[#f6e7b7]/70" />
-        </div>
-      ) : isWheel ? (
-        <div className="absolute left-1/2 top-[51%] h-[46%] w-[58%] -translate-x-1/2 -translate-y-1/2 rounded-full border-[5px] border-[#26160e]/75 bg-[conic-gradient(from_0deg,#f6df99,#623f25,#f6df99,#14100d,#f6df99)] shadow-[inset_0_0_0_10px_rgba(255,245,205,0.2)]">
-          <div className="absolute left-1/2 top-1/2 h-[46%] w-[46%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#fff1bb]/70 bg-[#20150e]/65" />
-        </div>
-      ) : (
-        <div className="absolute bottom-[18%] left-1/2 h-[43%] w-[40%] -translate-x-1/2">
-          <div className="absolute left-1/2 top-0 h-[32%] w-[42%] -translate-x-1/2 rounded-full border border-[#f7e9ba]/60 bg-[#25150f]/70 shadow-[0_0_18px_rgba(0,0,0,0.15)]" />
-          <div className="absolute bottom-0 left-1/2 h-[76%] w-[62%] -translate-x-1/2 rounded-t-full border border-[#f7e9ba]/50 bg-[linear-gradient(180deg,rgba(255,240,190,0.35),rgba(31,20,14,0.78))]" />
-          {isTwin && (
-            <div className="absolute bottom-0 left-[60%] h-[70%] w-[42%] rounded-t-full border border-[#f7e9ba]/40 bg-[linear-gradient(180deg,rgba(255,240,190,0.30),rgba(31,20,14,0.68))]" />
+      {card.type === 'minor' ? (
+        <div className="absolute inset-0 pointer-events-none" aria-hidden>
+          {card.suit === 'wands' && (
+            <>
+              <span className="absolute left-[14%] top-[18%] h-4 w-1 rotate-[22deg] rounded-sm bg-[#f8c060]/25" />
+              <span className="absolute left-[24%] top-[16%] h-5 w-0.5 rotate-[-14deg] rounded-sm bg-[#f4a840]/22" />
+              <span className="absolute right-[16%] top-[20%] h-4 w-0.5 rotate-[30deg] rounded-sm bg-[#f8c060]/20" />
+              <span className="absolute right-[26%] top-[14%] h-3 w-0.5 rotate-[-20deg] rounded-sm bg-[#f4a840]/18" />
+              <span className="absolute bottom-[22%] left-[10%] h-[38%] w-1.5 rounded-b-full bg-gradient-to-t from-[#f0a040]/35 to-transparent" />
+              <span className="absolute bottom-[26%] left-[32%] h-[28%] w-1 rounded-b-full bg-gradient-to-t from-[#e89840]/28 to-transparent" />
+              <span className="absolute bottom-[20%] right-[12%] h-[42%] w-1.5 rounded-b-full bg-gradient-to-t from-[#f0a040]/30 to-transparent" />
+              <span className="absolute bottom-[28%] right-[30%] h-[24%] w-1 rounded-b-full bg-gradient-to-t from-[#e89840]/22 to-transparent" />
+              <span className="absolute bottom-[42%] left-1/2 h-[6%] w-[70%] -translate-x-1/2 bg-gradient-to-r from-transparent via-[#ffcc66]/15 to-transparent" />
+            </>
+          )}
+          {card.suit === 'cups' && (
+            <>
+              <span className="absolute left-[18%] top-[20%] h-6 w-6 rounded-full border border-[#b8d8f0]/25 bg-[#b8d8f0]/6" />
+              <span className="absolute right-[16%] top-[28%] h-5 w-5 rounded-full border border-[#c8e0f8]/20 bg-[#c8e0f8]/5" />
+              <span className="absolute bottom-[16%] left-1/2 h-[48%] w-[80%] -translate-x-1/2 rounded-t-full border-2 border-[#a8d0e8]/25 bg-[linear-gradient(180deg,rgba(180,220,240,0.12),transparent_60%)]" />
+              <span className="absolute bottom-[26%] left-1/2 h-[32%] w-[64%] -translate-x-1/2 rounded-t-full border border-[#b8d8f0]/20" />
+              <span className="absolute bottom-[44%] left-[22%] h-px w-[56%] rounded-full bg-[#c0d8f0]/18" />
+              <span className="absolute top-[48%] left-1/2 h-[20%] w-[60%] -translate-x-1/2 rounded-full border border-[#b0d0e8]/12" />
+            </>
+          )}
+          {card.suit === 'swords' && (
+            <>
+              <span className="absolute left-[15%] top-[14%] h-5 w-0.5 rotate-45 bg-gradient-to-b from-[#c8d4e4]/30 to-transparent" />
+              <span className="absolute right-[18%] top-[14%] h-5 w-0.5 -rotate-45 bg-gradient-to-b from-[#c8d4e4]/30 to-transparent" />
+              <span className="absolute left-1/2 top-[10%] h-[30%] w-px -translate-x-1/2 bg-gradient-to-b from-[#d0dae4]/20 to-transparent" />
+              <span className="absolute left-1/2 bottom-[16%] h-[28%] w-px -translate-x-1/2 bg-gradient-to-t from-[#c8d4e4]/15 to-transparent" />
+              <span className="absolute left-1/2 top-[44%] h-0.5 w-[68%] -translate-x-1/2 rounded-full bg-gradient-to-r from-transparent via-[#c0ccda]/15 to-transparent" />
+              <span className="absolute left-[28%] top-[28%] h-[14%] w-px rotate-[60deg] bg-[#d0dae4]/14" />
+              <span className="absolute right-[26%] top-[28%] h-[14%] w-px -rotate-[60deg] bg-[#d0dae4]/14" />
+            </>
+          )}
+          {card.suit === 'pentacles' && (
+            <>
+              <span className="absolute left-1/2 top-[44%] h-[38%] w-[68%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#d8b66f]/30" />
+              <span className="absolute left-1/2 top-[44%] h-[28%] w-[50%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#d8b66f]/20" />
+              <span className="absolute left-1/2 top-[44%] h-[16%] w-[30%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#d8b66f]/15 bg-[#d8b66f]/5" />
+              <span className="absolute left-[18%] bottom-[24%] h-1.5 w-1.5 rounded-sm border border-[#c8a050]/25" />
+              <span className="absolute right-[20%] bottom-[26%] h-1.5 w-1.5 rounded-sm border border-[#c8a050]/20" />
+              <span className="absolute left-[30%] bottom-[18%] h-1.5 w-1.5 rounded-sm border border-[#c8a050]/22" />
+              <span className="absolute right-[30%] bottom-[20%] h-1.5 w-1.5 rounded-sm border border-[#c8a050]/18" />
+              <span className="absolute left-1/2 bottom-[36%] h-px w-[60%] -translate-x-1/2 bg-gradient-to-r from-transparent via-[#d8b66f]/20 to-transparent" />
+            </>
           )}
         </div>
+      ) : (
+        <>
+          {isTower ? (
+            <div className="absolute bottom-[16%] left-1/2 h-[50%] w-[28%] -translate-x-1/2 skew-x-[-6deg] border border-[#f3d99b]/60 bg-[#261b18]/70 shadow-[0_0_0_3px_rgba(0,0,0,0.1)]">
+              <div className="absolute -top-[16%] left-[12%] h-[42%] w-[8px] rotate-[24deg] bg-[#f4d56b] shadow-[0_0_20px_rgba(244,213,107,0.8)]" />
+              <div className="absolute left-[30%] top-[24%] h-4 w-3 bg-[#f6e7b7]/75" />
+              <div className="absolute right-[24%] top-[48%] h-4 w-3 bg-[#f6e7b7]/70" />
+            </div>
+          ) : isWheel ? (
+            <div className="absolute left-1/2 top-[51%] h-[46%] w-[58%] -translate-x-1/2 -translate-y-1/2 rounded-full border-[5px] border-[#26160e]/75 bg-[conic-gradient(from_0deg,#f6df99,#623f25,#f6df99,#14100d,#f6df99)] shadow-[inset_0_0_0_10px_rgba(255,245,205,0.2)]">
+              <div className="absolute left-1/2 top-1/2 h-[46%] w-[46%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#fff1bb]/70 bg-[#20150e]/65" />
+            </div>
+          ) : (
+            <div className="absolute bottom-[18%] left-1/2 h-[43%] w-[40%] -translate-x-1/2">
+              <div className="absolute left-1/2 top-0 h-[32%] w-[42%] -translate-x-1/2 rounded-full border border-[#f7e9ba]/60 bg-[#25150f]/70 shadow-[0_0_18px_rgba(0,0,0,0.15)]" />
+              <div className="absolute bottom-0 left-1/2 h-[76%] w-[62%] -translate-x-1/2 rounded-t-full border border-[#f7e9ba]/50 bg-[linear-gradient(180deg,rgba(255,240,190,0.35),rgba(31,20,14,0.78))]" />
+              {isTwin && (
+                <div className="absolute bottom-0 left-[60%] h-[70%] w-[42%] rounded-t-full border border-[#f7e9ba]/40 bg-[linear-gradient(180deg,rgba(255,240,190,0.30),rgba(31,20,14,0.68))]" />
+              )}
+            </div>
+          )}
+        </>
       )}
 
       <div
-        className="absolute left-1/2 top-[55%] -translate-x-1/2 -translate-y-1/2 font-serif text-[44px] font-semibold leading-none select-none"
+        className="absolute left-1/2 top-[55%] -translate-x-1/2 -translate-y-1/2 z-[5] font-serif text-[44px] font-semibold leading-none select-none"
         style={{
           color: '#f6d98b',
           textShadow: '0 1px 0 rgba(255,252,240,0.45), 0 -1px 0 rgba(70,35,12,0.3), 0 0 16px rgba(243,214,125,0.45), 0 3px 8px rgba(0,0,0,0.35)',
@@ -172,37 +225,6 @@ const CardIllustration = React.memo(function CardIllustration({ card }: { card: 
       >
         {glyph}
       </div>
-
-      {card.type === 'minor' && card.suit === 'wands' && (
-        <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
-          <span className="absolute left-[18%] top-[22%] h-0.5 w-0.5 rounded-full bg-[#ffcc66]/35" />
-          <span className="absolute right-[22%] top-[26%] h-0.5 w-0.5 rounded-full bg-[#ffaa44]/30" />
-          <span className="absolute left-[28%] top-[30%] h-px w-px rounded-full bg-[#ffdd88]/25" />
-          <span className="absolute right-[16%] top-[20%] h-0.5 w-0.5 rounded-full bg-[#ff9944]/28" />
-        </div>
-      )}
-      {card.type === 'minor' && card.suit === 'cups' && (
-        <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
-          <span className="absolute left-[14%] top-[24%] h-px w-8 rounded-full bg-[#aad4f0]/18" />
-          <span className="absolute right-[12%] top-[32%] h-px w-6 rounded-full bg-[#b8ddf8]/15" />
-          <span className="absolute left-[20%] top-[38%] h-px w-7 rounded-full bg-[#aad4f0]/12" />
-        </div>
-      )}
-      {card.type === 'minor' && card.suit === 'swords' && (
-        <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
-          <span className="absolute left-[22%] top-[18%] h-4 w-px rotate-45 bg-[#c0ccd8]/18" />
-          <span className="absolute right-[24%] top-[28%] h-4 w-px -rotate-45 bg-[#c0ccd8]/15" />
-          <span className="absolute left-[30%] top-[26%] h-3 w-px rotate-12 bg-[#d0dae4]/12" />
-        </div>
-      )}
-      {card.type === 'minor' && card.suit === 'pentacles' && (
-        <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
-          <span className="absolute left-[16%] top-[20%] h-1 w-1 rounded-full border border-[#d8b66f]/30" />
-          <span className="absolute right-[20%] top-[28%] h-1.5 w-1.5 rounded-full border border-[#c8a050]/25" />
-          <span className="absolute left-[24%] top-[34%] h-1 w-1 rounded-full border border-[#d8b66f]/22" />
-          <span className="absolute right-[14%] top-[22%] h-0.5 w-0.5 rounded-full bg-[#d8b66f]/20" />
-        </div>
-      )}
 
       <div className="absolute inset-0" style={{ background: `radial-gradient(circle at 50% 40%, transparent 0 45%, rgba(23,14,9,0.42) 100%)` }} />
     </div>
