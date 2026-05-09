@@ -153,9 +153,18 @@ export function MembershipModal({ open, onClose }: MembershipModalProps) {
                 </a>
               )}
               {TIER_RANK[tier.key] > TIER_RANK[currentTier] && (
-                <p className="mt-4 text-[10px] text-[#eee7db]/20 tracking-[0.06em] text-center">
-                  赞助时备注邮箱即可自动激活
-                </p>
+                <div className="mt-4 space-y-2 text-center">
+                  <p className="text-[10px] text-[#eee7db]/30 tracking-[0.06em]">
+                    付款前请用当前邮箱登录并在留言栏粘贴你的邮箱
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => { navigator.clipboard.writeText(user?.email ?? '') }}
+                    className="text-[11px] tracking-[0.08em] text-[#d8b46f]/50 hover:text-[#d8b46f] transition-colors"
+                  >
+                    {user?.email ?? ''} <span className="text-[#eee7db]/18">（点击复制）</span>
+                  </button>
+                </div>
               )}
 
               {/* 手动激活 */}
