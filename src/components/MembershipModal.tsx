@@ -13,17 +13,17 @@ interface MembershipModalProps {
 
 const TIER_RANK: Record<MemberTier, number> = { free: 0, pro: 1, max: 2 }
 
-const TIERS: { key: MemberTier; name: string; price: string; perks: string[] }[] = [
+const TIERS: { key: MemberTier; name: string; price: string; perks: string[]; planId?: string }[] = [
   {
     key: 'free', name: 'FREE', price: '免费',
     perks: ['付费牌阵 1次/天', '梦境解析 5次/天', '紫微斗数 1次/天', 'AI 生图 5次/天'],
   },
   {
-    key: 'pro', name: 'PRO', price: '¥6/月',
+    key: 'pro', name: 'PRO', price: '¥6/月', planId: '044664ee4a2a11f1b62452540025c377',
     perks: ['付费牌阵 10次/天', '梦境解析 20次/天', '紫微斗数 10次/天', 'AI 生图 15次/天'],
   },
   {
-    key: 'max', name: 'MAX', price: '¥20/月',
+    key: 'max', name: 'MAX', price: '¥20/月', planId: '8b598e704b0111f1afa052540025c377',
     perks: ['所有模块无限使用', '专属炫彩标识', 'AI 生图无限', '优先体验新功能'],
   },
 ]
@@ -144,7 +144,7 @@ export function MembershipModal({ open, onClose }: MembershipModalProps) {
 
               {TIER_RANK[tier.key] > TIER_RANK[currentTier] && (
                 <a
-                  href={`${process.env.NEXT_PUBLIC_AFDIAN_URL ?? 'https://afdian.com/a/H61653361'}?remark=${encodeURIComponent(user?.email ?? '')}`}
+                  href={`https://ifdian.net/order/create?plan_id=${tier.planId}&product_type=0&remark=${encodeURIComponent(user?.email ?? '')}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="mt-5 block w-full py-3 text-center text-xs tracking-[0.16em] bg-[#f4ead9] text-[#17110b] font-medium hover:bg-white transition-colors"
