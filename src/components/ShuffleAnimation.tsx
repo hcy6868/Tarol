@@ -1,7 +1,7 @@
 'use client'
 
 import React, { useEffect, useMemo, useRef, useState } from 'react'
-import { majorArcana, type TarotCard as TarotCardData } from '@/data/tarotCards'
+import { majorArcana, tarotCards, type TarotCard as TarotCardData } from '@/data/tarotCards'
 import { TarotCard } from './TarotCard'
 
 interface ShuffleAnimationProps {
@@ -74,10 +74,12 @@ export const ShuffleAnimation: React.FC<ShuffleAnimationProps> = ({
     setFlyingCards((current) => [...current, { card, slot }])
 
     if (selectedIdsRef.current.size >= selectedCount) {
+      const resultCards = [...tarotCards].sort(() => Math.random() - 0.5).slice(0, selectedCount)
+      setSelectedCards(resultCards)
       window.setTimeout(() => {
         setIsCompleting(true)
         const finalSequenceMs = 700 + (selectedCount - 1) * 140 + 1700 + 260
-        window.setTimeout(() => onComplete?.(selectedCardsRef.current), finalSequenceMs)
+        window.setTimeout(() => onComplete?.(resultCards), finalSequenceMs)
       }, 1120)
     }
   }
