@@ -29,24 +29,18 @@ export async function POST(request: Request) {
     return NextResponse.json({ ec: 200, em: 'ok, no email in remark' })
   }
 
-  // 先尝试直接按邮箱查找（大小写不敏感）
-  const { data: userByEmail } = await getAdminClient().auth.admin.listUsers({ page: 0, perPage: 1 })
-  let matched = userByEmail?.users?.find(
-    (u) => u.email?.toLowerCase() === userEmail.toLowerCase()
-  )
-
-  // 如果第一页没找到，翻页查
-  if (!matched) {
-    let page = 1
-    const perPage = 100
-    while (!matched) {
-      const { data: users } = await getAdminClient().auth.admin.listUsers({ page, perPage })
-      if (!users?.users?.length) break
-      matched = users.users.find(
-        (u) => u.email?.toLowerCase() === userEmail.toLowerCase()
-      )
-      page++
-    }
+  // 分页查找用户（大小写不敏感）
+  let matched: { id: string; email?: string } | undefined
+  let page = 0
+  const perPage = 100
+  while (true) {
+    const { data: users } = await getAdminClient().auth.admin.listUsers({ page, perPage })
+    if (!users?.users?.length) break
+    matched = users.users.find(
+      (u) => u.email?.toLowerCase() === userEmail.toLowerCase()
+    )
+    if (matched) break
+    page++
   }
 
   if (!matched) {
