@@ -170,10 +170,7 @@ export const ShuffleAnimation: React.FC<ShuffleAnimationProps> = ({
                 key={card.id}
                 className="deck-pool-card-enter"
                 style={
-                  {
-                    '--enter-delay': `${enterDelays.current[card.id] ?? (enterDelays.current[card.id] = Math.min(distance, 9) * 0.05)}s`,
-                    zIndex: 200 - distance,
-                  } as React.CSSProperties
+                  { '--enter-delay': `${enterDelays.current[card.id] ?? (enterDelays.current[card.id] = Math.min(distance, 9) * 0.05)}s` } as React.CSSProperties
                 }
               >
                 <button
@@ -192,6 +189,7 @@ export const ShuffleAnimation: React.FC<ShuffleAnimationProps> = ({
                       '--ry': `${rotateY}deg`,
                       '--rx': `${rotateX}deg`,
                       '--opacity': opacity,
+                      zIndex: 200 - distance,
                     } as React.CSSProperties
                   }
                 >

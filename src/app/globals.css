@@ -254,10 +254,7 @@ select:focus {
   filter:
     brightness(0.88)
     drop-shadow(0 24px 44px rgba(0, 0, 0, 0.5));
-  transition:
-    transform 520ms cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 320ms ease,
-    filter 420ms ease;
+  transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .deck-pool-stage.is-rolling-left .deck-pool-card {
