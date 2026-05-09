@@ -109,6 +109,15 @@ export default function Ziwei() {
   主星：${stars}${minors ? `\n  辅星：${minors}` : ''}`
     }).join('\n\n')
 
+    // 命宫三方四正
+    const soulSurrounded = astrolabe.surroundedPalaces('命宫')
+    const surroundedParts = [
+      `命宫：${soulSurrounded.target.majorStars.map((s: any) => s.name + (s.brightness ? `·${s.brightness}` : '')).join('、') || '空宫'}`,
+      `迁移宫：${soulSurrounded.opposite.majorStars.map((s: any) => s.name + (s.brightness ? `·${s.brightness}` : '')).join('、') || '空宫'}`,
+      `财帛宫：${soulSurrounded.wealth.majorStars.map((s: any) => s.name + (s.brightness ? `·${s.brightness}` : '')).join('、') || '空宫'}`,
+      `官禄宫：${soulSurrounded.career.majorStars.map((s: any) => s.name + (s.brightness ? `·${s.brightness}` : '')).join('、') || '空宫'}`,
+    ].join('\n')
+
     const prompt = `你是紫微斗数分析师。用大白话解读命盘，专业深入但不端着，用简体中文，600-900字。
 
 命主：${astrolabe.chineseDate}，五行局${astrolabe.fiveElementsClass}，命宫在${astrolabe.earthlyBranchOfSoulPalace}，身宫在${astrolabe.earthlyBranchOfBodyPalace}
@@ -117,12 +126,15 @@ export default function Ziwei() {
 生年四化：
 ${mutagenSummary || '无'}
 
+命宫三方四正：
+${surroundedParts}
+
 十二宫分布：
 ${chartSummary}
 
 逐项解读（每项 3-5 句，说清楚别浮于表面）：
 
-· 命宫格局 — 命宫主星格局、身宫影响、核心气质与人生基调
+· 命宫格局 — 命宫主星及其三方四正星曜组合、身宫影响、核心气质与人生基调
 · 事业财运 — 官禄宫+财帛宫联动，四化对事业财运的作用
 · 情感婚姻 — 夫妻宫+迁移宫+福德宫，关系模式与情感需求
 · 健康疾厄 — 疾厄宫主星与煞星分布，身体倾向与保养方向
