@@ -1,7 +1,6 @@
 'use client'
 
 import React, { useEffect, useMemo, useRef, useState } from 'react'
-import { createPortal } from 'react-dom'
 import { majorArcana, tarotCards, type TarotCard as TarotCardData } from '@/data/tarotCards'
 import { TarotCard } from './TarotCard'
 
@@ -29,14 +28,12 @@ export const ShuffleAnimation: React.FC<ShuffleAnimationProps> = ({
   const [flyingCards, setFlyingCards] = useState<Array<{ card: TarotCardData; slot: number }>>([])
   const [isCompleting, setIsCompleting] = useState(false)
   const [hasAutoDraw, setHasAutoDraw] = useState(false)
-  const [mounted, setMounted] = useState(false)
   const [rollDirection, setRollDirection] = useState<-1 | 0 | 1>(0)
   const selectedIdsRef = useRef<Set<string>>(new Set())
   const selectedCardsRef = useRef<TarotCardData[]>([])
   const enterDelays = useRef<Record<string, number>>({})
 
   useEffect(() => {
-    setMounted(true)
     const originalOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
 
@@ -122,8 +119,7 @@ export const ShuffleAnimation: React.FC<ShuffleAnimationProps> = ({
     selectActiveCard()
   }
 
-  if (!mounted) return null
-  return createPortal(
+  return (
     <div
       className={`deck-pool-overlay fixed inset-0 z-[999] overflow-hidden bg-[#050504]/70 ${
         isCompleting ? 'deck-pool-complete' : ''
@@ -175,7 +171,10 @@ export const ShuffleAnimation: React.FC<ShuffleAnimationProps> = ({
                 key={card.id}
                 className="deck-pool-card-enter"
                 style={
-                  { '--enter-delay': `${enterDelays.current[card.id] ?? (enterDelays.current[card.id] = Math.min(distance, 9) * 0.05)}s` } as React.CSSProperties
+                  {
+                    '--enter-delay': `${enterDelays.current[card.id] ?? (enterDelays.current[card.id] = Math.min(distance, 9) * 0.05)}s`,
+                    zIndex: 200 - distance,
+                  } as React.CSSProperties
                 }
               >
                 <button
@@ -194,7 +193,6 @@ export const ShuffleAnimation: React.FC<ShuffleAnimationProps> = ({
                       '--ry': `${rotateY}deg`,
                       '--rx': `${rotateX}deg`,
                       '--opacity': opacity,
-                      zIndex: 200 - distance,
                     } as React.CSSProperties
                   }
                 >
@@ -296,7 +294,6 @@ export const ShuffleAnimation: React.FC<ShuffleAnimationProps> = ({
             </button>
           )}
         </div>
-      </div>,
-    document.body
+      </div>
   )
 }
