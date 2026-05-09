@@ -27,18 +27,27 @@ export async function POST(request: Request) {
   }
 
   const order = result.data.list[0]
-  const amount = parseFloat(order.total_amount)
-  const tier = amount === 20 ? 'max' : amount === 6 ? 'pro' : 'free'
-  const expiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString()
 
   const adminClient = createSupabaseClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.SUPABASE_SERVICE_ROLE_KEY!
   )
 
+  // 检查订单号是否已被其他用户使用
+  const { data: usedBy } = await adminClient.from('memberships')
+    .select('user_id').eq('order_no', code).maybeSingle()
+  if (usedBy && usedBy.user_id !== user.id) {
+    return NextResponse.json({ error: '该订单已被其他账号使用' }, { status: 400 })
+  }
+
+  const amount = parseFloat(order.total_amount)
+  const tier = amount === 20 ? 'max' : amount === 6 ? 'pro' : 'free'
+  const expiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString()
+
   const { error } = await adminClient.from('memberships').upsert(
     {
       user_id: user.id,
+      order_no: code,
       status: 'active',
       tier,
       expires_at: expiresAt,

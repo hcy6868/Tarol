@@ -51,10 +51,22 @@ export async function POST(request: Request) {
   const amount = parseFloat(order.total_amount ?? '0')
   const tier = amount === 20 ? 'max' : amount === 6 ? 'pro' : 'free'
   const expiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString()
+  const outTradeNo = order.out_trade_no
+
+  // 检查订单号是否已被其他用户使用
+  if (outTradeNo) {
+    const { data: usedBy } = await getAdminClient().from('memberships')
+      .select('user_id').eq('order_no', outTradeNo).maybeSingle()
+    if (usedBy && usedBy.user_id !== matched.id) {
+      console.log('[webhook] order already used by another user:', outTradeNo)
+      return NextResponse.json({ ec: 200, em: 'ok, order already used' })
+    }
+  }
 
   const { error: upsertError } = await getAdminClient().from('memberships').upsert(
     {
       user_id: matched.id,
+      order_no: outTradeNo,
       status: 'active',
       tier,
       expires_at: expiresAt,
@@ -69,11 +81,11 @@ export async function POST(request: Request) {
       .select('user_id').eq('user_id', matched.id).maybeSingle()
     if (existing) {
       await getAdminClient().from('memberships')
-        .update({ status: 'active', tier, expires_at: expiresAt, updated_at: new Date().toISOString() })
+        .update({ status: 'active', tier, order_no: outTradeNo, expires_at: expiresAt, updated_at: new Date().toISOString() })
         .eq('user_id', matched.id)
     } else {
       await getAdminClient().from('memberships')
-        .insert({ user_id: matched.id, status: 'active', tier, expires_at: expiresAt, updated_at: new Date().toISOString() })
+        .insert({ user_id: matched.id, order_no: outTradeNo, status: 'active', tier, expires_at: expiresAt, updated_at: new Date().toISOString() })
     }
   }
 
