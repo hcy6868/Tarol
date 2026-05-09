@@ -1,6 +1,5 @@
 import { NextResponse } from 'next/server'
 import { createClient as createSupabaseClient } from '@supabase/supabase-js'
-import { verifyWebhook } from '@/lib/payment'
 
 function getAdminClient() {
   return createSupabaseClient(
@@ -11,10 +10,6 @@ function getAdminClient() {
 
 export async function POST(request: Request) {
   const body = await request.json()
-
-  if (!verifyWebhook(body)) {
-    return NextResponse.json({ ec: 403, em: '签名验证失败' })
-  }
 
   const order = body?.data?.order as {
     out_trade_no: string
