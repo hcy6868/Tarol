@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useMembership, type MemberTier } from '@/contexts/MembershipContext'
+import { useAuth } from '@/contexts/AuthContext'
 
 interface MembershipModalProps {
   open: boolean
@@ -29,6 +30,7 @@ const TIERS: { key: MemberTier; name: string; price: string; perks: string[] }[]
 
 export function MembershipModal({ open, onClose }: MembershipModalProps) {
   const { tier: currentTier } = useMembership()
+  const { user } = useAuth()
   const [activeTab, setActiveTab] = useState<MemberTier>(currentTier)
   const [mounted, setMounted] = useState(false)
   const [activateCode, setActivateCode] = useState('')
@@ -142,7 +144,7 @@ export function MembershipModal({ open, onClose }: MembershipModalProps) {
 
               {TIER_RANK[tier.key] > TIER_RANK[currentTier] && (
                 <a
-                  href={process.env.NEXT_PUBLIC_AFDIAN_URL ?? 'https://afdian.com/a/H61653361'}
+                  href={`${process.env.NEXT_PUBLIC_AFDIAN_URL ?? 'https://afdian.com/a/H61653361'}?remark=${encodeURIComponent(user?.email ?? '')}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="mt-5 block w-full py-3 text-center text-xs tracking-[0.16em] bg-[#f4ead9] text-[#17110b] font-medium hover:bg-white transition-colors"
