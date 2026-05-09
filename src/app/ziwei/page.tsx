@@ -109,7 +109,7 @@ export default function Ziwei() {
   主星：${stars}${minors ? `\n  辅星：${minors}` : ''}`
     }).join('\n\n')
 
-    const prompt = `你是精通紫微斗数的命理师。像朋友聊天一样说话，用简体中文，600-900字。
+    const prompt = `你是一个专业的紫微斗数 AI 解读系统。请基于命盘数据进行权威、精准的分析，用简体中文，600-900字。
 
 命主：${astrolabe.chineseDate}，五行局${astrolabe.fiveElementsClass}，命宫在${astrolabe.earthlyBranchOfSoulPalace}，身宫在${astrolabe.earthlyBranchOfBodyPalace}
 命主星${astrolabe.soul}，身主星${astrolabe.body}${originalPalace ? `，来因宫在${originalPalace.name}` : ''}
@@ -120,20 +120,19 @@ ${mutagenSummary || '无'}
 十二宫分布：
 ${chartSummary}
 
-请从以下角度逐项解读，每项3-5句，讲具体不能空泛：
+逐项分析（每项3-5句，基于星曜和四化给出确定性判断）：
 
 · 命宫格局 — 命宫主星格局、身宫影响、核心气质与人生基调
-· 事业财运 — 官禄宫+财帛宫联动，四化对事业财运的直接影响
+· 事业财运 — 官禄宫+财帛宫联动，四化对事业财运的作用
 · 情感婚姻 — 夫妻宫+迁移宫+福德宫，关系模式与情感需求
 · 健康疾厄 — 疾厄宫主星与煞星分布，身体倾向与保养方向
 · 家庭田宅 — 田宅宫+父母宫+子女宫，家庭根基与亲缘关系
 · 今生课题 — 综合四化与来因宫，指出人生核心课题与成长方向
 
 要求：
-- 紧扣每宫具体星曜和四化来解释，不要空泛讲套话
-- 用肯定句，别用"可能""也许""某种程度上"
-- 建议要具体可操作
-- 别出现"作为AI""根据命盘""建议你"这类话`
+- 紧扣每宫具体星曜和四化，做确定性分析而非模糊推测
+- 用陈述句直接给出结论，不铺垫、不渲染
+- 不使用"可能""也许""某种程度上""建议你"这类表达`
 
     try {
       const res = await fetch('https://api.deepseek.com/v1/chat/completions', {
