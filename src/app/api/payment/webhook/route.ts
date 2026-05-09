@@ -29,8 +29,15 @@ export async function POST(request: Request) {
     return NextResponse.json({ ec: 200, em: 'ok, no email in remark' })
   }
 
-  const { data: users } = await getAdminClient().auth.admin.listUsers()
-  const matched = users?.users?.find((u) => u.email === userId)
+  let matched: { id: string; email?: string } | undefined
+  let page = 0
+  const perPage = 100
+  while (!matched) {
+    const { data: users } = await getAdminClient().auth.admin.listUsers({ page, perPage })
+    if (!users?.users?.length) break
+    matched = users.users.find((u) => u.email === userId)
+    page++
+  }
 
   if (!matched) {
     return NextResponse.json({ ec: 200, em: 'ok, user not found' })

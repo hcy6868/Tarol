@@ -31,7 +31,34 @@ export function MembershipModal({ open, onClose }: MembershipModalProps) {
   const { tier: currentTier } = useMembership()
   const [activeTab, setActiveTab] = useState<MemberTier>(currentTier)
   const [mounted, setMounted] = useState(false)
+  const [activateCode, setActivateCode] = useState('')
+  const [activating, setActivating] = useState(false)
+  const [activateMsg, setActivateMsg] = useState('')
   const tier = TIERS.find((t) => t.key === activeTab)!
+
+  const handleActivate = async () => {
+    if (!activateCode.trim()) return
+    setActivating(true)
+    setActivateMsg('')
+    try {
+      const res = await fetch('/api/payment/activate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code: activateCode.trim() }),
+      })
+      const data = await res.json()
+      if (res.ok && data.success) {
+        setActivateMsg('激活成功，刷新页面后生效')
+        setActivateCode('')
+      } else {
+        setActivateMsg(data.error || '激活失败')
+      }
+    } catch {
+      setActivateMsg('网络错误，请稍后重试')
+    } finally {
+      setActivating(false)
+    }
+  }
 
   useEffect(() => { setMounted(true) }, [])
 
@@ -128,6 +155,32 @@ export function MembershipModal({ open, onClose }: MembershipModalProps) {
                   赞助时备注邮箱即可自动激活
                 </p>
               )}
+
+              {/* 手动激活 */}
+              <div className="mt-6 pt-5 border-t border-white/[0.06]">
+                <p className="text-[10px] tracking-[0.12em] text-[#eee7db]/20 mb-3">已赞助？输入订单号激活</p>
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    value={activateCode}
+                    onChange={(e) => setActivateCode(e.target.value)}
+                    placeholder="订单号"
+                    className="flex-1 border border-white/[0.08] bg-transparent px-3 py-2 text-xs text-[#f4ead9] placeholder:text-[#eee7db]/18 focus:border-[#f4ead9]/30 focus:outline-none"
+                  />
+                  <button
+                    onClick={handleActivate}
+                    disabled={activating || !activateCode.trim()}
+                    className="px-4 py-2 text-xs tracking-[0.12em] border border-[#f4ead9]/25 text-[#f4ead9]/60 hover:border-[#f4ead9]/50 hover:text-[#f4ead9] disabled:opacity-30 transition-all"
+                  >
+                    {activating ? '...' : '激活'}
+                  </button>
+                </div>
+                {activateMsg && (
+                  <p className={`mt-2 text-[10px] tracking-[0.06em] ${activateMsg.includes('成功') ? 'text-[#b99052]/70' : 'text-[#d55a4a]/60'}`}>
+                    {activateMsg}
+                  </p>
+                )}
+              </div>
             </div>
 
             <button
