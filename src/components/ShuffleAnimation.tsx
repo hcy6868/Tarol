@@ -27,7 +27,7 @@ export const ShuffleAnimation: React.FC<ShuffleAnimationProps> = ({
   const [selectedCards, setSelectedCards] = useState<TarotCardData[]>([])
   const [flyingCards, setFlyingCards] = useState<Array<{ card: TarotCardData; slot: number }>>([])
   const [isCompleting, setIsCompleting] = useState(false)
-  const [isAutoDrawing, setIsAutoDrawing] = useState(false)
+  const [hasAutoDraw, setHasAutoDraw] = useState(false)
   const [rollDirection, setRollDirection] = useState<-1 | 0 | 1>(0)
   const selectedIdsRef = useRef<Set<string>>(new Set())
   const selectedCardsRef = useRef<TarotCardData[]>([])
@@ -48,7 +48,7 @@ export const ShuffleAnimation: React.FC<ShuffleAnimationProps> = ({
   }, [onExit])
 
   const move = (direction: -1 | 1) => {
-    if (isCompleting || isAutoDrawing) return
+    if (isCompleting) return
     let next = activeIndex
     for (let step = 0; step < deck.length; step += 1) {
       next = (next + direction + deck.length) % deck.length
@@ -59,43 +59,6 @@ export const ShuffleAnimation: React.FC<ShuffleAnimationProps> = ({
         return
       }
     }
-  }
-
-  const scrollDeckTo = (fromIndex: number, targetIndex: number, durationMs: number): Promise<number> => {
-    return new Promise((resolve) => {
-      let offset = targetIndex - fromIndex
-      if (offset > deck.length / 2) offset -= deck.length
-      if (offset < -deck.length / 2) offset += deck.length
-      const direction: -1 | 1 = offset > 0 ? 1 : -1
-      const distance = Math.abs(offset)
-
-      if (distance === 0) { resolve(fromIndex); return }
-
-      const sequence: number[] = []
-      let idx = fromIndex
-      for (let s = 0; s < distance; s++) {
-        idx = (idx + direction + deck.length) % deck.length
-        while (selectedIdsRef.current.has(deck[idx].id)) {
-          idx = (idx + direction + deck.length) % deck.length
-        }
-        sequence.push(idx)
-      }
-
-      let cumulative = 0
-      sequence.forEach((cardIndex, s) => {
-        const progress = s / sequence.length
-        const interval = 30 + Math.pow(progress, 2.5) * durationMs * 0.7
-        cumulative += interval
-        window.setTimeout(() => {
-          setActiveIndex(cardIndex)
-          setRollDirection(direction)
-          window.setTimeout(() => setRollDirection(0), 520)
-        }, cumulative)
-      })
-
-      const lastIndex = sequence[sequence.length - 1]
-      window.setTimeout(() => resolve(lastIndex), cumulative + 320)
-    })
   }
 
   const selectCard = (card: TarotCardData) => {
@@ -119,7 +82,7 @@ export const ShuffleAnimation: React.FC<ShuffleAnimationProps> = ({
   }
 
   const selectActiveCard = () => {
-    if (isCompleting || isAutoDrawing) return
+    if (isCompleting) return
     const card = deck[activeIndex]
     if (selectedIdsRef.current.has(card.id)) return
     selectCard(card)
@@ -128,38 +91,23 @@ export const ShuffleAnimation: React.FC<ShuffleAnimationProps> = ({
     }
   }
 
-  const handleAutoDraw = () => {
-    if (isCompleting || isAutoDrawing) return
-    setIsAutoDrawing(true)
-
+  const autoDraw = () => {
+    if (isCompleting || hasAutoDraw) return
+    setHasAutoDraw(true)
     const candidates = deck.filter((card) => !selectedIdsRef.current.has(card.id))
     const shuffled = [...candidates].sort(() => Math.random() - 0.5)
     const picks = shuffled.slice(0, selectedCount)
 
-    let currentVirtualIndex = activeIndex
-
-    const runSequence = async () => {
-      for (let i = 0; i < picks.length; i++) {
-        const card = picks[i]
-        const targetIndex = deck.indexOf(card)
-
-        currentVirtualIndex = await scrollDeckTo(currentVirtualIndex, targetIndex, 620 + i * 60)
-
-        await new Promise((r) => window.setTimeout(r, 220))
-
+    picks.forEach((card, i) => {
+      window.setTimeout(() => {
+        setActiveIndex(deck.indexOf(card))
         selectCard(card)
-
-        if (i < picks.length - 1) {
-          await new Promise((r) => window.setTimeout(r, 720))
-        }
-      }
-    }
-
-    runSequence()
+      }, i * 320)
+    })
   }
 
   const handleCardClick = (index: number) => {
-    if (isCompleting || isAutoDrawing) return
+    if (isCompleting) return
     if (index !== activeIndex) {
       setActiveIndex(index)
       return
@@ -184,13 +132,12 @@ export const ShuffleAnimation: React.FC<ShuffleAnimationProps> = ({
 
         <button
           type="button"
-          onClick={handleAutoDraw}
-          disabled={isCompleting || isAutoDrawing}
-          className="auto-draw-btn"
+          onClick={autoDraw}
+          disabled={hasAutoDraw}
+          className={`absolute left-1/2 z-[130] -translate-x-1/2 text-xs tracking-[0.2em] text-[#d8b46f]/60 hover:text-[#d8b46f] transition-[opacity,transform] duration-500 ${hasAutoDraw ? 'opacity-0 translate-y-3 pointer-events-none' : ''}`}
           style={{ bottom: 'calc(30vh + 410px)' }}
         >
-          <span className="auto-draw-btn__glow" />
-          <span className="auto-draw-btn__text">一键抽取</span>
+          一键抽取
         </button>
 
         <div
