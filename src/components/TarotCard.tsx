@@ -60,7 +60,7 @@ const figureKind: Record<string, string> = {
   world: 'dancer',
 }
 
-function CardBack() {
+const CardBack = React.memo(function CardBack() {
   return (
     <div className="absolute inset-0 overflow-hidden rounded-[8px] border border-[#caa669]/70 bg-[#060607] p-[7px] shadow-[0_24px_70px_rgba(0,0,0,0.55)] [backface-visibility:hidden]">
       <div className="relative h-full overflow-hidden rounded-[5px] border border-[#d8b66f]/55 bg-[radial-gradient(circle_at_50%_35%,rgba(216,182,111,0.24),transparent_27%),linear-gradient(135deg,#090909,#14110c_48%,#050505)]">
@@ -81,7 +81,7 @@ function CardBack() {
       </div>
     </div>
   )
-}
+})
 
 function getAtmosphere(id: string): 'radiant' | 'veiled' | 'angular' {
   const radiant = ['sun', 'star', 'world', 'lovers', 'empress', 'judgement', 'temperance']
@@ -91,7 +91,7 @@ function getAtmosphere(id: string): 'radiant' | 'veiled' | 'angular' {
   return 'angular'
 }
 
-function SceneAtmosphere({ type, warm, mid }: { type: 'radiant' | 'veiled' | 'angular'; warm: string; mid: string }) {
+const SceneAtmosphere = React.memo(function SceneAtmosphere({ type, warm, mid }: { type: 'radiant' | 'veiled' | 'angular'; warm: string; mid: string }) {
   if (type === 'radiant') {
     return (
       <>
@@ -113,9 +113,9 @@ function SceneAtmosphere({ type, warm, mid }: { type: 'radiant' | 'veiled' | 'an
       <div className="absolute left-[30%] top-[20%] h-[32%] w-px opacity-[0.04]" style={{ background: `linear-gradient(180deg, transparent, ${mid}, transparent)` }} />
     </>
   )
-}
+})
 
-function CardIllustration({ card }: { card: TarotCardData }) {
+const CardIllustration = React.memo(function CardIllustration({ card }: { card: TarotCardData }) {
   const [warm, mid, dark] = card.image.palette
   const glyph = glyphs[card.id] ?? '秘'
   const kind = figureKind[card.id] ?? 'mystic'
@@ -169,9 +169,9 @@ function CardIllustration({ card }: { card: TarotCardData }) {
       <div className="absolute inset-0" style={{ background: `radial-gradient(circle at 50% 40%, transparent 0 45%, rgba(23,14,9,0.42) 100%)` }} />
     </div>
   )
-}
+})
 
-function CardFront({ card, isReversed }: { card: TarotCardData; isReversed?: boolean }) {
+const CardFront = React.memo(function CardFront({ card, isReversed }: { card: TarotCardData; isReversed?: boolean }) {
   return (
     <div className="absolute inset-0 overflow-hidden rounded-[8px] border border-[#b99052]/55 bg-[#3b2312] p-[7px] text-[#24150c] shadow-[0_24px_65px_rgba(0,0,0,0.4)] [backface-visibility:hidden] [transform:rotateY(180deg)]">
       <div className="relative flex h-full flex-col overflow-hidden rounded-[5px] border border-[#9c7a4a]/55 bg-[linear-gradient(180deg,#f8efd4,#e6ca8f)] px-[7px] py-[8px]">
@@ -215,9 +215,9 @@ function CardFront({ card, isReversed }: { card: TarotCardData; isReversed?: boo
       </div>
     </div>
   )
-}
+})
 
-export function TarotCard({ card, isReversed = false, isFlipped = true, className = '' }: TarotCardProps) {
+export const TarotCard = React.memo(function TarotCard({ card, isReversed = false, isFlipped = true, className = '' }: TarotCardProps) {
   return (
     <div className={`tarot-card-shell h-full w-full ${className}`} style={{ perspective: '1400px' }}>
       <div
@@ -231,4 +231,4 @@ export function TarotCard({ card, isReversed = false, isFlipped = true, classNam
       </div>
     </div>
   )
-}
+})

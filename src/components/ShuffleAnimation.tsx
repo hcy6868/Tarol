@@ -29,6 +29,7 @@ export const ShuffleAnimation: React.FC<ShuffleAnimationProps> = ({
   const [isCompleting, setIsCompleting] = useState(false)
   const [rollDirection, setRollDirection] = useState<-1 | 0 | 1>(0)
   const selectedIdsRef = useRef<Set<string>>(new Set())
+  const selectedCardsRef = useRef<TarotCardData[]>([])
 
   useEffect(() => {
     const originalOverflow = document.body.style.overflow
@@ -45,20 +46,18 @@ export const ShuffleAnimation: React.FC<ShuffleAnimationProps> = ({
     }
   }, [onExit])
 
-  const move = (direction: -1 | 1, selected = selectedCards) => {
+  const move = (direction: -1 | 1) => {
     if (isCompleting) return
-    setActiveIndex((current) => {
-      let next = current
-      for (let step = 0; step < deck.length; step += 1) {
-        next = (next + direction + deck.length) % deck.length
-        if (!selected.some((card) => card.id === deck[next].id)) {
-          setRollDirection(direction)
-          window.setTimeout(() => setRollDirection(0), 520)
-          return next
-        }
+    let next = activeIndex
+    for (let step = 0; step < deck.length; step += 1) {
+      next = (next + direction + deck.length) % deck.length
+      if (!selectedIdsRef.current.has(deck[next].id)) {
+        setActiveIndex(next)
+        setRollDirection(direction)
+        window.setTimeout(() => setRollDirection(0), 520)
+        return
       }
-      return current
-    })
+    }
   }
 
   const selectCard = (card: TarotCardData) => {
@@ -66,20 +65,19 @@ export const ShuffleAnimation: React.FC<ShuffleAnimationProps> = ({
     if (selectedIdsRef.current.has(card.id)) return
 
     selectedIdsRef.current.add(card.id)
+    selectedCardsRef.current.push(card)
     const slot = selectedIdsRef.current.size - 1
 
-    setSelectedCards((prev) => {
-      const nextSelected = [...prev, card]
-      if (nextSelected.length >= selectedCount) {
-        window.setTimeout(() => {
-          setIsCompleting(true)
-          const finalSequenceMs = 700 + (selectedCount - 1) * 140 + 1700 + 260
-          window.setTimeout(() => onComplete?.(nextSelected), finalSequenceMs)
-        }, 1120)
-      }
-      return nextSelected
-    })
+    setSelectedCards((prev) => [...prev, card])
     setFlyingCards((current) => [...current, { card, slot }])
+
+    if (selectedIdsRef.current.size >= selectedCount) {
+      window.setTimeout(() => {
+        setIsCompleting(true)
+        const finalSequenceMs = 700 + (selectedCount - 1) * 140 + 1700 + 260
+        window.setTimeout(() => onComplete?.(selectedCardsRef.current), finalSequenceMs)
+      }, 1120)
+    }
   }
 
   const selectActiveCard = () => {
@@ -88,7 +86,7 @@ export const ShuffleAnimation: React.FC<ShuffleAnimationProps> = ({
     if (selectedIdsRef.current.has(card.id)) return
     selectCard(card)
     if (selectedIdsRef.current.size < selectedCount) {
-      move(1, selectedCards)
+      move(1)
     }
   }
 
