@@ -157,9 +157,10 @@ export default function Reading() {
     setReading('')
   }
 
-  const handleCardsSelected = (cards: TarotCardData[]) => {
+  const handleCardsSelected = (_cards: TarotCardData[]) => {
     if (!spread) return
-    const drawn = cards.map((card, index) => ({
+    const picked = [...tarotCards].sort(() => Math.random() - 0.5).slice(0, _cards.length)
+    const drawn = picked.map((card, index) => ({
       ...card,
       position: spreads[spread].positions[index],
       isReversed: Math.random() > 0.5,
