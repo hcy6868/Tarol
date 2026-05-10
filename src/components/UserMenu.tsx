@@ -22,12 +22,12 @@ export function UserMenu({ user, onSignOut }: UserMenuProps) {
         <button
           type="button"
           onClick={() => setShowModal(true)}
-          className={`cursor-pointer ${
+          className={`cursor-pointer text-[9px] tracking-[0.16em] ${
             tier === 'max'
-              ? 'badge-max text-[8px] tracking-[0.14em] text-white'
+              ? 'badge-max text-white'
               : tier === 'pro'
-                ? 'text-[9px] tracking-[0.16em] text-[#b99052] border border-[#b99052]/40 rounded px-1 py-px'
-                : 'text-[9px] tracking-[0.16em] text-[#eee7db]/20 border border-[#eee7db]/10 rounded px-1 py-px'
+                ? 'badge-pro text-[#d8b46f]'
+                : 'badge-free text-[#eee7db]/45'
           }`}
         >
           {tier === 'max' ? 'MAX' : tier === 'pro' ? 'PRO' : 'FREE'}

@@ -83,6 +83,50 @@ select:focus {
   z-index: -1;
 }
 
+.badge-pro {
+  position: relative;
+  display: inline-block;
+  padding: 1px 4px;
+  border-radius: 3px;
+  background: #0a0a0a;
+}
+
+.badge-pro::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: 4px;
+  padding: 1px;
+  background: linear-gradient(135deg, #b99052, #d8b46f, #8a6938, #c4a265);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  z-index: -1;
+}
+
+.badge-free {
+  position: relative;
+  display: inline-block;
+  padding: 1px 4px;
+  border-radius: 3px;
+  background: #0a0a0a;
+}
+
+.badge-free::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: 4px;
+  padding: 1px;
+  background: rgba(238, 231, 219, 0.18);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  z-index: -1;
+}
+
 @keyframes badgeFlow {
   0% { background-position: 0% 0%; }
   50% { background-position: 100% 100%; }
