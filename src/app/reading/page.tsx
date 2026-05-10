@@ -168,7 +168,7 @@ export default function Reading() {
 
   useEffect(() => {
     if (!isDeckTransitioning) return
-    const timer = window.setTimeout(() => setIsDeckTransitioning(false), 850)
+    const timer = window.setTimeout(() => setIsDeckTransitioning(false), 950)
     return () => window.clearTimeout(timer)
   }, [isDeckTransitioning])
 

@@ -860,7 +860,7 @@ select:focus {
   width: 100%;
   height: 100%;
   transform-style: preserve-3d;
-  animation: deckTransitionFlipSlide 0.85s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+  animation: deckTransitionFlipSlide 0.95s cubic-bezier(0.28, 0, 0.18, 1) both;
 }
 
 .deck-transition-front,
@@ -880,16 +880,20 @@ select:focus {
     transform: rotateY(0deg) translateX(0) scale(1);
     filter: drop-shadow(0 34px 70px rgba(0, 0, 0, 0.58));
   }
-  20% {
-    transform: rotateY(180deg) translateX(0) scale(1.06);
-    filter: drop-shadow(0 38px 80px rgba(0, 0, 0, 0.65));
+  10% {
+    transform: rotateY(12deg) translateX(2.5%) scale(1.03);
+    filter: drop-shadow(0 35px 72px rgba(0, 0, 0, 0.6));
   }
-  35% {
-    transform: rotateY(180deg) translateX(-8%) scale(1.06);
+  30% {
+    transform: rotateY(120deg) translateX(0.5%) scale(1.05);
+    filter: drop-shadow(0 37px 76px rgba(0, 0, 0, 0.63));
+  }
+  42% {
+    transform: rotateY(180deg) translateX(-4%) scale(1.06);
     filter: drop-shadow(0 38px 80px rgba(0, 0, 0, 0.65));
   }
   100% {
-    transform: rotateY(180deg) translateX(-130vw) scale(0.92);
-    filter: drop-shadow(0 20px 50px rgba(0, 0, 0, 0.3));
+    transform: rotateY(180deg) translateX(-135vw) scale(0.84);
+    filter: drop-shadow(0 10px 24px rgba(0, 0, 0, 0.15));
   }
 }
