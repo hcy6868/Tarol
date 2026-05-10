@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import Link from 'next/link'
 import { majorArcana, type TarotCard as TarotCardData } from '@/data/tarotCards'
 import { spreads } from '@/data/spreads'
@@ -134,6 +135,9 @@ export default function Reading() {
   const { tier } = useMembership()
   const isMember = tier !== 'free'
   const [showUpgrade, setShowUpgrade] = useState(false)
+  const deckCardRightRef = useRef<HTMLDivElement>(null)
+  const [isDeckTransitioning, setIsDeckTransitioning] = useState(false)
+  const [transitionOrigin, setTransitionOrigin] = useState({ x: 0, y: 0, w: 0, h: 0 })
 
   useEffect(() => {
     if (drawnCards.length === 0 || isDrawing) return
@@ -152,10 +156,21 @@ export default function Reading() {
       return
     }
 
+    if (deckCardRightRef.current) {
+      const rect = deckCardRightRef.current.getBoundingClientRect()
+      setTransitionOrigin({ x: rect.left, y: rect.top, w: rect.width, h: rect.height })
+    }
+    setIsDeckTransitioning(true)
     setIsDrawing(true)
     setDrawnCards([])
     setReading('')
   }
+
+  useEffect(() => {
+    if (!isDeckTransitioning) return
+    const timer = window.setTimeout(() => setIsDeckTransitioning(false), 850)
+    return () => window.clearTimeout(timer)
+  }, [isDeckTransitioning])
 
   const handleCardsSelected = (cards: TarotCardData[]) => {
     if (!spread) return
@@ -294,7 +309,7 @@ ${profile.sections.map((s) => `· ${s}`).join('\n')}
           <div className="floating-deck-card floating-deck-card-left" aria-hidden="true">
             <TarotCard card={majorArcana[17]} isFlipped={false} />
           </div>
-          <div className="floating-deck-card floating-deck-card-right">
+          <div ref={deckCardRightRef} className="floating-deck-card floating-deck-card-right">
             <TarotCard card={majorArcana[18]} isFlipped={false} />
             <button
               onClick={handleDraw}
@@ -453,6 +468,29 @@ ${profile.sections.map((s) => `· ${s}`).join('\n')}
               {isDrawing && (
                 <ShuffleAnimation selectedCount={spreads[spread!].positions.length} onComplete={handleCardsSelected} onExit={resetReading} />
               )}
+
+              {isDeckTransitioning &&
+                createPortal(
+                  <div
+                    className="deck-transition-portal"
+                    style={{
+                      left: transitionOrigin.x,
+                      top: transitionOrigin.y,
+                      width: transitionOrigin.w,
+                      height: transitionOrigin.h,
+                    }}
+                  >
+                    <div className="deck-transition-flipper">
+                      <div className="deck-transition-front">
+                        <TarotCard card={majorArcana[18]} isFlipped={false} />
+                      </div>
+                      <div className="deck-transition-back">
+                        <TarotCard card={majorArcana[18]} isFlipped={true} />
+                      </div>
+                    </div>
+                  </div>,
+                  document.body
+                )}
 
               {!isDrawing && !drawnCards.length && (
                 <div className="relative min-h-[760px] lg:min-h-[calc(100vh-8rem)]">
