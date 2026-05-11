@@ -2,11 +2,12 @@
 
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { majorArcana, type TarotCard as TarotCardData } from '@/data/tarotCards'
+import { majorArcana, tarotCards, type TarotCard as TarotCardData } from '@/data/tarotCards'
 import { TarotCard } from './TarotCard'
 
 interface ShuffleAnimationProps {
   selectedCount?: number
+  majorOnly?: boolean
   onComplete?: (cards: TarotCardData[]) => void
   onExit?: () => void
 }
@@ -20,6 +21,7 @@ const getOffset = (index: number, activeIndex: number, length: number) => {
 
 export const ShuffleAnimation: React.FC<ShuffleAnimationProps> = ({
   selectedCount = 3,
+  majorOnly = false,
   onComplete,
   onExit,
 }) => {
@@ -77,7 +79,8 @@ export const ShuffleAnimation: React.FC<ShuffleAnimationProps> = ({
     setFlyingCards((current) => [...current, { card, slot }])
 
     if (selectedIdsRef.current.size >= selectedCount) {
-      const resultCards = [...majorArcana].sort(() => Math.random() - 0.5).slice(0, selectedCount)
+      const pool = majorOnly ? majorArcana : tarotCards
+      const resultCards = [...pool].sort(() => Math.random() - 0.5).slice(0, selectedCount)
       setSelectedCards(resultCards)
       window.setTimeout(() => {
         setIsCompleting(true)

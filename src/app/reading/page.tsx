@@ -484,7 +484,7 @@ ${profile.sections.map((s) => `· ${s}`).join('\n')}
 
             <section className="min-w-0 pt-6 lg:pt-14">
               {isDrawing && (
-                <ShuffleAnimation selectedCount={spreads[spread!].positions.length} onComplete={handleCardsSelected} onExit={resetReading} />
+                <ShuffleAnimation selectedCount={spreads[spread!].positions.length} majorOnly={spread === 'solomon-star'} onComplete={handleCardsSelected} onExit={resetReading} />
               )}
 
               {!isDrawing && !drawnCards.length && (
