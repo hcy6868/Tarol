@@ -445,7 +445,7 @@ ${profile.sections.map((s) => `· ${s}`).join('\n')}
                             {value.name}
                             {isPremium && (
                               key === 'solomon-star'
-                                ? <><span className="ml-2 text-sm text-[#c44dff]/70">✦</span><span className="ml-1 text-[10px] bg-gradient-to-r from-[#d4a853] to-[#c44dff] bg-clip-text text-transparent tracking-[0.12em]">至尊</span></>
+                                ? <><span className="ml-2 text-sm text-[#c44dff]/70">✦</span><span className="ml-1 text-[10px] bg-gradient-to-r from-[#d4a853] to-[#c44dff] bg-clip-text text-transparent tracking-[0.12em]">全面深度解析</span></>
                                 : <><span className="ml-2 text-sm text-[#b99052]/60">◆</span><span className="ml-1 text-[10px] text-[#b99052]/40 tracking-[0.08em]">深刻预测</span></>
                             )}
                           </span>
