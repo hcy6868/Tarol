@@ -16,7 +16,7 @@ const TIER_RANK: Record<MemberTier, number> = { free: 0, pro: 1, max: 2 }
 const TIERS: { key: MemberTier; name: string; price: string; perks: string[]; planId?: string }[] = [
   {
     key: 'free', name: 'FREE', price: '免费',
-    perks: ['付费牌阵 1次/天', '梦境解析 5次/天', '紫微斗数 1次/天', 'AI 生图 5次/天'],
+    perks: ['免费牌阵无限制', '付费牌阵 1次/天', '梦境解析 10次/天', '紫微斗数 1次/天', 'AI 生图 5次/天'],
   },
   {
     key: 'pro', name: 'PRO', price: '¥6/月', planId: '044664ee4a2a11f1b62452540025c377',

@@ -65,7 +65,7 @@ function bumpTodayDreamCount(userId: string) {
   localStorage.setItem(dreamKey(userId), JSON.stringify({ date: new Date().toDateString(), count: count + 1 }))
 }
 
-function getDreamLimit(tier: string) { if (tier === 'max') return 999; return tier === 'pro' ? 20 : 5 }
+function getDreamLimit(tier: string) { if (tier === 'max') return 999; return tier === 'pro' ? 20 : 10 }
 
 function buildDreamImagePrompt(dreamText: string): string {
   const snippet = dreamText.slice(0, 80).replace(/[，。！？、\s]+/g, ' ')

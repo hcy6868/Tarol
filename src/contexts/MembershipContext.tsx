@@ -19,13 +19,13 @@ const MembershipContext = createContext<MembershipState>({
 })
 
 export function MembershipProvider({ children }: { children: React.ReactNode }) {
-  const { user } = useAuth()
+  const { user, isGuest } = useAuth()
   const [tier, setTier] = useState<MemberTier>('free')
   const [expiresAt, setExpiresAt] = useState<string | null>(null)
   const supabase = createClient()
 
   useEffect(() => {
-    if (!user) return
+    if (!user || isGuest) return
     supabase
       .from('memberships')
       .select('status, expires_at, tier')
@@ -44,7 +44,7 @@ export function MembershipProvider({ children }: { children: React.ReactNode }) 
         setTier('free')
         setExpiresAt(null)
       })
-  }, [user])
+  }, [user, isGuest])
 
   return (
     <MembershipContext.Provider value={{ tier, isMember: tier !== 'free', expiresAt }}>

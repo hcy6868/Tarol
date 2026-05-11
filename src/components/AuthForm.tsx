@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react'
 import { createClient } from '@/lib/supabase/client'
+import { useAuth } from '@/contexts/AuthContext'
 
 interface AuthFormProps {
   mode: 'login' | 'signup'
@@ -9,6 +10,7 @@ interface AuthFormProps {
 
 export function AuthForm({ mode }: AuthFormProps) {
   const supabase = createClient()
+  const { signInAsGuest } = useAuth()
 
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -249,6 +251,23 @@ export function AuthForm({ mode }: AuthFormProps) {
         >
           发送魔法链接登录
         </button>
+      )}
+
+      {isLogin && (
+        <>
+          <div className="mt-5 flex items-center gap-3">
+            <div className="flex-1 h-px bg-white/[0.06]" />
+            <span className="text-[10px] text-[#eee7db]/16 tracking-[0.1em]">或</span>
+            <div className="flex-1 h-px bg-white/[0.06]" />
+          </div>
+          <button
+            type="button"
+            onClick={signInAsGuest}
+            className="mt-4 w-full py-2.5 text-xs tracking-[0.16em] border border-[#eee7db]/08 text-[#eee7db]/28 hover:text-[#eee7db]/55 hover:border-[#eee7db]/18 transition-all"
+          >
+            游客登录
+          </button>
+        </>
       )}
 
       <p className="mt-8 text-center text-xs text-[#eee7db]/28">
