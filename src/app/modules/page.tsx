@@ -15,16 +15,16 @@ const CARDS = [
 ]
 
 const FRICTION = 0.94
-const SENSITIVITY = 0.005
+const SENSITIVITY = 0.012
 
 function useOrbitSize() {
-  const [size, setSize] = useState({ rx: 360, ry: 100 })
+  const [size, setSize] = useState({ rx: 350, ry: 155 })
   useEffect(() => {
     const update = () => {
       const w = window.innerWidth
-      if (w < 640) setSize({ rx: 200, ry: 55 })
-      else if (w < 1024) setSize({ rx: 280, ry: 78 })
-      else setSize({ rx: 360, ry: 100 })
+      if (w < 640) setSize({ rx: 190, ry: 84 })
+      else if (w < 1024) setSize({ rx: 270, ry: 120 })
+      else setSize({ rx: 350, ry: 155 })
     }
     update()
     window.addEventListener('resize', update)
@@ -191,14 +191,14 @@ export default function Modules() {
         </div>
       </motion.header>
 
-      {/* main area */}
-      <div className="relative flex flex-col items-center" style={{ minHeight: 'calc(100vh - 4rem)' }}>
+      {/* main area — vertically centered */}
+      <div className="relative flex flex-col items-center justify-center" style={{ minHeight: 'calc(100vh - 4rem)' }}>
         {/* title above the orbit */}
         <motion.div
           initial={{ opacity: 0, y: 12 }}
           animate={show ? { opacity: 1, y: 0 } : { opacity: 0 }}
           transition={{ duration: 0.5, ease: [0.4, 0, 0.2, 1], delay: 0.1 }}
-          className="relative z-20 mt-10 sm:mt-14 text-center"
+          className="relative z-20 text-center"
         >
           <div className="absolute left-1/2 top-1/2 h-40 w-40 -translate-x-1/2 -translate-y-1/2 animate-titleGlow rounded-full bg-[radial-gradient(circle,rgba(216,182,111,0.06)_0%,transparent_70%)]" />
           <h1 className="relative font-serif text-4xl tracking-[0.08em] text-[#f4ead9] sm:text-5xl">
