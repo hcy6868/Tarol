@@ -1,0 +1,76 @@
+[     882ms] [ERROR] Loading the font 'https://k2mkucxia43oc7fa.public.blob.vercel-storage.com/front/fonts/space-mono/space-mono-v11-latin-regular.woff2' violates the following Content Security Policy directive: "font-src 'self' *.vercel.com *.gstatic.com vercel.live". The action has been blocked. @ https://vercel.com/hcy6868s-projects/tarol/bUGcMYSgXNCoaLLJefBFUxaykNKw:1501
+[     918ms] [WARNING] iso_swr: SSR fetch failed for "/api/dashboard/deployments/dpl_bUGcMYSgXNCoaLLJefBFUxaykNKw?includeDeleted=true&projectName=tarol&teamId=hcy6868s-projects" {error: iso_swr_fetch_error, message: Deployment not found} @ https://vercel.com/hcy6868s-projects/tarol/bUGcMYSgXNCoaLLJefBFUxaykNKw:1542
+[     919ms] [WARNING] iso_swr: SSR fetch failed for "/api/v2/teams/hcy6868s-projects" {error: iso_swr_fetch_error, message: The request is missing an authentication token} @ https://vercel.com/hcy6868s-projects/tarol/bUGcMYSgXNCoaLLJefBFUxaykNKw:1583
+[     919ms] [WARNING] iso_swr: SSR fetch failed for "/v1/dashboard/projects/tarol?teamId=hcy6868s-projects" {error: iso_swr_fetch_error, message: The request is missing an authentication token} @ https://vercel.com/hcy6868s-projects/tarol/bUGcMYSgXNCoaLLJefBFUxaykNKw:1583
+[     920ms] [WARNING] iso_swr: SSR fetch failed for "/v1/dashboard/deployments/dpl_bUGcMYSgXNCoaLLJefBFUxaykNKw?includeDeleted=true&projectName=tarol&teamId=hcy6868s-projects" {error: iso_swr_fetch_error, message: Deployment not found} @ https://vercel.com/hcy6868s-projects/tarol/bUGcMYSgXNCoaLLJefBFUxaykNKw:1635
+[    1362ms] [LOG] %c
+▲
+
+    ________   _ __ _          ____           __
+   /  _/ __/  (_) /( )_____   / __/___ ______/ /_
+   / // /_   / / __/// ___/  / /_/ __ `/ ___/ __/
+ _/ // __/  / / /_  (__  )  / __/ /_/ (__  ) /_
+/___/_/    /_/\__/ /____/  /_/  \__,_/____/\__/
+    _ __ _                         _    __                    __
+   (_) /( )_____   ____  ____     | |  / /__  _____________  / /
+  / / __/// ___/  / __ \/ __ \    | | / / _ \/ ___/ ___/ _ \/ /
+ / / /_  (__  )  / /_/ / / / /    | |/ /  __/ /  / /__/  __/ /
+/_/\__/ /____/   \____/_/ /_/     |___/\___/_/   \___/\___/_/
+  
+
+Hello!
+
+- Open Source https://vercel.com/oss
+- Careers https://vercel.com/careers
+- Status https://vercel-status.com
+
+ font-family: "Geist Mono", monospace; white-space: pre; line-height: 1; @ https://vercel.com/_next/static/immutable/chunks/13exvavna5f3m.js:78
+[    1776ms] [WARNING] iso_swr[warn] [client] fallback error for key: "/api/v2/teams/hcy6868s-projects" {error: iso_swr_fetch_error, message: The request is missing an authentication token} @ https://vercel.com/_next/static/immutable/chunks/1cxl8c5rdi726.js:6
+[    1791ms] [WARNING] iso_swr[warn] [client] fallback error for key: "/v1/dashboard/projects/tarol?teamId=hcy6868s-projects" {error: iso_swr_fetch_error, message: The request is missing an authentication token} @ https://vercel.com/_next/static/immutable/chunks/1cxl8c5rdi726.js:6
+[    1830ms] [WARNING] iso_swr[warn] [client] fallback error for key: "/v1/dashboard/deployments/dpl_bUGcMYSgXNCoaLLJefBFUxaykNKw?includeDeleted=true&projectName=tarol&teamId=hcy6868s-projects" {error: iso_swr_fetch_error, message: Deployment not found} @ https://vercel.com/_next/static/immutable/chunks/1cxl8c5rdi726.js:6
+[    2302ms] [ERROR] Failed to load resource: the server responded with a status of 403 () @ https://vercel.com/api/v1/dashboard/projects/tarol?teamId=hcy6868s-projects:0
+[    2302ms] [ERROR] Failed to load resource: the server responded with a status of 403 () @ https://vercel.com/api/v1/notifications/push:0
+[    2302ms] [ERROR] Failed to load resource: the server responded with a status of 403 () @ https://vercel.com/api/v2/teams/hcy6868s-projects:0
+[    2302ms] [ERROR] Failed to load resource: the server responded with a status of 403 () @ https://vercel.com/api/user/permissions?projectIdOrName=tarol&slug=hcy6868s-projects:0
+[    2303ms] [ERROR] Failed to load resource: the server responded with a status of 404 () @ https://vercel.com/api/v1/dashboard/deployments/dpl_bUGcMYSgXNCoaLLJefBFUxaykNKw?includeDeleted=true&projectName=tarol&teamId=hcy6868s-projects:0
+[    2331ms] [LOG] Ignored request error CustomFetchError: The request is missing an authentication token
+    at d (https://vercel.com/_next/static/immutable/chunks/2cfmuply4l903.js:2:22412)
+    at async https://vercel.com/_next/static/immutable/chunks/3pud481602m2i.js:2:15385 @ https://vercel.com/_next/static/immutable/chunks/12m15d_6iq56g.js:4
+[    2332ms] [LOG] Ignored request error CustomFetchError: The request is missing an authentication token
+    at d (https://vercel.com/_next/static/immutable/chunks/2cfmuply4l903.js:2:22412)
+    at async https://vercel.com/_next/static/immutable/chunks/3pud481602m2i.js:2:15385 @ https://vercel.com/_next/static/immutable/chunks/12m15d_6iq56g.js:4
+[    2332ms] [LOG] Ignored request error CustomFetchError: Deployment not found
+    at d (https://vercel.com/_next/static/immutable/chunks/2cfmuply4l903.js:2:22412)
+    at async https://vercel.com/_next/static/immutable/chunks/0po9gj764s-nw.js:2:18502
+    at async https://vercel.com/_next/static/immutable/chunks/3pud481602m2i.js:2:15385 @ https://vercel.com/_next/static/immutable/chunks/12m15d_6iq56g.js:4
+[    2481ms] [ERROR] Failed to load resource: the server responded with a status of 403 () @ https://vercel.com/api/v2/dashboard/projects?favorites=1&limit=25&teamId=hcy6868s-projects:0
+[    2489ms] [ERROR] Failed to load resource: the server responded with a status of 403 () @ https://vercel.com/api/recents?hydrateLimit=30&limit=7&teamId=hcy6868s-projects&type=preview:0
+[    2519ms] [ERROR] The script resource is behind a redirect, which is disallowed. @ :0
+[    2549ms] [ERROR] Failed to load resource: the server responded with a status of 403 () @ https://vercel.com/api/nav/sidebar/badges?scope=project&teamId=hcy6868s-projects&projectId=tarol:0
+[    2870ms] [ERROR] Loading the font 'https://k2mkucxia43oc7fa.public.blob.vercel-storage.com/front/fonts/space-mono/space-mono-v11-latin-regular.woff2' violates the following Content Security Policy directive: "font-src 'self' *.vercel.com *.gstatic.com vercel.live". The action has been blocked. @ https://vercel.com/login?next=%2Fhcy6868s-projects%2Ftarol%2FbUGcMYSgXNCoaLLJefBFUxaykNKw:125
+[    2878ms] [LOG] %c
+▲
+
+__  __                                     _            __
+\ \/ /___  __  __   _________ _____       (_)_  _______/ /_
+ \  / __ \/ / / /  / ___/ __ `/ __ \     / / / / / ___/ __/
+ / / /_/ / /_/ /  / /__/ /_/ / / / /    / / /_/ (__  ) /_
+/_/\____/\__,_/   \___/\__,_/_/ /_/  __/ /\__,_/____/\__/
+         __    _          __  __    /___/
+   _____/ /_  (_)___     / /_/ /_  (_)___  ____ ______
+  / ___/ __ \/ / __ \   / __/ __ \/ / __ \/ __ `/ ___/
+ (__  ) / / / / /_/ /  / /_/ / / / / / / / /_/ (__  )
+/____/_/ /_/_/ .___/   \__/_/ /_/_/_/ /_/\__, /____/
+            /_/                         /____/
+  
+
+Hello!
+
+- Open Source https://vercel.com/oss
+- Careers https://vercel.com/careers
+- Status https://vercel-status.com
+
+ font-family: "Geist Mono", monospace; white-space: pre; line-height: 1; @ https://vercel.com/_next/static/immutable/chunks/13exvavna5f3m.js:78
+[    3391ms] [WARNING] [GSI_LOGGER]: Your client application uses one of the Google One Tap prompt UI status methods that may stop functioning when FedCM becomes mandatory. Refer to the migration guide to update your code accordingly and opt-in to FedCM to test your changes. Learn more: https://developers.google.com/identity/gsi/web/guides/fedcm-migration?s=dc#display_moment and https://developers.google.com/identity/gsi/web/guides/fedcm-migration?s=dc#skipped_moment @ https://accounts.google.com/gsi/client:84
+[    4136ms] [WARNING] Deprecated API for given entry type. @ https://vercel.com/_next/static/immutable/chunks/3ym_k98pq9yed.js:18
+[    4287ms] [ERROR] Failed to load resource: the server responded with a status of 403 () @ https://vercel.com/api/jwt:0

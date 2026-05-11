@@ -7,6 +7,7 @@ import { CardGenerator } from '@/components/CardGenerator'
 import { useAuth } from '@/contexts/AuthContext'
 import { useMembership } from '@/contexts/MembershipContext'
 import { UserMenu } from '@/components/UserMenu'
+import { UpgradePrompt } from '@/components/UpgradePrompt'
 
 const text = {
   title: '梦境解析',
@@ -96,9 +97,14 @@ export default function Dream() {
   const [imageError, setImageError] = useState('')
   const { user, signOut } = useAuth()
   const { tier } = useMembership()
+  const [showUpgrade, setShowUpgrade] = useState(false)
 
   const handleInterpret = async () => {
-    if (!dreamText.trim() || getTodayDreamCount(user?.id ?? '') >= getDreamLimit(tier)) return
+    if (!dreamText.trim()) return
+    if (getTodayDreamCount(user?.id ?? '') >= getDreamLimit(tier)) {
+      setShowUpgrade(true)
+      return
+    }
     setIsLoadingInterpretation(true)
     setInterpretation('')
     setCardImageUrl(null)
@@ -286,7 +292,7 @@ ${selectedTags.length ? `梦境类型：${selectedTags.join('、')}` : ''}
           <div className="mt-10 flex items-center gap-5">
             <button
               onClick={handleInterpret}
-              disabled={!dreamText.trim() || isLoadingInterpretation || getTodayDreamCount(user?.id ?? '') >= getDreamLimit(tier)}
+              disabled={!dreamText.trim() || isLoadingInterpretation}
               className="group flex min-h-[48px] items-center gap-3 bg-[#f4ead9] px-6 text-sm font-semibold tracking-[0.2em] text-[#17110b] shadow-[0_12px_40px_rgba(244,234,217,0.1)] transition hover:bg-white hover:shadow-[0_18px_55px_rgba(244,234,217,0.15)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#f4ead9] disabled:cursor-not-allowed disabled:bg-white/10 disabled:text-white/20 disabled:shadow-none"
             >
               {isLoadingInterpretation ? text.interpreting : text.interpret}
@@ -357,6 +363,15 @@ ${selectedTags.length ? `梦境类型：${selectedTags.join('、')}` : ''}
           )}
         </motion.main>
       </div>
+
+      {showUpgrade && (
+        <UpgradePrompt
+          title="解锁梦境解析"
+          description="今日梦境解析次数已用完，赞助升级即可每日解析更~多~梦~"
+          features={['梦境解析 20次/天', 'AI 生图 15次/天', '紫微斗数 10次/天', '付费牌阵 10次/天']}
+          onClose={() => setShowUpgrade(false)}
+        />
+      )}
     </div>
   )
 }

@@ -7,6 +7,7 @@ import { astro } from 'iztro'
 import { useAuth } from '@/contexts/AuthContext'
 import { useMembership } from '@/contexts/MembershipContext'
 import { UserMenu } from '@/components/UserMenu'
+import { UpgradePrompt } from '@/components/UpgradePrompt'
 
 const CHINESE_HOURS = [
   { index: 0, label: '子时 (23:00~01:00)' },
@@ -64,6 +65,7 @@ export default function Ziwei() {
   const [isInterpreting, setIsInterpreting] = useState(false)
   const { user, signOut } = useAuth()
   const { tier } = useMembership()
+  const [showUpgrade, setShowUpgrade] = useState(false)
 
   const [lastGeneratedKey, setLastGeneratedKey] = useState('')
 
@@ -72,7 +74,10 @@ export default function Ziwei() {
     const dataKey = `${birthDate}_${hourIndex}_${gender}`
     const isNewData = dataKey !== lastGeneratedKey
 
-    if (isNewData && getTodayZiweiCount(user?.id ?? '') >= getZiweiLimit(tier)) return
+    if (isNewData && getTodayZiweiCount(user?.id ?? '') >= getZiweiLimit(tier)) {
+      setShowUpgrade(true)
+      return
+    }
 
     try {
       const result = astro.bySolar(birthDate, hourIndex, gender === '男' ? 'male' : 'female', true, 'zh-CN')
@@ -345,6 +350,15 @@ ${chartSummary}
           )}
         </motion.main>
       </div>
+
+      {showUpgrade && (
+        <UpgradePrompt
+          title="解锁紫微斗数"
+          description="今日紫微斗数次数已用完，赞助升级即可每日排盘更多次~"
+          features={['紫微斗数 10次/天', '梦境解析 20次/天', 'AI 生图 15次/天', '付费牌阵 10次/天']}
+          onClose={() => setShowUpgrade(false)}
+        />
+      )}
     </div>
   )
 }

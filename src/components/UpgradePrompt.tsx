@@ -2,7 +2,6 @@
 
 import { useState } from 'react'
 
-const premiumSpreads = ['凯尔特十字', '十二宫占星', '生命之树', '金字塔牌阵']
 const AFDIAN_URL = process.env.NEXT_PUBLIC_AFDIAN_URL ?? 'https://afdian.com/a/H61653361'
 
 const TIERS = [
@@ -10,7 +9,14 @@ const TIERS = [
   { key: 'max', name: 'MAX 顶级会员', price: '20', perks: '所有模块无限制 · 专属炫彩标识' },
 ] as const
 
-export function UpgradePrompt({ onClose }: { onClose: () => void }) {
+interface UpgradePromptProps {
+  title: string
+  description: string
+  features: string[]
+  onClose: () => void
+}
+
+export function UpgradePrompt({ title, description, features, onClose }: UpgradePromptProps) {
   const [loading, setLoading] = useState(false)
   const [code, setCode] = useState('')
   const [message, setMessage] = useState('')
@@ -38,7 +44,7 @@ export function UpgradePrompt({ onClose }: { onClose: () => void }) {
     if (data.error) {
       setError(data.error)
     } else {
-      setMessage('激活成功！刷新页面即可解锁高级牌阵')
+      setMessage('激活成功！刷新页面即可生效')
     }
     setLoading(false)
   }
@@ -47,16 +53,16 @@ export function UpgradePrompt({ onClose }: { onClose: () => void }) {
     <div className="fixed inset-0 z-[200] flex items-center justify-center bg-[#050504]/70 backdrop-blur-sm p-6">
       <div className="auth-card-enter w-full max-w-md border border-[#caa669]/30 bg-[#0d0b0e] p-8">
         <h2 className="text-xl font-serif tracking-[0.16em] text-[#f5ead8] text-center">
-          解锁高级牌阵
+          {title}
         </h2>
         <div className="mt-3 h-px w-12 bg-gradient-to-r from-transparent via-[#b99052]/40 to-transparent mx-auto" />
 
         <p className="mt-5 text-sm text-[#eee7db]/48 text-center leading-relaxed">
-          在爱发电赞助后，输入订单号即可激活
+          {description}
         </p>
 
         <div className="mt-5 space-y-2">
-          {premiumSpreads.map((name) => (
+          {features.map((name) => (
             <div key={name} className="flex items-center gap-2 text-xs text-[#eee7db]/56">
               <span className="text-[#b99052]">◆</span>
               {name}

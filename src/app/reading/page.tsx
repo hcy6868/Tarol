@@ -664,7 +664,14 @@ ${profile.sections.map((s) => `· ${s}`).join('\n')}
       </div>
       </div>
 
-      {showUpgrade && <UpgradePrompt onClose={() => setShowUpgrade(false)} />}
+      {showUpgrade && (
+        <UpgradePrompt
+          title="解锁高级牌阵"
+          description="在爱发电赞助后，输入订单号即可激活"
+          features={['凯尔特十字', '十二宫占星', '生命之树', '金字塔牌阵']}
+          onClose={() => setShowUpgrade(false)}
+        />
+      )}
     </>
   )
 }
