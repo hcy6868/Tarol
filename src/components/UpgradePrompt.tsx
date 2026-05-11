@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { useAuth } from '@/contexts/AuthContext'
 
 const TIERS = [
   { key: 'pro', name: 'PRO 基础会员', price: '6', perks: '高级牌阵 10 次/天 · 解梦 20 次/天 · 紫微 10 次/天' },
@@ -16,6 +17,7 @@ interface UpgradePromptProps {
 }
 
 export function UpgradePrompt({ title, description, proFeatures, maxFeatures, onClose }: UpgradePromptProps) {
+  const { isGuest } = useAuth()
   const [activeTier, setActiveTier] = useState<'pro' | 'max'>('pro')
   const [loading, setLoading] = useState(false)
   const [code, setCode] = useState('')
@@ -106,37 +108,53 @@ export function UpgradePrompt({ title, description, proFeatures, maxFeatures, on
           })}
         </div>
 
-        <button
-          type="button"
-          onClick={handleSponsor}
-          className="mt-5 w-full py-3 text-sm font-semibold tracking-[0.2em] bg-[#f4ead9] text-[#17110b] hover:shadow-lg hover:shadow-[#b99052]/15 transition-all"
-        >
-          去爱发电赞助
-        </button>
-
-        {showCodeInput && (
-          <div className="mt-5 space-y-3">
-            <p className="text-xs text-[#eee7db]/38">赞助完成后，粘贴爱发电订单号激活</p>
-            <input
-              type="text"
-              value={code}
-              onChange={(e) => setCode(e.target.value)}
-              placeholder="粘贴爱发电订单号"
-              className="w-full border-0 border-b border-white/[0.14] bg-transparent py-2 text-sm text-[#f4ead9] placeholder:text-[#eee7db]/18 focus:border-[#eee7db]/46 transition-colors"
-            />
-            {error && <p className="text-xs text-[#d55a4a]/80">{error}</p>}
-            {message && <p className="text-xs text-[#b99052]/80">{message}</p>}
+        {isGuest ? (
+          <div className="mt-5 space-y-3 text-center">
+            <p className="text-[10px] text-[#eee7db]/30 tracking-[0.06em]">
+              登录后即可购买会员
+            </p>
+            <a
+              href="/auth/login"
+              className="block w-full py-3 text-center text-sm font-semibold tracking-[0.2em] bg-[#f4ead9] text-[#17110b] hover:shadow-lg hover:shadow-[#b99052]/15 transition-all"
+            >
+              去登录
+            </a>
+          </div>
+        ) : (
+          <>
             <button
               type="button"
-              onClick={handleActivate}
-              disabled={loading || !code.trim()}
-              className={`w-full py-2.5 text-xs tracking-[0.16em] border border-[#eee7db]/12 text-[#d8b46f]/50 hover:text-[#d8b46f] hover:border-[#eee7db]/22 transition-all disabled:opacity-30 ${
-                loading ? 'auth-btn-loading' : ''
-              }`}
+              onClick={handleSponsor}
+              className="mt-5 w-full py-3 text-sm font-semibold tracking-[0.2em] bg-[#f4ead9] text-[#17110b] hover:shadow-lg hover:shadow-[#b99052]/15 transition-all"
             >
-              {loading ? '验证中...' : '验证激活'}
+              去爱发电赞助
             </button>
-          </div>
+
+            {showCodeInput && (
+              <div className="mt-5 space-y-3">
+                <p className="text-xs text-[#eee7db]/38">赞助完成后，粘贴爱发电订单号激活</p>
+                <input
+                  type="text"
+                  value={code}
+                  onChange={(e) => setCode(e.target.value)}
+                  placeholder="粘贴爱发电订单号"
+                  className="w-full border-0 border-b border-white/[0.14] bg-transparent py-2 text-sm text-[#f4ead9] placeholder:text-[#eee7db]/18 focus:border-[#eee7db]/46 transition-colors"
+                />
+                {error && <p className="text-xs text-[#d55a4a]/80">{error}</p>}
+                {message && <p className="text-xs text-[#b99052]/80">{message}</p>}
+                <button
+                  type="button"
+                  onClick={handleActivate}
+                  disabled={loading || !code.trim()}
+                  className={`w-full py-2.5 text-xs tracking-[0.16em] border border-[#eee7db]/12 text-[#d8b46f]/50 hover:text-[#d8b46f] hover:border-[#eee7db]/22 transition-all disabled:opacity-30 ${
+                    loading ? 'auth-btn-loading' : ''
+                  }`}
+                >
+                  {loading ? '验证中...' : '验证激活'}
+                </button>
+              </div>
+            )}
+          </>
         )}
 
         <button
