@@ -355,7 +355,7 @@ ${chartSummary}
         <UpgradePrompt
           title="解锁紫微斗数"
           description="今日紫微斗数次数已用完，赞助升级即可每日排盘更~多~次~"
-          proFeatures={['紫微斗数 10次/天', '梦境解析 20次/天', 'AI 生图 15次/天', '付费牌阵 10次/天']}
+          proFeatures={['紫微斗数 10次/天', '梦境解析 20次/天', 'AI 生图 15次/天', '高级牌阵 10次/天']}
           maxFeatures={['所有模块无限使用', 'AI 生图无限', '专属炫彩标识', '优先体验新功能']}
           onClose={() => setShowUpgrade(false)}
         />
