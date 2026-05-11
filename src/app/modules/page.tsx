@@ -11,32 +11,32 @@ const modules = [
   {
     id: 'tarot',
     icon: '✦',
-    title: '塔罗占卜',
-    description: '深度解读 · 多种牌阵 · 命运卡片',
+    title: '塔罗启示',
+    description: '让牌面替你说出未明之事',
     href: '/reading',
     available: true,
   },
   {
     id: 'write',
-    icon: '✍️',
+    icon: '✧',
     title: '灵魂书写',
-    description: '自由书写 × 智能回信，跟自己对话',
+    description: '把难以言说的情绪交给夜色',
     href: '/write',
     available: true,
   },
   {
     id: 'dream',
-    icon: '🌙',
-    title: '梦境解析',
-    description: '让符号说话 · 看见潜意识',
+    icon: '☾',
+    title: '梦境回声',
+    description: '在梦的碎片里寻找潜意识暗线',
     href: '/dream',
     available: true,
   },
   {
     id: 'ziwei',
-    icon: '☯️',
+    icon: '◎',
     title: '紫微斗数',
-    description: '命盘排盘 · 十二宫详解',
+    description: '以星曜落宫，看见人生结构',
     href: '/ziwei',
     available: true,
   },
@@ -46,9 +46,9 @@ function generateParticles(count: number) {
   return Array.from({ length: count }, (_, i) => ({
     x: ((i * 13 + 7) % 82) + 9,
     y: ((i * 19 + 11) % 78) + 11,
-    size: 2 + (i % 3),
-    duration: 5 + (i % 5),
-    delay: i * 0.8,
+    size: 1 + (i % 2),
+    duration: 18 + (i % 6) * 4,
+    delay: i * 1.7,
   }))
 }
 
@@ -75,8 +75,8 @@ export default function Modules() {
             top: `${p.y}%`,
             width: `${p.size}px`,
             height: `${p.size}px`,
-            background: `rgba(216, 182, 111, ${0.18 + (i % 3) * 0.06})`,
-            boxShadow: `0 0 ${p.size + 2}px rgba(216, 182, 111, 0.25)`,
+            background: `rgba(216, 182, 111, ${0.08 + (i % 3) * 0.035})`,
+            boxShadow: `0 0 ${p.size + 2}px rgba(216, 182, 111, 0.16)`,
             animation: `particleFloat ${p.duration}s ease-in-out infinite`,
             animationDelay: `${p.delay}s`,
             zIndex: 1,
@@ -89,7 +89,7 @@ export default function Modules() {
         <motion.header
           initial={{ opacity: 0, y: -8 }}
           animate={leaving ? { opacity: 0 } : { opacity: 1, y: 0 }}
-          transition={{ duration: 0.4, ease: [0.4, 0, 0.2, 1] }}
+          transition={{ duration: 0.58, ease: [0.22, 1, 0.36, 1] }}
           className="mx-auto flex h-20 max-w-7xl items-center justify-between px-5"
         >
           <Link href="/" className="font-serif text-lg tracking-[0.28em] text-[#f5ead8]">
@@ -115,8 +115,8 @@ export default function Modules() {
           initial={{ opacity: 0 }}
           animate={
             leaving
-              ? { opacity: 0, y: -40, transition: { duration: 0.35, ease: [0.76, 0, 0.24, 1] } }
-              : { opacity: 1, y: 0, transition: { duration: 0.5, ease: [0.4, 0, 0.2, 1] } }
+              ? { opacity: 0, scale: 0.985, transition: { duration: 0.42, ease: [0.22, 1, 0.36, 1] } }
+              : { opacity: 1, scale: 1, transition: { duration: 0.58, ease: [0.22, 1, 0.36, 1] } }
           }
           className="mx-auto max-w-4xl px-5 pb-24 pt-12 sm:pt-20"
         >
@@ -124,17 +124,17 @@ export default function Modules() {
           <motion.div
             initial={{ opacity: 0, y: 16 }}
             animate={leaving ? { opacity: 0 } : { opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, ease: [0.4, 0, 0.2, 1], delay: 0.15 }}
+            transition={{ duration: 0.78, ease: [0.22, 1, 0.36, 1], delay: 0.08 }}
             className="relative mb-16 text-center"
           >
             {/* title glow bloom */}
-            <div className="absolute left-1/2 top-1/2 h-64 w-64 -translate-x-1/2 -translate-y-1/2 animate-titleGlow rounded-full bg-[radial-gradient(circle,rgba(216,182,111,0.09)_0%,transparent_70%)]" />
+            <div className="absolute left-1/2 top-1/2 h-64 w-64 -translate-x-1/2 -translate-y-1/2 animate-titleGlow rounded-full bg-[radial-gradient(circle,rgba(216,182,111,0.055)_0%,transparent_70%)]" />
             <h1 className="relative font-serif text-5xl tracking-[0.06em] text-[#f4ead9] sm:text-6xl">
               探索秘境
             </h1>
             <div className="relative mx-auto mt-6 h-px w-16 bg-gradient-to-r from-transparent via-[#f4ead9]/30 to-transparent" />
-            <p className="relative mt-5 text-sm tracking-[0.16em] text-[#eee7db]/28">
-              选择一个模块，展开你的内在旅程
+            <p className="relative mt-5 text-sm tracking-[0.16em] text-[#eee7db]/24">
+              安静选择一个入口，让答案慢慢浮现
             </p>
           </motion.div>
 
@@ -166,6 +166,13 @@ export default function Modules() {
             更多模块即将开启
           </motion.p>
         </motion.div>
+        <motion.div
+          aria-hidden="true"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: leaving ? 1 : 0 }}
+          transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
+          className="pointer-events-none fixed inset-0 z-50 bg-[#08070a]/82"
+        />
       </div>
     </div>
   )
