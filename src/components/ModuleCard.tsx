@@ -1,5 +1,6 @@
 'use client'
 
+import { useState } from 'react'
 import { motion } from 'framer-motion'
 import { useRouter } from 'next/navigation'
 
@@ -15,17 +16,51 @@ interface ModuleCardProps {
   onNavigate: (index: number) => void
 }
 
+const accentBase = [
+  '216, 182, 111',
+  '170, 148, 210',
+  '140, 180, 205',
+  '130, 185, 160',
+]
+
 const cardVariant = {
-  hidden: { opacity: 0, y: 24 },
+  hidden: { opacity: 0, y: 48, scale: 0.9 },
   visible: (i: number) => ({
     opacity: 1,
     y: 0,
-    transition: { duration: 0.5, ease: [0.4, 0, 0.2, 1] as const, delay: i * 0.1 },
+    scale: 1,
+    transition: { duration: 0.65, ease: [0.25, 0.1, 0.25, 1] as const, delay: 0.35 + i * 0.1 },
   }),
 }
 
-export function ModuleCard({ icon, title, description, href, available = true, index, leaving, leavingIndex, onNavigate }: ModuleCardProps) {
+export function ModuleCard({
+  icon,
+  title,
+  description,
+  href,
+  available = true,
+  index,
+  leaving,
+  leavingIndex,
+  onNavigate,
+}: ModuleCardProps) {
   const router = useRouter()
+  const [tilt, setTilt] = useState({ x: 0, y: 0 })
+  const [glow, setGlow] = useState(0)
+
+  const handleMouseMove = (e: React.MouseEvent) => {
+    if (!available || leaving) return
+    const rect = e.currentTarget.getBoundingClientRect()
+    const cx = (e.clientX - rect.left) / rect.width - 0.5
+    const cy = (e.clientY - rect.top) / rect.height - 0.5
+    setTilt({ x: cy * -10, y: cx * 10 })
+    setGlow(1)
+  }
+
+  const handleMouseLeave = () => {
+    setTilt({ x: 0, y: 0 })
+    setGlow(0)
+  }
 
   const handleClick = (e: React.MouseEvent) => {
     if (!available || !href) return
@@ -33,56 +68,122 @@ export function ModuleCard({ icon, title, description, href, available = true, i
     e.preventDefault()
     router.prefetch(href)
     onNavigate(index)
-    window.setTimeout(() => {
-      router.push(href)
-    }, 380)
+    window.setTimeout(() => router.push(href), 420)
   }
 
-  // Determine animation state
   let animateState: React.ComponentProps<typeof motion.div>['animate']
   if (!leaving) {
     animateState = 'visible'
   } else if (leavingIndex === index) {
-    animateState = { opacity: 0, scale: 0.94, y: 28, transition: { duration: 0.32, ease: [0.76, 0, 0.24, 1] as const } }
+    animateState = {
+      opacity: 0,
+      scale: 0.88,
+      y: 48,
+      transition: { duration: 0.38, ease: [0.76, 0, 0.24, 1] as const },
+    }
   } else {
-    animateState = { opacity: 0, y: -10, transition: { duration: 0.28, ease: [0.4, 0, 0.2, 1] as const } }
+    animateState = {
+      opacity: 0,
+      y: -14,
+      transition: { duration: 0.28, ease: [0.4, 0, 0.2, 1] as const },
+    }
   }
 
-  const content = (
+  const accent = accentBase[index % accentBase.length]
+  const isIdle = tilt.x === 0 && tilt.y === 0
+
+  return (
     <motion.div
       variants={cardVariant}
       initial="hidden"
       animate={animateState}
       custom={index}
-      whileHover={available && !leaving ? { scale: 1.015, y: -2 } : undefined}
-      onClick={handleClick}
-      className={`group relative overflow-hidden rounded-xl border transition-colors duration-500 ${
-        available
-          ? 'border-white/[0.07] bg-white/[0.02] hover:border-white/[0.14] hover:bg-white/[0.04] cursor-pointer'
-          : 'border-white/[0.04] bg-white/[0.01] cursor-default'
-      }`}
+      className="card-float"
+      style={{ ['--float-delay' as string]: `${index * 0.7}s` }}
     >
-      {available && (
-        <div className="pointer-events-none absolute inset-0 rounded-xl bg-gradient-to-b from-white/[0.03] to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
-      )}
+      <div
+        onMouseMove={handleMouseMove}
+        onMouseLeave={handleMouseLeave}
+        onClick={handleClick}
+        className="relative cursor-pointer"
+        style={{
+          transform: `perspective(900px) rotateX(${tilt.x}deg) rotateY(${tilt.y}deg)`,
+          transition: isIdle
+            ? 'transform 0.6s cubic-bezier(0.25, 0.1, 0.25, 1)'
+            : 'transform 0.12s ease-out',
+        }}
+      >
+        {/* outer blur glow bloom */}
+        <div
+          className="pointer-events-none absolute -inset-2 rounded-[20px] blur-xl transition-opacity duration-500"
+          style={{
+            opacity: glow * 0.3,
+            background: `radial-gradient(circle at 50% 50%, rgba(${accent}, 0.45) 0%, transparent 70%)`,
+          }}
+        />
 
-      <div className="relative flex flex-col gap-4 p-6 sm:p-7">
-        <span className="text-2xl">{icon}</span>
+        {/* card body */}
+        <div className="relative overflow-hidden rounded-2xl border border-white/[0.06] bg-[#0d0b0f]">
+          {/* inner ambient light */}
+          <div
+            className="pointer-events-none absolute inset-0 transition-opacity duration-500"
+            style={{
+              opacity: glow,
+              background: `radial-gradient(circle at 50% 40%, rgba(${accent}, 0.1) 0%, transparent 60%)`,
+            }}
+          />
 
-        <div>
-          <h3 className={`font-serif text-xl tracking-[0.1em] ${available ? 'text-[#f4ead9]' : 'text-[#eee7db]/30'}`}>
-            {title}
-          </h3>
-          <p className={`mt-2 text-sm leading-relaxed tracking-[0.08em] ${available ? 'text-[#eee7db]/38' : 'text-[#eee7db]/20'}`}>
-            {description}
-          </p>
-        </div>
+          {/* content stack */}
+          <div className="relative z-10 flex flex-col items-center gap-4 p-6 sm:p-7">
+            {/* top ornament */}
+            <div
+              className="h-px bg-gradient-to-r from-transparent via-[#d8b66f]/35 to-transparent transition-all duration-500"
+              style={{
+                width: glow > 0 ? '3.75rem' : '3rem',
+                opacity: glow > 0 ? 1 : 0.6,
+              }}
+            />
 
-        <div className="mt-1 flex items-center gap-2">
-          {available ? (
-            <>
-              <span className="text-xs tracking-[0.18em] text-[#eee7db]/50 transition-all duration-500 group-hover:text-[#eee7db]/80 group-hover:tracking-[0.24em]">
-                进入
+            {/* icon with glow */}
+            <div className="relative">
+              <div
+                className="absolute inset-0 scale-[1.7] rounded-full blur-2xl transition-opacity duration-500"
+                style={{
+                  opacity: glow * 0.35,
+                  background: `radial-gradient(circle, rgba(${accent}, 0.6) 0%, transparent 70%)`,
+                }}
+              />
+              <span
+                className="relative block text-2xl transition-all duration-500"
+                style={{
+                  filter: glow > 0 ? `drop-shadow(0 0 14px rgba(${accent}, 0.5))` : 'none',
+                  transform: glow > 0 ? 'scale(1.08)' : 'scale(1)',
+                }}
+              >
+                {icon}
+              </span>
+            </div>
+
+            {/* title + description */}
+            <div className="text-center">
+              <h3 className="font-serif text-xl tracking-[0.1em] text-[#f4ead9]">
+                {title}
+              </h3>
+              <p className="mt-2 text-sm leading-relaxed tracking-[0.08em] text-[#eee7db]/38">
+                {description}
+              </p>
+            </div>
+
+            {/* CTA */}
+            <div
+              className="flex items-center gap-2 transition-all duration-500"
+              style={{
+                opacity: 0.25 + glow * 0.75,
+                transform: glow > 0 ? 'translateY(0)' : 'translateY(3px)',
+              }}
+            >
+              <span className="text-xs tracking-[0.22em] text-[#d8b66f]">
+                进入秘境
               </span>
               <svg
                 width="14"
@@ -91,18 +192,33 @@ export function ModuleCard({ icon, title, description, href, available = true, i
                 fill="none"
                 stroke="currentColor"
                 strokeWidth="1"
-                className="text-[#eee7db]/30 transition-all duration-500 group-hover:translate-x-1 group-hover:text-[#eee7db]/60"
+                className="text-[#d8b66f]/60 transition-transform duration-500"
+                style={{ transform: glow > 0 ? 'translateX(2px)' : 'translateX(0)' }}
               >
                 <path d="M5 12h14M12 5l7 7-7 7" />
               </svg>
-            </>
-          ) : (
-            <span className="text-xs tracking-[0.14em] text-[#eee7db]/16">即将开启</span>
-          )}
+            </div>
+
+            {/* bottom ornament */}
+            <div
+              className="h-px bg-gradient-to-r from-transparent via-[#d8b66f]/35 to-transparent transition-all duration-500"
+              style={{
+                width: glow > 0 ? '3.75rem' : '3rem',
+                opacity: glow > 0 ? 1 : 0.6,
+              }}
+            />
+          </div>
+
+          {/* sharp border glow */}
+          <div
+            className="pointer-events-none absolute inset-0 rounded-2xl transition-opacity duration-500"
+            style={{
+              opacity: glow,
+              boxShadow: `inset 0 0 0 1px rgba(${accent}, 0.35)`,
+            }}
+          />
         </div>
       </div>
     </motion.div>
   )
-
-  return content
 }

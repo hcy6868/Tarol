@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useMemo } from 'react'
 import { motion } from 'framer-motion'
 import Link from 'next/link'
 import { ModuleCard } from '@/components/ModuleCard'
@@ -42,10 +42,21 @@ const modules = [
   },
 ]
 
+function generateParticles(count: number) {
+  return Array.from({ length: count }, (_, i) => ({
+    x: ((i * 13 + 7) % 82) + 9,
+    y: ((i * 19 + 11) % 78) + 11,
+    size: 2 + (i % 3),
+    duration: 5 + (i % 5),
+    delay: i * 0.8,
+  }))
+}
+
 export default function Modules() {
   const { user, loading, signOut } = useAuth()
   const [leaving, setLeaving] = useState(false)
   const [leavingIndex, setLeavingIndex] = useState<number | null>(null)
+  const particles = useMemo(() => generateParticles(8), [])
 
   const handleNavigate = (index: number) => {
     setLeaving(true)
@@ -53,7 +64,26 @@ export default function Modules() {
   }
 
   return (
-    <div className="tarot-page-grain min-h-screen bg-[#08070a] text-[#eee7db]">
+    <div className="tarot-page-grain relative min-h-screen bg-[#08070a] text-[#eee7db]">
+      {/* floating golden particles */}
+      {particles.map((p, i) => (
+        <div
+          key={i}
+          className="pointer-events-none fixed rounded-full"
+          style={{
+            left: `${p.x}%`,
+            top: `${p.y}%`,
+            width: `${p.size}px`,
+            height: `${p.size}px`,
+            background: `rgba(216, 182, 111, ${0.18 + (i % 3) * 0.06})`,
+            boxShadow: `0 0 ${p.size + 2}px rgba(216, 182, 111, 0.25)`,
+            animation: `particleFloat ${p.duration}s ease-in-out infinite`,
+            animationDelay: `${p.delay}s`,
+            zIndex: 1,
+          }}
+        />
+      ))}
+
       <div className="relative z-10">
         {/* Header */}
         <motion.header
@@ -66,8 +96,8 @@ export default function Modules() {
             Mysterious
           </Link>
           <div className="flex items-center gap-6">
-            {!loading && (
-              user ? (
+            {!loading &&
+              (user ? (
                 <UserMenu user={user} onSignOut={signOut} />
               ) : (
                 <Link
@@ -76,12 +106,11 @@ export default function Modules() {
                 >
                   登录
                 </Link>
-              )
-            )}
+              ))}
           </div>
         </motion.header>
 
-        {/* Main content — pushes up on exit */}
+        {/* Main content */}
         <motion.div
           initial={{ opacity: 0 }}
           animate={
@@ -91,24 +120,26 @@ export default function Modules() {
           }
           className="mx-auto max-w-4xl px-5 pb-24 pt-12 sm:pt-20"
         >
-          {/* Title */}
+          {/* Title with radial glow */}
           <motion.div
             initial={{ opacity: 0, y: 16 }}
             animate={leaving ? { opacity: 0 } : { opacity: 1, y: 0 }}
             transition={{ duration: 0.6, ease: [0.4, 0, 0.2, 1], delay: 0.15 }}
-            className="mb-16 text-center"
+            className="relative mb-16 text-center"
           >
-            <h1 className="font-serif text-5xl tracking-[0.06em] text-[#f4ead9] sm:text-6xl">
+            {/* title glow bloom */}
+            <div className="absolute left-1/2 top-1/2 h-64 w-64 -translate-x-1/2 -translate-y-1/2 animate-titleGlow rounded-full bg-[radial-gradient(circle,rgba(216,182,111,0.09)_0%,transparent_70%)]" />
+            <h1 className="relative font-serif text-5xl tracking-[0.06em] text-[#f4ead9] sm:text-6xl">
               探索秘境
             </h1>
-            <div className="mx-auto mt-6 h-px w-16 bg-gradient-to-r from-transparent via-[#f4ead9]/30 to-transparent" />
-            <p className="mt-5 text-sm tracking-[0.16em] text-[#eee7db]/32">
+            <div className="relative mx-auto mt-6 h-px w-16 bg-gradient-to-r from-transparent via-[#f4ead9]/30 to-transparent" />
+            <p className="relative mt-5 text-sm tracking-[0.16em] text-[#eee7db]/28">
               选择一个模块，展开你的内在旅程
             </p>
           </motion.div>
 
           {/* Module cards */}
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
             {modules.map((mod, i) => (
               <ModuleCard
                 key={mod.id}
@@ -130,7 +161,7 @@ export default function Modules() {
             initial={{ opacity: 0 }}
             animate={leaving ? { opacity: 0 } : { opacity: 1 }}
             transition={{ duration: 0.4, delay: 1.2 }}
-            className="mt-16 text-center text-xs tracking-[0.16em] text-[#eee7db]/18"
+            className="mt-16 text-center text-xs tracking-[0.16em] text-[#eee7db]/16"
           >
             更多模块即将开启
           </motion.p>
