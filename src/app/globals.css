@@ -941,14 +941,3 @@ select:focus {
 .animate-titleGlow {
   animation: titleGlow 4s ease-in-out infinite;
 }
-
-/* ========== Reduced motion ========== */
-
-@media (prefers-reduced-motion: reduce) {
-  .card-float {
-    animation: none;
-  }
-  .animate-titleGlow {
-    animation: none;
-  }
-}
