@@ -115,7 +115,7 @@ function bumpTodayTarotPaidCount(userId: string) {
 
 function getTarotPaidLimit(tier: string) { if (tier === 'max') return 999; return tier === 'pro' ? 10 : 1 }
 
-const PAID_SPREADS = ['celtic-cross', 'zodiac', 'tree-of-life', 'hexagram']
+const PAID_SPREADS = ['celtic-cross', 'zodiac', 'tree-of-life', 'hexagram', 'solomon-star']
 
 export default function Reading() {
   const [question, setQuestion] = useState('')
@@ -191,7 +191,29 @@ export default function Reading() {
       })
       .join('\n\n')
 
-    const prompt = `你是塔罗解读师。像朋友聊天一样说话，用简体中文，400-800字。
+    const isSolomon = spread === 'solomon-star'
+
+    const prompt = isSolomon
+      ? `你是资深塔罗师。所罗门之星是七芒星 22 张大阿尔卡纳牌阵，每颗星（行星）含 3 张牌。请用简体中文，800-1000字，像朋友聊天。
+
+当前日期：${currentDate}
+类型：${profile.name}。${profile.prompt}
+牌阵：所罗门之星（七芒星·全大阿尔卡纳）
+问题：${q}
+背景：${contextNote.trim() || '无'}
+
+抽到的牌（按行星分组）：
+${cardsDetail}
+
+解读要求：
+- 不要逐张报牌！以 7 颗行星为框架，每组 3 张牌提炼一个核心洞察
+- 找出横跨多颗行星的 2-3 条主线，交叉印证
+- 每句话都要有信息量，杜绝套话、废话、过度铺陈
+- 用肯定句，别用"可能""也许""某种程度上"
+- 建议具体可操作，直击要害
+- 禁止"作为AI""根据塔罗牌""建议你"这类表达`
+
+      : `你是塔罗解读师。像朋友聊天一样说话，用简体中文，400-800字。
 
 当前日期：${currentDate}
 
@@ -220,9 +242,10 @@ ${profile.sections.map((s) => `· ${s}`).join('\n')}
           Authorization: `Bearer ${process.env.NEXT_PUBLIC_DEEPSEEK_API_KEY}`,
         },
         body: JSON.stringify({
-          model: PAID_SPREADS.includes(spread) ? 'deepseek-reasoner' : 'deepseek-chat',
+          model: isSolomon ? 'deepseek-v4-pro' : PAID_SPREADS.includes(spread) ? 'deepseek-reasoner' : 'deepseek-chat',
           messages: [{ role: 'user', content: prompt }],
-          max_tokens: PAID_SPREADS.includes(spread) ? 6000 : 3000,
+          max_tokens: isSolomon ? 8000 : PAID_SPREADS.includes(spread) ? 6000 : 3000,
+          ...(isSolomon ? { thinking: { type: 'enabled' }, reasoning_effort: 'high' } : {}),
         }),
       })
 
@@ -676,8 +699,8 @@ ${profile.sections.map((s) => `· ${s}`).join('\n')}
         <UpgradePrompt
           title="解锁高级牌阵"
           description="在爱发电赞助后，输入订单号即可激活"
-          proFeatures={['凯尔特十字', '十二宫占星', '生命之树', '六芒星牌阵']}
-          maxFeatures={['凯尔特十字', '十二宫占星', '生命之树', '六芒星牌阵']}
+          proFeatures={['凯尔特十字', '十二宫占星', '生命之树', '六芒星牌阵', '所罗门之星']}
+          maxFeatures={['凯尔特十字', '十二宫占星', '生命之树', '六芒星牌阵', '所罗门之星']}
           onClose={() => setShowUpgrade(false)}
         />
       )}
