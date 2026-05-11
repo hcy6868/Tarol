@@ -115,6 +115,27 @@ function bumpTodayTarotPaidCount(userId: string) {
 
 function getTarotPaidLimit(tier: string) { if (tier === 'max') return 999; return tier === 'pro' ? 10 : 1 }
 
+function solomonKey(userId: string) { return `mysterious_solomon_usage_${userId}` }
+
+function getTodaySolomonCount(userId: string): number {
+  if (typeof window === 'undefined') return 0
+  const raw = localStorage.getItem(solomonKey(userId))
+  if (!raw) return 0
+  try {
+    const data = JSON.parse(raw)
+    if (data.date !== new Date().toDateString()) return 0
+    return data.count ?? 0
+  } catch { return 0 }
+}
+
+function bumpTodaySolomonCount(userId: string) {
+  if (typeof window === 'undefined') return
+  const count = getTodaySolomonCount(userId)
+  localStorage.setItem(solomonKey(userId), JSON.stringify({ date: new Date().toDateString(), count: count + 1 }))
+}
+
+function getSolomonLimit(tier: string) { if (tier === 'max') return 10; return tier === 'pro' ? 5 : 0 }
+
 const PAID_SPREADS = ['celtic-cross', 'zodiac', 'tree-of-life', 'hexagram', 'solomon-star']
 
 export default function Reading() {
@@ -147,7 +168,12 @@ export default function Reading() {
 
   const handleDraw = async () => {
     if (!question.trim() || !spread) return
-    if (PAID_SPREADS.includes(spread) && getTodayTarotPaidCount(user?.id ?? '') >= getTarotPaidLimit(tier)) {
+    if (spread === 'solomon-star') {
+      if (getTodaySolomonCount(user?.id ?? '') >= getSolomonLimit(tier)) {
+        setShowUpgrade(true)
+        return
+      }
+    } else if (PAID_SPREADS.includes(spread) && getTodayTarotPaidCount(user?.id ?? '') >= getTarotPaidLimit(tier)) {
       setShowUpgrade(true)
       return
     }
@@ -260,7 +286,8 @@ ${profile.sections.map((s) => `· ${s}`).join('\n')}
       const data = await response.json()
       const result = data.choices?.[0]?.message?.content ?? text.noReading
       setReading(result)
-      if (PAID_SPREADS.includes(spread)) bumpTodayTarotPaidCount(user?.id ?? '')
+      if (spread === 'solomon-star') bumpTodaySolomonCount(user?.id ?? '')
+      else if (PAID_SPREADS.includes(spread)) bumpTodayTarotPaidCount(user?.id ?? '')
     } catch (error) {
       setReading(text.error)
     } finally {
@@ -429,8 +456,11 @@ ${profile.sections.map((s) => `· ${s}`).join('\n')}
                     <div className="space-y-5">
                       {Object.entries(spreads).map(([key, value]) => {
                         const isPremium = PAID_SPREADS.includes(key)
-                        const limit = getTarotPaidLimit(tier)
-                        const locked = isPremium && getTodayTarotPaidCount(user?.id ?? '') >= limit
+                        const isSolomon = key === 'solomon-star'
+                        const limit = isSolomon ? getSolomonLimit(tier) : getTarotPaidLimit(tier)
+                        const locked = isSolomon
+                          ? getTodaySolomonCount(user?.id ?? '') >= limit
+                          : isPremium && getTodayTarotPaidCount(user?.id ?? '') >= limit
 
                         return (
                         <button
