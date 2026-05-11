@@ -4,6 +4,18 @@ const AFDIAN_API = 'https://afdian.com/api/open'
 const AFDIAN_USER_ID = process.env.AFDIAN_USER_ID!
 const AFDIAN_TOKEN = process.env.AFDIAN_TOKEN!
 
+const PRO_PLAN_ID = '044664ee4a2a11f1b62452540025c377'
+const MAX_PLAN_ID = '8b598e704b0111f1afa052540025c377'
+
+export function getTier(planId?: string, totalAmount?: string | number) {
+  if (planId === MAX_PLAN_ID) return 'max'
+  if (planId === PRO_PLAN_ID) return 'pro'
+  const amount = parseFloat(String(totalAmount ?? '0'))
+  if (amount === 20) return 'max'
+  if (amount === 6) return 'pro'
+  return 'free'
+}
+
 function afdianSign(params: Record<string, string>): string {
   const sorted = Object.keys(params).sort()
   const raw = sorted.map((k) => k + params[k]).join('')
@@ -31,7 +43,7 @@ export async function queryOrdersByTradeNo(out_trade_no: string) {
   const json = await res.json() as {
     ec: number
     em?: string
-    data?: { list: Array<{ out_trade_no: string; total_amount: string; plan_title: string; remark: string }> }
+    data?: { list: Array<{ out_trade_no: string; total_amount: string; plan_id?: string; plan_title: string; remark: string }> }
   }
 
   return json

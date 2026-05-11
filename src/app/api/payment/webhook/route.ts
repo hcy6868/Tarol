@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { createClient as createSupabaseClient } from '@supabase/supabase-js'
+import { getTier } from '@/lib/payment'
 
 function getAdminClient() {
   return createSupabaseClient(
@@ -48,8 +49,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ ec: 200, em: 'ok, user not found' })
   }
 
-  const amount = parseFloat(order.total_amount ?? '0')
-  const tier = amount === 20 ? 'max' : amount === 6 ? 'pro' : 'free'
+  const tier = getTier(order.plan_id, order.total_amount)
   const expiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString()
   const outTradeNo = order.out_trade_no
 

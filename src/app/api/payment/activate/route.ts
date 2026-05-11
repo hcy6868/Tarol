@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { createClient as createSupabaseClient } from '@supabase/supabase-js'
-import { queryOrdersByTradeNo } from '@/lib/payment'
+import { queryOrdersByTradeNo, getTier } from '@/lib/payment'
 
 export async function POST(request: Request) {
   const supabase = await createClient()
@@ -40,8 +40,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: '该订单已被使用' }, { status: 400 })
   }
 
-  const amount = parseFloat(order.total_amount)
-  const tier = amount === 20 ? 'max' : amount === 6 ? 'pro' : 'free'
+  const tier = getTier(order.plan_id, order.total_amount)
   const expiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString()
 
   const { error } = await adminClient.from('memberships').upsert(
