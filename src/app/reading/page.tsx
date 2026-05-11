@@ -115,7 +115,7 @@ function bumpTodayTarotPaidCount(userId: string) {
 
 function getTarotPaidLimit(tier: string) { if (tier === 'max') return 999; return tier === 'pro' ? 10 : 1 }
 
-const PAID_SPREADS = ['celtic-cross', 'zodiac', 'tree-of-life', 'pyramid']
+const PAID_SPREADS = ['celtic-cross', 'zodiac', 'tree-of-life', 'hexagram']
 
 export default function Reading() {
   const [question, setQuestion] = useState('')
@@ -220,9 +220,9 @@ ${profile.sections.map((s) => `· ${s}`).join('\n')}
           Authorization: `Bearer ${process.env.NEXT_PUBLIC_DEEPSEEK_API_KEY}`,
         },
         body: JSON.stringify({
-          model: ['celtic-cross', 'zodiac', 'tree-of-life', 'pyramid'].includes(spread) ? 'deepseek-reasoner' : 'deepseek-chat',
+          model: PAID_SPREADS.includes(spread) ? 'deepseek-reasoner' : 'deepseek-chat',
           messages: [{ role: 'user', content: prompt }],
-          max_tokens: ['celtic-cross', 'zodiac', 'tree-of-life', 'pyramid'].includes(spread) ? 6000 : 3000,
+          max_tokens: PAID_SPREADS.includes(spread) ? 6000 : 3000,
         }),
       })
 
@@ -590,7 +590,7 @@ ${profile.sections.map((s) => `· ${s}`).join('\n')}
 
                       {/* 主标题 */}
                       <h3 className="mt-5 font-serif text-4xl leading-tight text-[#f4ead9] md:text-5xl">
-                        换个问题，<br className="sm:hidden" />再抽一轮
+                        换个问题，<br className="sm:hidden" />再抽一次
                       </h3>
 
                       {/* 类型选择器 */}
@@ -676,8 +676,8 @@ ${profile.sections.map((s) => `· ${s}`).join('\n')}
         <UpgradePrompt
           title="解锁高级牌阵"
           description="在爱发电赞助后，输入订单号即可激活"
-          proFeatures={['凯尔特十字', '十二宫占星', '生命之树', '金字塔牌阵']}
-          maxFeatures={['凯尔特十字', '十二宫占星', '生命之树', '金字塔牌阵']}
+          proFeatures={['凯尔特十字', '十二宫占星', '生命之树', '六芒星牌阵']}
+          maxFeatures={['凯尔特十字', '十二宫占星', '生命之树', '六芒星牌阵']}
           onClose={() => setShowUpgrade(false)}
         />
       )}
