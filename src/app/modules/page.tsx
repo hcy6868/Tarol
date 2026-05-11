@@ -18,13 +18,13 @@ const FRICTION = 0.94
 const SENSITIVITY = 0.012
 
 function useOrbitSize() {
-  const [size, setSize] = useState({ rx: 350, ry: 155 })
+  const [size, setSize] = useState({ rx: 320, ry: 195 })
   useEffect(() => {
     const update = () => {
       const w = window.innerWidth
-      if (w < 640) setSize({ rx: 190, ry: 84 })
-      else if (w < 1024) setSize({ rx: 270, ry: 120 })
-      else setSize({ rx: 350, ry: 155 })
+      if (w < 640) setSize({ rx: 180, ry: 108 })
+      else if (w < 1024) setSize({ rx: 250, ry: 152 })
+      else setSize({ rx: 320, ry: 195 })
     }
     update()
     window.addEventListener('resize', update)
