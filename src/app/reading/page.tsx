@@ -435,22 +435,32 @@ ${profile.sections.map((s) => `· ${s}`).join('\n')}
                             if (locked) { setShowUpgrade(true); return }
                             setSpread(spread === key ? null : key as Spread)
                           }}
-                          className={`block border-b pb-3 text-left transition ${
+                          className={`block border-b pb-3 text-left transition relative ${
                             spread === key
                               ? 'border-[#eee7db] text-[#f4ead9]'
-                              : 'border-white/0 text-[#eee7db]/43 hover:border-white/20 hover:text-[#eee7db]/78'
+                              : key === 'solomon-star'
+                                ? 'border-white/0 text-[#eee7db]/50 hover:border-[#c44dff]/20 hover:text-[#eee7db]/85'
+                                : 'border-white/0 text-[#eee7db]/43 hover:border-white/20 hover:text-[#eee7db]/78'
                           }`}
                         >
-                          <span className="block font-serif text-2xl">
+                          {key === 'solomon-star' && (
+                            <div className="absolute -inset-x-2 -inset-y-1 rounded-sm bg-gradient-to-r from-[#c44dff]/[0.03] via-[#b99052]/[0.04] to-[#c44dff]/[0.03] pointer-events-none" />
+                          )}
+                          <span className="block font-serif text-2xl relative">
+                            {key === 'solomon-star' && (
+                              <span className="mr-1.5 text-lg bg-gradient-to-br from-[#d4a853] to-[#c44dff] bg-clip-text text-transparent">✦</span>
+                            )}
                             {value.name}
-                            {isPremium && (
+                            {key === 'solomon-star' ? (
+                              <><span className="ml-2 text-sm text-[#c44dff]/70">✦</span><span className="ml-1 text-[10px] bg-gradient-to-r from-[#d4a853] to-[#c44dff] bg-clip-text text-transparent tracking-[0.12em]">至尊</span></>
+                            ) : isPremium && (
                               <><span className="ml-2 text-sm text-[#b99052]/60">◆</span><span className="ml-1 text-[10px] text-[#b99052]/40 tracking-[0.08em]">深刻预测</span></>
                             )}
                           </span>
-                          <span className="mt-1 block text-[11px] tracking-[0.14em] text-current/45">
+                          <span className="mt-1 block text-[11px] tracking-[0.14em] text-current/45 relative">
                             {value.positions.length} 张牌 / {value.subtitle}
                           </span>
-                          <span className="mt-2 block text-[11px] leading-5 tracking-[0.08em] text-current/34">
+                          <span className="mt-2 block text-[11px] leading-5 tracking-[0.08em] text-current/34 relative">
                             适合：{value.bestFor.join('、')}
                           </span>
                         </button>
