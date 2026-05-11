@@ -2,8 +2,6 @@
 
 import { useState } from 'react'
 
-const AFDIAN_URL = process.env.NEXT_PUBLIC_AFDIAN_URL ?? 'https://afdian.com/a/H61653361'
-
 const TIERS = [
   { key: 'pro', name: 'PRO 基础会员', price: '6', perks: '高级牌阵 10 次/天 · 解梦 20 次/天 · 紫微 10 次/天' },
   { key: 'max', name: 'MAX 顶级会员', price: '20', perks: '所有模块无限制 · 专属炫彩标识' },
@@ -32,7 +30,7 @@ export function UpgradePrompt({ title, description, proFeatures, maxFeatures, on
     : '8b598e704b0111f1afa052540025c377'
 
   const handleSponsor = () => {
-    window.open(`${AFDIAN_URL}/order/create?plan_id=${activePlanId}&product_type=0`, '_blank')
+    window.open(`https://ifdian.net/order/create?plan_id=${activePlanId}&product_type=0`, '_blank')
     setShowCodeInput(true)
   }
 
