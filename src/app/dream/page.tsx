@@ -368,7 +368,8 @@ ${selectedTags.length ? `梦境类型：${selectedTags.join('、')}` : ''}
         <UpgradePrompt
           title="解锁梦境解析"
           description="今日梦境解析次数已用完，赞助升级即可每日解析更~多~梦~"
-          features={['梦境解析 20次/天', 'AI 生图 15次/天', '紫微斗数 10次/天', '付费牌阵 10次/天']}
+          proFeatures={['梦境解析 20次/天', 'AI 生图 15次/天', '紫微斗数 10次/天', '付费牌阵 10次/天']}
+          maxFeatures={['所有模块无限使用', 'AI 生图无限', '专属炫彩标识', '优先体验新功能']}
           onClose={() => setShowUpgrade(false)}
         />
       )}

@@ -12,19 +12,27 @@ const TIERS = [
 interface UpgradePromptProps {
   title: string
   description: string
-  features: string[]
+  proFeatures: string[]
+  maxFeatures: string[]
   onClose: () => void
 }
 
-export function UpgradePrompt({ title, description, features, onClose }: UpgradePromptProps) {
+export function UpgradePrompt({ title, description, proFeatures, maxFeatures, onClose }: UpgradePromptProps) {
+  const [activeTier, setActiveTier] = useState<'pro' | 'max'>('pro')
   const [loading, setLoading] = useState(false)
   const [code, setCode] = useState('')
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
   const [showCodeInput, setShowCodeInput] = useState(false)
 
+  const features = activeTier === 'pro' ? proFeatures : maxFeatures
+
+  const activePlanId = activeTier === 'pro'
+    ? '044664ee4a2a11f1b62452540025c377'
+    : '8b598e704b0111f1afa052540025c377'
+
   const handleSponsor = () => {
-    window.open(AFDIAN_URL, '_blank')
+    window.open(`${AFDIAN_URL}/order/create?plan_id=${activePlanId}&product_type=0`, '_blank')
     setShowCodeInput(true)
   }
 
@@ -72,23 +80,32 @@ export function UpgradePrompt({ title, description, features, onClose }: Upgrade
 
         {/* Tier cards */}
         <div className="mt-6 grid grid-cols-2 gap-3">
-          {TIERS.map((t) => (
-            <div
-              key={t.key}
-              className={`border p-4 text-center ${
-                t.key === 'max'
-                  ? 'border-[#c44dff]/30 bg-[#c44dff]/[0.04]'
-                  : 'border-[#b99052]/25 bg-[#b99052]/[0.03]'
-              }`}
-            >
-              <p className="text-xs tracking-[0.1em] text-[#f5ead8]">{t.name}</p>
-              <p className="mt-2">
-                <span className="text-xl font-light text-[#f5ead8]">¥{t.price}</span>
-                <span className="text-xs text-[#eee7db]/32 ml-1">/ 月</span>
-              </p>
-              <p className="mt-1.5 text-[10px] text-[#eee7db]/30 leading-relaxed">{t.perks}</p>
-            </div>
-          ))}
+          {TIERS.map((t) => {
+            const isActive = t.key === activeTier
+            return (
+              <button
+                key={t.key}
+                type="button"
+                onClick={() => setActiveTier(t.key)}
+                className={`border p-4 text-center transition-all cursor-pointer ${
+                  isActive
+                    ? t.key === 'max'
+                      ? 'border-[#c44dff]/60 bg-[#c44dff]/[0.08] ring-1 ring-[#c44dff]/25'
+                      : 'border-[#b99052]/50 bg-[#b99052]/[0.07] ring-1 ring-[#b99052]/25'
+                    : t.key === 'max'
+                      ? 'border-[#c44dff]/20 bg-[#c44dff]/[0.02] hover:border-[#c44dff]/35 hover:bg-[#c44dff]/[0.05]'
+                      : 'border-[#b99052]/15 bg-[#b99052]/[0.02] hover:border-[#b99052]/30 hover:bg-[#b99052]/[0.04]'
+                }`}
+              >
+                <p className={`text-xs tracking-[0.1em] transition-colors ${isActive ? 'text-[#f5ead8]' : 'text-[#f5ead8]/70'}`}>{t.name}</p>
+                <p className="mt-2">
+                  <span className={`text-xl font-light transition-colors ${isActive ? 'text-[#f5ead8]' : 'text-[#f5ead8]/60'}`}>¥{t.price}</span>
+                  <span className="text-xs text-[#eee7db]/32 ml-1">/ 月</span>
+                </p>
+                <p className={`mt-1.5 text-[10px] leading-relaxed transition-colors ${isActive ? 'text-[#eee7db]/45' : 'text-[#eee7db]/20'}`}>{t.perks}</p>
+              </button>
+            )
+          })}
         </div>
 
         <button
