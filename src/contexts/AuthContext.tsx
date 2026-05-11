@@ -65,7 +65,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signOut = async () => {
     if (isGuest) {
       document.cookie = 'mysterious_guest=1; path=/; max-age=0'
-      localStorage.removeItem('mysterious_guest_id')
       setUser(null)
       setIsGuest(false)
       window.location.href = '/'
