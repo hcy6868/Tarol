@@ -15,16 +15,16 @@ const CARDS = [
 ]
 
 const FRICTION = 0.94
-const SENSITIVITY = 0.004
+const SENSITIVITY = 0.005
 
 function useOrbitSize() {
-  const [size, setSize] = useState({ rx: 380, ry: 50 })
+  const [size, setSize] = useState({ rx: 360, ry: 100 })
   useEffect(() => {
     const update = () => {
       const w = window.innerWidth
-      if (w < 640) setSize({ rx: 220, ry: 30 })
-      else if (w < 1024) setSize({ rx: 320, ry: 42 })
-      else setSize({ rx: 400, ry: 52 })
+      if (w < 640) setSize({ rx: 200, ry: 55 })
+      else if (w < 1024) setSize({ rx: 280, ry: 78 })
+      else setSize({ rx: 360, ry: 100 })
     }
     update()
     window.addEventListener('resize', update)
@@ -40,7 +40,6 @@ export default function Modules() {
 
   const [angle, setAngle] = useState(0)
   const [hovered, setHovered] = useState<number | null>(null)
-  const [selected, setSelected] = useState<number | null>(null)
   const [phase, setPhase] = useState<'idle' | 'exiting' | 'done'>('idle')
   const [mounted, setMounted] = useState(false)
   const [reducedMotion, setReducedMotion] = useState(false)
@@ -53,11 +52,10 @@ export default function Modules() {
   const mountedRef = useRef(true)
   const frameRef = useRef(0)
   const exitTimerRef = useRef<number | null>(null)
-  const orbitRef = useRef<HTMLDivElement>(null)
+  const pageRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => { setMounted(true) }, [])
 
-  // prefers-reduced-motion
   useEffect(() => {
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
     setReducedMotion(mq.matches)
@@ -66,7 +64,6 @@ export default function Modules() {
     return () => mq.removeEventListener('change', onChange)
   }, [])
 
-  // momentum + deceleration loop
   useEffect(() => {
     const tick = () => {
       if (!mountedRef.current) return
@@ -88,20 +85,23 @@ export default function Modules() {
     }
   }, [reducedMotion])
 
-  const addAngle = useCallback((da: number) => {
-    angleRef.current += da
-    setAngle(angleRef.current)
+  // wheel listener on entire page (non-passive)
+  useEffect(() => {
+    const el = pageRef.current
+    if (!el) return
+    const onWheel = (e: WheelEvent) => {
+      if (phaseRef.current !== 'idle') return
+      e.preventDefault()
+      const da = e.deltaY * SENSITIVITY
+      angleRef.current += da
+      setAngle(angleRef.current)
+      velocityRef.current = da
+    }
+    el.addEventListener('wheel', onWheel, { passive: false })
+    return () => el.removeEventListener('wheel', onWheel)
   }, [])
 
-  // wheel
-  const handleWheel = useCallback((e: React.WheelEvent) => {
-    if (phaseRef.current !== 'idle') return
-    e.preventDefault()
-    addAngle(e.deltaY * SENSITIVITY)
-    velocityRef.current = e.deltaY * SENSITIVITY
-  }, [addAngle])
-
-  // pointer drag
+  // pointer drag (negate dx so drag-right moves cards right)
   const handlePointerDown = useCallback((e: React.PointerEvent) => {
     if (phaseRef.current !== 'idle') return
     draggingRef.current = true
@@ -114,15 +114,15 @@ export default function Modules() {
     if (!draggingRef.current) return
     const dx = e.clientX - lastXRef.current
     lastXRef.current = e.clientX
-    velocityRef.current = dx * SENSITIVITY
-    addAngle(dx * SENSITIVITY)
-  }, [addAngle])
+    velocityRef.current = -dx * SENSITIVITY
+    angleRef.current -= dx * SENSITIVITY
+    setAngle(angleRef.current)
+  }, [])
 
   const handlePointerUp = useCallback(() => {
     draggingRef.current = false
   }, [])
 
-  // card click → exit
   const handleClick = useCallback((href: string) => {
     if (phaseRef.current !== 'idle') return
     phaseRef.current = 'exiting'
@@ -135,19 +135,21 @@ export default function Modules() {
     }, 1200)
   }, [router])
 
-  // card state on ellipse
   const getCardState = (baseAngle: number) => {
     const a = (baseAngle + angle) * Math.PI / 180
     const x = Math.cos(a) * rx
     const y = Math.sin(a) * ry
-    const depth = (Math.sin(a) + 1) / 2 // 0 = back (top), 1 = front (bottom)
-    return { x, y, depth, scale: 0.62 + depth * 0.38, zIndex: Math.round(depth * 50) + 1 }
+    const depth = (Math.sin(a) + 1) / 2
+    return { x, y, depth, scale: 0.68 + depth * 0.32, zIndex: Math.round(depth * 50) + 1 }
   }
 
   const show = phase !== 'done'
 
   return (
-    <div className="tarot-page-grain relative min-h-screen bg-[#08070a] text-[#eee7db] overflow-hidden">
+    <div
+      ref={pageRef}
+      className="tarot-page-grain relative min-h-screen bg-[#08070a] text-[#eee7db] overflow-hidden"
+    >
       {/* particles */}
       {mounted && show && [...Array(6)].map((_, i) => (
         <div
@@ -207,10 +209,8 @@ export default function Modules() {
 
         {/* orbit stage */}
         <motion.div
-          ref={orbitRef}
           className="relative cursor-grab active:cursor-grabbing select-none touch-none"
-          style={{ width: rx * 2 + 180, height: ry * 2 + 200, marginTop: ry - 10 }}
-          onWheel={handleWheel}
+          style={{ width: rx * 2 + 120, height: ry * 2 + 120 }}
           onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}
           onPointerUp={handlePointerUp}
@@ -224,8 +224,8 @@ export default function Modules() {
             style={{
               width: rx * 2,
               height: ry * 2,
-              border: '1px solid rgba(216, 182, 111, 0.07)',
-              boxShadow: '0 0 120px rgba(216, 182, 111, 0.018), inset 0 0 120px rgba(216, 182, 111, 0.012)',
+              border: '1px solid rgba(216, 182, 111, 0.08)',
+              boxShadow: '0 0 120px rgba(216, 182, 111, 0.02), inset 0 0 120px rgba(216, 182, 111, 0.014)',
             }}
           />
 
@@ -233,9 +233,9 @@ export default function Modules() {
           <div
             className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full pointer-events-none"
             style={{
-              width: rx * 2 * 1.2,
-              height: ry * 2 * 1.2,
-              border: '1px solid rgba(216, 182, 111, 0.03)',
+              width: rx * 2 * 1.15,
+              height: ry * 2 * 1.15,
+              border: '1px solid rgba(216, 182, 111, 0.035)',
             }}
           />
 
@@ -249,11 +249,7 @@ export default function Modules() {
               <motion.div
                 key={card.id}
                 className="absolute cursor-pointer"
-                style={{
-                  left: '50%',
-                  top: '50%',
-                  zIndex,
-                }}
+                style={{ left: '50%', top: '50%', zIndex }}
                 role="button"
                 tabIndex={0}
                 aria-label={`进入${card.title}`}
@@ -261,21 +257,15 @@ export default function Modules() {
                 onMouseLeave={() => setHovered(null)}
                 onClick={() => handleClick(card.href)}
                 onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleClick(card.href) } }}
-                animate={{
-                  x,
-                  y,
-                  scale,
-                  opacity: isFront ? 1 : 0.55,
-                }}
+                animate={{ x, y, scale, opacity: isFront ? 1 : 0.52 }}
                 transition={{
-                  x: { duration: draggingRef.current ? 0 : 0.3, ease: 'easeOut' },
-                  y: { duration: draggingRef.current ? 0 : 0.3, ease: 'easeOut' },
-                  scale: { duration: 0.3, ease: 'easeOut' },
-                  opacity: { duration: 0.3, ease: 'easeOut' },
+                  x: { duration: draggingRef.current ? 0 : 0.25, ease: 'easeOut' },
+                  y: { duration: draggingRef.current ? 0 : 0.25, ease: 'easeOut' },
+                  scale: { duration: 0.25, ease: 'easeOut' },
+                  opacity: { duration: 0.25, ease: 'easeOut' },
                 }}
               >
                 <div className="relative overflow-hidden rounded-xl border border-white/[0.05] bg-[#0d0b0f]">
-                  {/* hover glow */}
                   <div
                     className="pointer-events-none absolute inset-0 transition-opacity duration-300"
                     style={{
@@ -305,7 +295,6 @@ export default function Modules() {
                     </span>
                   </div>
 
-                  {/* border glow */}
                   <div
                     className="pointer-events-none absolute inset-0 rounded-xl transition-opacity duration-300"
                     style={{
@@ -318,16 +307,6 @@ export default function Modules() {
             )
           })}
         </motion.div>
-
-        {/* hint */}
-        <motion.p
-          initial={{ opacity: 0 }}
-          animate={show ? { opacity: 1 } : { opacity: 0 }}
-          transition={{ duration: 0.4, delay: 0.6 }}
-          className="mt-6 text-xs tracking-[0.16em] text-[#eee7db]/14"
-        >
-          滚轮或拖拽转动星盘
-        </motion.p>
       </div>
 
       {/* dark veil */}
