@@ -53,7 +53,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
       if (session?.user) {
         document.cookie = 'mysterious_guest=1; path=/; max-age=0'
-        localStorage.removeItem('mysterious_guest_id')
         setIsGuest(false)
         setUser(session.user)
       }
