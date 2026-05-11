@@ -390,7 +390,15 @@ ${profile.sections.map((s) => `· ${s}`).join('\n')}
                   </div>
 
                   <div>
-                    <label className="mb-4 block text-xs tracking-[0.2em] text-[#eee7db]/38">{text.spread}</label>
+                    <label className="mb-4 flex items-center gap-3 text-xs tracking-[0.2em] text-[#eee7db]/38">
+                      {text.spread}
+                      {getTodayTarotPaidCount(user?.id ?? '') < getTarotPaidLimit(tier) && (
+                        <span className="tracking-[0.14em] text-[#eee7db]/28">付费阵剩余 {getTarotPaidLimit(tier) - getTodayTarotPaidCount(user?.id ?? '')} 次</span>
+                      )}
+                      {getTodayTarotPaidCount(user?.id ?? '') >= getTarotPaidLimit(tier) && (
+                        <span className="tracking-[0.14em] text-amber-400/45">今日付费次数已用完</span>
+                      )}
+                    </label>
                     <div className="space-y-5">
                       {Object.entries(spreads).map(([key, value]) => {
                         const isPremium = PAID_SPREADS.includes(key)
