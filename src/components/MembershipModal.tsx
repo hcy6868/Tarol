@@ -30,7 +30,7 @@ const TIERS: { key: MemberTier; name: string; price: string; perks: string[]; pl
 
 export function MembershipModal({ open, onClose }: MembershipModalProps) {
   const { tier: currentTier } = useMembership()
-  const { user } = useAuth()
+  const { user, isGuest } = useAuth()
   const [activeTab, setActiveTab] = useState<MemberTier>(currentTier)
   const [mounted, setMounted] = useState(false)
   const [activateCode, setActivateCode] = useState('')
@@ -142,7 +142,7 @@ export function MembershipModal({ open, onClose }: MembershipModalProps) {
                 ))}
               </div>
 
-              {TIER_RANK[tier.key] > TIER_RANK[currentTier] && (
+              {TIER_RANK[tier.key] > TIER_RANK[currentTier] && !isGuest && (
                 <a
                   href={`https://ifdian.net/order/create?plan_id=${tier.planId}&product_type=0&remark=${encodeURIComponent(user?.email ?? '')}`}
                   target="_blank"
@@ -152,7 +152,7 @@ export function MembershipModal({ open, onClose }: MembershipModalProps) {
                   购买 {tier.name}
                 </a>
               )}
-              {TIER_RANK[tier.key] > TIER_RANK[currentTier] && (
+              {TIER_RANK[tier.key] > TIER_RANK[currentTier] && !isGuest && (
                 <div className="mt-4 space-y-2 text-center">
                   <p className="text-[10px] text-[#eee7db]/30 tracking-[0.06em]">
                     付款前请用当前邮箱登录并在留言栏粘贴你的邮箱
@@ -164,6 +164,19 @@ export function MembershipModal({ open, onClose }: MembershipModalProps) {
                   >
                     {user?.email ?? ''} <span className="text-[#eee7db]/18">（点击复制）</span>
                   </button>
+                </div>
+              )}
+              {TIER_RANK[tier.key] > TIER_RANK[currentTier] && isGuest && (
+                <div className="mt-5 space-y-3 text-center">
+                  <p className="text-[10px] text-[#eee7db]/30 tracking-[0.06em]">
+                    登录后即可购买会员
+                  </p>
+                  <a
+                    href="/auth/login"
+                    className="block w-full py-3 text-center text-xs tracking-[0.16em] bg-[#f4ead9] text-[#17110b] font-medium hover:bg-white transition-colors"
+                  >
+                    去登录
+                  </a>
                 </div>
               )}
 
