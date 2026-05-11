@@ -43,16 +43,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setIsGuest(true)
       setUser({ id, email: '游客', aud: '', role: '', created_at: '', app_metadata: {}, user_metadata: {} } as User)
       setLoading(false)
-      return
+    } else {
+      supabase.auth.getUser().then(({ data: { user } }) => {
+        setUser(user ?? null)
+        setLoading(false)
+      })
     }
 
-    supabase.auth.getUser().then(({ data: { user } }) => {
-      setUser(user ?? null)
-      setLoading(false)
-    })
-
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-      setUser(session?.user ?? null)
+      if (session?.user) {
+        document.cookie = 'mysterious_guest=1; path=/; max-age=0'
+        localStorage.removeItem('mysterious_guest_id')
+        setIsGuest(false)
+        setUser(session.user)
+      }
     })
 
     return () => subscription.unsubscribe()
