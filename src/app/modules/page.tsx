@@ -118,14 +118,14 @@ export default function Modules() {
               ? { opacity: 0, scale: 0.985, transition: { duration: 0.42, ease: [0.22, 1, 0.36, 1] } }
               : { opacity: 1, scale: 1, transition: { duration: 0.58, ease: [0.22, 1, 0.36, 1] } }
           }
-          className="mx-auto max-w-4xl px-5 pb-24 pt-12 sm:pt-20"
+          className="mx-auto max-w-4xl px-5 pb-24 pt-8 sm:pt-14"
         >
           {/* Title with radial glow */}
           <motion.div
             initial={{ opacity: 0, y: 16 }}
             animate={leaving ? { opacity: 0 } : { opacity: 1, y: 0 }}
             transition={{ duration: 0.78, ease: [0.22, 1, 0.36, 1], delay: 0.08 }}
-            className="relative mb-16 text-center"
+            className="relative mb-10 text-center sm:mb-12"
           >
             {/* title glow bloom */}
             <div className="absolute left-1/2 top-1/2 h-64 w-64 -translate-x-1/2 -translate-y-1/2 animate-titleGlow rounded-full bg-[radial-gradient(circle,rgba(216,182,111,0.055)_0%,transparent_70%)]" />
