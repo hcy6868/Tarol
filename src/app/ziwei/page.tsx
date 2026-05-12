@@ -458,8 +458,8 @@ function PalaceCard({ palace, index, isSoulPalace }: { palace: any; index: numbe
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4, ease: [0.4, 0, 0.2, 1], delay: index * 0.04 }}
-      whileHover={{ y: -3, borderColor: isSoulPalace ? 'rgba(244,234,217,0.4)' : 'rgba(244,234,217,0.2)' }}
-      className={`rounded-xl border p-5 transition-all duration-300 cursor-default ${borderClass}`}
+      whileHover={{ y: -3 }}
+      className={`rounded-xl border p-5 transition-colors duration-150 cursor-default ${borderClass} hover:border-[#f4ead9]/25`}
     >
       <div className="mb-3 flex items-center justify-between">
         <div className="flex items-center gap-2">
