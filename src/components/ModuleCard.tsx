@@ -25,7 +25,7 @@ const cardVariant = {
   }),
 }
 
-const sealNames = ['ARCANA', 'SCRIPT', 'LUNAR', 'ASTRA']
+const sealNames = ['ARCANA', 'SCRIPT', 'LUNAR', 'COINS', 'FOUR', 'ASTRA']
 
 export function ModuleCard({
   icon,
@@ -57,7 +57,7 @@ export function ModuleCard({
   const isSelected = leaving && leavingIndex === index
   const isMuted = leaving && leavingIndex !== index
   const isActive = hovered || isSelected
-  const pattern = index % 4
+  const pattern = index % sealNames.length
 
   let animateState: React.ComponentProps<typeof motion.div>['animate']
   if (!leaving) {
@@ -98,6 +98,7 @@ export function ModuleCard({
         className="group relative cursor-pointer"
       >
         <div className="pointer-events-none absolute -inset-4 rounded-[28px] bg-[#d8b66f]/[0.055] opacity-0 blur-2xl transition-opacity duration-700 group-hover:opacity-100" />
+        <div className="module-card-aura pointer-events-none absolute -inset-1 rounded-[24px] opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
 
         <article
           className="module-seal-card relative min-h-[218px] overflow-hidden rounded-[22px] border border-[#eee7db]/[0.075] bg-[#0d0b10] p-5 transition-[background-color,border-color,box-shadow] duration-500 sm:min-h-[226px] sm:p-6"
@@ -113,6 +114,7 @@ export function ModuleCard({
           <div className="pointer-events-none absolute inset-x-7 top-0 h-px bg-gradient-to-r from-transparent via-[#d8b66f]/25 to-transparent" />
           <div className="pointer-events-none absolute inset-x-9 bottom-0 h-px bg-gradient-to-r from-transparent via-[#eee7db]/10 to-transparent" />
           <div className={`module-seal-pattern module-seal-pattern--${pattern}`} />
+          <div className={`module-seal-sigil module-seal-sigil--${pattern}`} />
 
           <div className="relative z-10 flex min-h-[178px] flex-col justify-between sm:min-h-[184px]">
             <div className="flex items-start justify-between gap-6">
