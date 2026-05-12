@@ -29,6 +29,7 @@ export async function GET(request: NextRequest) {
     )
 
     await supabase.auth.exchangeCodeForSession(code)
+    await supabase.auth.signOut({ scope: 'others' })
     return response
   }
 

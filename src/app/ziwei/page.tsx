@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useMemo } from 'react'
 import { motion } from 'framer-motion'
 import Link from 'next/link'
 import { astro } from 'iztro'
@@ -24,6 +24,10 @@ const CHINESE_HOURS = [
   { index: 11, label: '亥时 (21:00~23:00)' },
 ]
 
+const PALACE_ORDER = [
+  '命宫', '兄弟', '夫妻', '子女', '财帛', '疾厄', '迁移', '交友', '官禄', '田宅', '福德', '父母',
+]
+
 const BRIGHTNESS_COLOR: Record<string, string> = {
   '庙': 'text-amber-400',
   '旺': 'text-amber-400/80',
@@ -32,6 +36,13 @@ const BRIGHTNESS_COLOR: Record<string, string> = {
   '平': 'text-[#eee7db]/45',
   '不': 'text-sky-400/55',
   '陷': 'text-sky-400/40',
+}
+
+const MUTAGEN_STYLE: Record<string, string> = {
+  '禄': 'text-emerald-400 bg-emerald-400/8 ring-emerald-400/20',
+  '权': 'text-purple-400 bg-purple-400/8 ring-purple-400/20',
+  '科': 'text-sky-400 bg-sky-400/8 ring-sky-400/20',
+  '忌': 'text-red-400 bg-red-400/8 ring-red-400/20',
 }
 
 function ziweiKey(userId: string) { return `mysterious_ziwei_usage_${userId}` }
@@ -55,6 +66,30 @@ function bumpTodayZiweiCount(userId: string) {
 
 function getZiweiLimit(tier: string) { if (tier === 'max') return 999; return tier === 'pro' ? 10 : 1 }
 
+function sortPalaces(palaces: any[]): any[] {
+  const indexed = palaces.map((p, i) => ({ ...p, _origIndex: i }))
+  return indexed.sort((a, b) => {
+    const ai = PALACE_ORDER.indexOf(a.name)
+    const bi = PALACE_ORDER.indexOf(b.name)
+    if (ai === -1 && bi === -1) return 0
+    if (ai === -1) return 1
+    if (bi === -1) return -1
+    return ai - bi
+  })
+}
+
+function deriveMutagenSummary(palaces: any[]) {
+  const mutagens: Record<string, { star: string; palace: string }[]> = { '禄': [], '权': [], '科': [], '忌': [] }
+  palaces.forEach((p: any) => {
+    p.majorStars.forEach((s: any) => {
+      if (s.mutagen) mutagens[s.mutagen].push({ star: s.name, palace: p.name })
+    })
+  })
+  return Object.entries(mutagens)
+    .filter(([, list]) => list.length > 0)
+    .map(([key, list]) => ({ key, list }))
+}
+
 export default function Ziwei() {
   const [birthDate, setBirthDate] = useState('2000-01-01')
   const [hourIndex, setHourIndex] = useState(2)
@@ -69,12 +104,19 @@ export default function Ziwei() {
 
   const [lastGeneratedKey, setLastGeneratedKey] = useState('')
 
+  const todayCount = getTodayZiweiCount(user?.id ?? '')
+  const limit = getZiweiLimit(tier)
+  const remaining = Math.max(0, limit - todayCount)
+
+  const mutagenSummary = useMemo(() => astrolabe ? deriveMutagenSummary(astrolabe.palaces) : null, [astrolabe])
+  const sortedPalaces = useMemo(() => astrolabe ? sortPalaces(astrolabe.palaces) : null, [astrolabe])
+
   const handleGenerate = () => {
     setError('')
     const dataKey = `${birthDate}_${hourIndex}_${gender}`
     const isNewData = dataKey !== lastGeneratedKey
 
-    if (isNewData && getTodayZiweiCount(user?.id ?? '') >= getZiweiLimit(tier)) {
+    if (isNewData && todayCount >= limit) {
       setShowUpgrade(true)
       return
     }
@@ -98,9 +140,7 @@ export default function Ziwei() {
     setIsInterpreting(true)
     setInterpretation('')
 
-    // 四化
     const mutagens: Record<string, { star: string; palace: string }[]> = { '禄': [], '权': [], '科': [], '忌': [] }
-    // 吉星煞星
     const toughStars = ['擎羊', '陀罗', '火星', '铃星', '地空', '地劫']
     const softStars = ['左辅', '右弼', '文昌', '文曲', '天魁', '天钺']
     const toughHits: string[] = []
@@ -116,7 +156,7 @@ export default function Ziwei() {
       })
     })
 
-    const mutagenSummary = Object.entries(mutagens)
+    const mutagenSummaryText = Object.entries(mutagens)
       .filter(([, list]) => list.length > 0)
       .map(([key, list]) => `化${key}：${list.map((m) => `${m.star}（${m.palace}）`).join('、')}`)
       .join('\n')
@@ -135,7 +175,6 @@ export default function Ziwei() {
   主星：${stars}${minors ? `\n  辅星：${minors}` : ''}`
     }).join('\n\n')
 
-    // 命宫三方四正
     const soulS = astrolabe.surroundedPalaces('命宫')
     const formatStars = (stars: any[]) => stars.length
       ? stars.map((s: any) => s.name + (s.brightness ? `·${s.brightness}` : '') + (s.mutagen ? `·化${s.mutagen}` : '')).join('、')
@@ -153,7 +192,7 @@ export default function Ziwei() {
 命主星${astrolabe.soul}，身主星${astrolabe.body}${originalPalace ? `，来因宫在${originalPalace.name}` : ''}
 
 生年四化：
-${mutagenSummary || '无'}
+${mutagenSummaryText || '无'}
 
 吉星分布：${softHits.join('、') || '无'}
 煞星分布：${toughHits.join('、') || '无'}
@@ -274,15 +313,15 @@ ${chartSummary}
             </div>
             <button
               onClick={handleGenerate}
-              className="group flex min-h-[44px] items-center gap-3 bg-[#f4ead9] px-6 text-sm font-semibold tracking-[0.2em] text-[#17110b] shadow-[0_8px_30px_rgba(244,234,217,0.08)] transition hover:bg-white hover:shadow-[0_12px_40px_rgba(244,234,217,0.15)]"
+              className="group flex min-h-[44px] items-center gap-3 bg-[#f4ead9] px-6 text-sm font-semibold tracking-[0.2em] text-[#17110b] shadow-[0_8px_30px_rgba(244,234,217,0.08)] transition hover:bg-white hover:shadow-[0_12px_40px_rgba(244,234,217,0.15)] active:scale-[0.98]"
             >
               排盘
               <span className="text-lg leading-none transition-transform group-hover:translate-x-1">→</span>
             </button>
-            {getTodayZiweiCount(user?.id ?? '') < getZiweiLimit(tier) && (
-              <span className="text-xs tracking-[0.14em] text-[#eee7db]/30">今日剩余 {getZiweiLimit(tier) - getTodayZiweiCount(user?.id ?? '')} 次</span>
+            {remaining > 0 && (
+              <span className="text-xs tracking-[0.14em] text-[#eee7db]/30">今日剩余 {remaining} 次</span>
             )}
-            {getTodayZiweiCount(user?.id ?? '') >= getZiweiLimit(tier) && (
+            {remaining <= 0 && (
               <span className="text-xs tracking-[0.14em] text-amber-400/45">今日次数已用完</span>
             )}
           </div>
@@ -297,12 +336,17 @@ ${chartSummary}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, ease: [0.4, 0, 0.2, 1] }}
             >
-              <div className="mb-10 grid grid-cols-2 gap-x-8 gap-y-3 sm:grid-cols-4 text-sm">
+              {/* 基础信息 */}
+              <div className="mb-8 grid grid-cols-2 gap-x-8 gap-y-3 sm:grid-cols-4 text-sm">
                 {[
                   ['四柱', astrolabe.chineseDate],
                   ['生肖', astrolabe.zodiac],
                   ['五行局', astrolabe.fiveElementsClass],
                   ['命宫地支', astrolabe.earthlyBranchOfSoulPalace],
+                  ['命主星', astrolabe.soul],
+                  ['身主星', astrolabe.body],
+                  ['身宫地支', astrolabe.earthlyBranchOfBodyPalace],
+                  ['时辰', astrolabe.time],
                 ].map(([label, value], i) => (
                   <motion.div
                     key={label}
@@ -315,19 +359,42 @@ ${chartSummary}
                 ))}
               </div>
 
+              {/* 生年四化 */}
+              {mutagenSummary && mutagenSummary.length > 0 && (
+                <div className="mb-8">
+                  <p className="text-[10px] tracking-[0.2em] text-[#eee7db]/24 mb-3">生年四化</p>
+                  <div className="flex flex-wrap gap-2">
+                    {mutagenSummary.map(({ key, list }) => (
+                      <div key={key} className={`rounded-lg ring-1 px-3 py-2 text-xs ${MUTAGEN_STYLE[key]}`}>
+                        <span className="font-semibold">化{key}</span>
+                        <span className="ml-1.5 opacity-80">
+                          {list.map((m) => `${m.star}（${m.palace}）`).join('、')}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* 十二宫 */}
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-                {astrolabe.palaces.map((palace: any, i: number) => (
-                  <PalaceCard key={i} palace={palace} index={i} />
+                {sortedPalaces?.map((palace: any, i: number) => (
+                  <PalaceCard
+                    key={i}
+                    palace={palace}
+                    index={palace._origIndex ?? i}
+                    isSoulPalace={palace.earthlyBranch === astrolabe.earthlyBranchOfSoulPalace}
+                  />
                 ))}
               </div>
 
-              {/* Interpret button */}
+              {/* AI 解盘按钮 */}
               <div className="mt-10 flex items-center gap-5">
                 {!interpretation && (
                   <button
                     onClick={handleInterpret}
                     disabled={isInterpreting}
-                    className="group flex min-h-[48px] items-center gap-3 bg-[#f4ead9] px-6 text-sm font-semibold tracking-[0.2em] text-[#17110b] shadow-[0_12px_40px_rgba(244,234,217,0.1)] transition hover:bg-white hover:shadow-[0_18px_55px_rgba(244,234,217,0.15)] disabled:opacity-30"
+                    className="group flex min-h-[48px] items-center gap-3 bg-[#f4ead9] px-6 text-sm font-semibold tracking-[0.2em] text-[#17110b] shadow-[0_12px_40px_rgba(244,234,217,0.1)] transition hover:bg-white hover:shadow-[0_18px_55px_rgba(244,234,217,0.15)] disabled:opacity-30 active:scale-[0.98]"
                   >
                     {isInterpreting ? '解盘中...' : 'AI 解盘'}
                     <span className="text-lg leading-none transition-transform group-hover:translate-x-1">→</span>
@@ -373,35 +440,69 @@ function InfoItem({ label, value }: { label: string; value: string }) {
   )
 }
 
-function PalaceCard({ palace, index }: { palace: any; index: number }) {
+function PalaceCard({ palace, index, isSoulPalace }: { palace: any; index: number; isSoulPalace: boolean }) {
+  const hasMajor = palace.majorStars.length > 0
+  const hasMinor = palace.minorStars.length > 0
+  const isEmpty = !hasMajor && !hasMinor
+
+  const borderClass = isSoulPalace
+    ? 'border-[#f4ead9]/25 bg-[#f4ead9]/[0.05] shadow-[0_0_30px_rgba(244,234,217,0.04)]'
+    : palace.isBodyPalace
+      ? 'border-amber-400/20 bg-amber-400/[0.04]'
+      : palace.isOriginalPalace
+        ? 'border-sky-400/15 bg-sky-400/[0.03]'
+        : 'border-white/[0.06] bg-white/[0.015]'
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4, ease: [0.4, 0, 0.2, 1], delay: index * 0.04 }}
-      whileHover={{ y: -3, borderColor: 'rgba(244,234,217,0.2)' }}
-      className={`rounded-xl border p-5 transition-colors duration-300 cursor-default ${
-        palace.isBodyPalace
-          ? 'border-amber-400/20 bg-amber-400/[0.04]'
-          : 'border-white/[0.06] bg-white/[0.015]'
-      }`}
+      whileHover={{ y: -3, borderColor: isSoulPalace ? 'rgba(244,234,217,0.4)' : 'rgba(244,234,217,0.2)' }}
+      className={`rounded-xl border p-5 transition-all duration-300 cursor-default ${borderClass}`}
     >
       <div className="mb-3 flex items-center justify-between">
-        <span className="font-serif text-[15px] tracking-[0.08em] text-[#f4ead9]">
-          {palace.name}
-        </span>
+        <div className="flex items-center gap-2">
+          <span className="font-serif text-[15px] tracking-[0.08em] text-[#f4ead9]">
+            {palace.name}
+          </span>
+          {isSoulPalace && (
+            <span className="text-[10px] text-[#f4ead9]/50 ring-1 ring-[#f4ead9]/20 rounded px-1.5 py-px">命宫</span>
+          )}
+          {palace.isBodyPalace && (
+            <span className="text-[10px] text-amber-400/60 ring-1 ring-amber-400/20 rounded px-1.5 py-px">身宫</span>
+          )}
+          {palace.isOriginalPalace && !isSoulPalace && (
+            <span className="text-[10px] text-sky-400/50 ring-1 ring-sky-400/20 rounded px-1.5 py-px">来因</span>
+          )}
+        </div>
         <span className="text-[11px] tracking-[0.12em] text-[#eee7db]/28">
           {palace.earthlyBranch}
         </span>
       </div>
 
-      {palace.majorStars.length > 0 && (
+      {/* 大限 / 小限 */}
+      {palace.decadal?.range && (
+        <div className="mb-2 flex items-center gap-3 text-[10px] text-[#eee7db]/22">
+          <span>大限 {palace.decadal.range[0]}–{palace.decadal.range[1]} 岁</span>
+          {palace.ages?.length > 0 && (
+            <span>小限 {palace.ages.slice(0, 4).join('、')}{palace.ages.length > 4 ? '…' : ''} 岁</span>
+          )}
+        </div>
+      )}
+
+      {hasMajor && (
         <div className="space-y-1">
           {palace.majorStars.map((s: any, j: number) => (
             <div key={j} className="flex items-center justify-between text-xs">
-              <span className="text-[#eee7db]/70">{s.name}</span>
+              <span className={`${s.mutagen ? 'font-medium ' + MUTAGEN_STYLE[s.mutagen].split(' ')[0] : 'text-[#eee7db]/70'}`}>
+                {s.name}
+                {s.mutagen && (
+                  <span className={`ml-1 text-[10px] ${MUTAGEN_STYLE[s.mutagen].split(' ')[0]}`}>化{s.mutagen}</span>
+                )}
+              </span>
               {s.brightness && (
-                <span className={`text-[10px] ${BRIGHTNESS_COLOR[s.brightness] || 'text-[#eee7db]/30'}`}>
+                <span className={`text-[10px] tracking-wider ${BRIGHTNESS_COLOR[s.brightness] || 'text-[#eee7db]/30'}`}>
                   {s.brightness}
                 </span>
               )}
@@ -410,8 +511,8 @@ function PalaceCard({ palace, index }: { palace: any; index: number }) {
         </div>
       )}
 
-      {palace.minorStars.length > 0 && (
-        <div className="mt-2 pt-2 border-t border-white/[0.04]">
+      {hasMinor && (
+        <div className={`${hasMajor ? 'mt-2 pt-2 border-t border-white/[0.04]' : ''}`}>
           <div className="flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-[#eee7db]/35">
             {palace.minorStars.map((s: any, j: number) => (
               <span key={j}>{s.name}</span>
@@ -431,8 +532,8 @@ function PalaceCard({ palace, index }: { palace: any; index: number }) {
         </div>
       )}
 
-      {palace.majorStars.length === 0 && palace.minorStars.length === 0 && (
-        <p className="text-[11px] text-[#eee7db]/16">空宫</p>
+      {isEmpty && (
+        <p className="text-[12px] text-[#eee7db]/18 italic">空宫 · 借对宫星曜</p>
       )}
     </motion.div>
   )
