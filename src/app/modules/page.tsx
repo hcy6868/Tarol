@@ -155,7 +155,7 @@ export default function Modules() {
           </motion.div>
 
           {/* Module cards */}
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 sm:gap-x-10 sm:gap-y-6">
             {modules.map((mod, i) => (
               <ModuleCard
                 key={mod.id}

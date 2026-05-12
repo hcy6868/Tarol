@@ -211,7 +211,7 @@ export default function Liuyao() {
 
   return (
     <div className="tarot-page-grain min-h-screen overflow-hidden bg-[#080807] text-[#eee7db]">
-      <div className="fixed inset-0 pointer-events-none bg-[radial-gradient(circle_at_50%_18%,rgba(184,134,63,0.09),transparent_34%),#080807]" />
+      <div className="fixed inset-0 pointer-events-none bg-[#080807]" />
 
       <div className="relative z-10">
         <header className="mx-auto flex h-20 max-w-7xl items-center justify-between px-5">

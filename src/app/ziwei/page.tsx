@@ -388,7 +388,7 @@ ${chartSummary}
                 ))}
               </div>
 
-              {/* AI 解盘按钮 */}
+              {/* 解盘按钮 */}
               <div className="mt-10 flex items-center gap-5">
                 {!interpretation && (
                   <button
@@ -396,7 +396,7 @@ ${chartSummary}
                     disabled={isInterpreting}
                     className="group flex min-h-[48px] items-center gap-3 bg-[#f4ead9] px-6 text-sm font-semibold tracking-[0.2em] text-[#17110b] shadow-[0_12px_40px_rgba(244,234,217,0.1)] transition hover:bg-white hover:shadow-[0_18px_55px_rgba(244,234,217,0.15)] disabled:opacity-30 active:scale-[0.98]"
                   >
-                    {isInterpreting ? '解盘中...' : 'AI 解盘'}
+                    {isInterpreting ? '解盘中...' : '解盘'}
                     <span className="text-lg leading-none transition-transform group-hover:translate-x-1">→</span>
                   </button>
                 )}

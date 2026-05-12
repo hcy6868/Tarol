@@ -116,8 +116,13 @@ export default function Bazi() {
 
   const handleGenerate = () => {
     setError('')
+    if (todayCount >= limit) {
+      setShowUpgrade(true)
+      return
+    }
     try {
       setChart(buildBazi(birthDate, hourIndex))
+      bumpTodayBaziCount(user?.id ?? '')
       setInterpretation('')
     } catch (e) {
       setError('排盘失败，请检查出生日期')
@@ -127,10 +132,6 @@ export default function Bazi() {
 
   const handleInterpret = async () => {
     if (!chart) return
-    if (todayCount >= limit) {
-      setShowUpgrade(true)
-      return
-    }
     setIsInterpreting(true)
     setInterpretation('')
     const pillarText = pillarCards.map((p) => `${p.label}：${p.stem}${p.branch}，${p.tenGod}，藏干${p.hidden.join('、') || '无'}`).join('\n')
@@ -171,7 +172,6 @@ ${pillarText}
       if (!res.ok) throw new Error(`DeepSeek request failed: ${res.status}`)
       const data = await res.json()
       setInterpretation(data.choices?.[0]?.message?.content ?? '解读生成失败')
-      bumpTodayBaziCount(user?.id ?? '')
     } catch {
       setInterpretation('出错了，检查下 API Key 或者等会儿再试。')
     } finally {
@@ -181,7 +181,7 @@ ${pillarText}
 
   return (
     <div className="tarot-page-grain min-h-screen overflow-hidden bg-[#080807] text-[#eee7db]">
-      <div className="fixed inset-0 pointer-events-none bg-[radial-gradient(circle_at_18%_18%,rgba(216,182,111,0.08),transparent_30%),radial-gradient(circle_at_82%_28%,rgba(120,75,36,0.08),transparent_34%),#080807]" />
+      <div className="fixed inset-0 pointer-events-none bg-[#080807]" />
 
       <div className="relative z-10">
         <header className="mx-auto flex h-20 max-w-7xl items-center justify-between px-5">
@@ -251,6 +251,12 @@ ${pillarText}
             >
               排盘
             </button>
+            {remaining > 0 && (
+              <span className="text-xs tracking-[0.14em] text-[#eee7db]/30">今日剩余 {remaining} 次</span>
+            )}
+            {remaining <= 0 && (
+              <span className="text-xs tracking-[0.14em] text-amber-400/45">今日次数已用完</span>
+            )}
           </div>
 
           {error && <p className="mb-8 text-xs tracking-[0.14em] text-red-400/60">{error}</p>}
@@ -295,11 +301,8 @@ ${pillarText}
                 disabled={isInterpreting}
                 className="mt-8 min-h-12 bg-[#f4ead9] px-6 text-sm font-semibold tracking-[0.18em] text-[#17110b] transition hover:bg-white disabled:opacity-30 active:scale-[0.98]"
               >
-                {isInterpreting ? '解读中...' : 'AI 解读'}
+                {isInterpreting ? '解读中...' : '解读'}
               </button>
-              <p className="mt-3 text-xs tracking-[0.12em] text-[#eee7db]/28">
-                {remaining > 0 ? `今日剩余 ${remaining} 次` : '今日次数已用完'}
-              </p>
 
               {interpretation && (
                 <section className="mt-10 rounded-[28px] border border-white/[0.07] bg-white/[0.02] p-6 sm:p-8">
