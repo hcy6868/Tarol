@@ -5,9 +5,16 @@ import { createPortal } from 'react-dom'
 import { majorArcana, tarotCards, type TarotCard as TarotCardData } from '@/data/tarotCards'
 import { TarotCard } from './TarotCard'
 
+interface FinalSlot {
+  x: number
+  y: number
+  rotate?: number
+}
+
 interface ShuffleAnimationProps {
   selectedCount?: number
   majorOnly?: boolean
+  finalSlots?: readonly FinalSlot[]
   onComplete?: (cards: TarotCardData[]) => void
   onExit?: () => void
 }
@@ -22,6 +29,7 @@ const getOffset = (index: number, activeIndex: number, length: number) => {
 export const ShuffleAnimation: React.FC<ShuffleAnimationProps> = ({
   selectedCount = 3,
   majorOnly = false,
+  finalSlots,
   onComplete,
   onExit,
 }) => {
@@ -103,9 +111,12 @@ export const ShuffleAnimation: React.FC<ShuffleAnimationProps> = ({
   const autoDraw = () => {
     if (isCompleting || hasAutoDraw) return
     setHasAutoDraw(true)
+    const alreadySelected = selectedIdsRef.current.size
+    const remaining = selectedCount - alreadySelected
+    if (remaining <= 0) return
     const candidates = deck.filter((card) => !selectedIdsRef.current.has(card.id))
     const shuffled = [...candidates].sort(() => Math.random() - 0.5)
-    const picks = shuffled.slice(0, selectedCount)
+    const picks = shuffled.slice(0, remaining)
 
     picks.forEach((card, i) => {
       window.setTimeout(() => {
@@ -113,6 +124,28 @@ export const ShuffleAnimation: React.FC<ShuffleAnimationProps> = ({
         selectCard(card)
       }, i * 320)
     })
+  }
+
+  const getFinalPosition = (index: number) => {
+    const slot = finalSlots?.[index]
+    if (slot) {
+      const width = Math.min(window.innerWidth * 0.86, 1160)
+      const height = Math.min(window.innerHeight * 0.74, selectedCount > 12 ? 940 : 760)
+      return {
+        finalX: ((slot.x - 50) / 100) * width,
+        finalY: ((slot.y - 50) / 100) * height,
+        finalRotate: slot.rotate ?? 0,
+      }
+    }
+
+    const columns = selectedCount > 5 ? 5 : selectedCount
+    const row = Math.floor(index / columns)
+    const column = index % columns
+    return {
+      finalX: ((columns - 1) / 2 - column) * 190,
+      finalY: row * 230 - (selectedCount > 5 ? 90 : 0),
+      finalRotate: ((index % 5) - 2) * -2.4,
+    }
   }
 
   const handleCardClick = (index: number) => {
@@ -232,12 +265,7 @@ export const ShuffleAnimation: React.FC<ShuffleAnimationProps> = ({
 
         {isCompleting &&
           selectedCards.map((card, index) => {
-            const columns = selectedCount > 5 ? 5 : selectedCount
-            const row = Math.floor(index / columns)
-            const column = index % columns
-            const finalX = ((columns - 1) / 2 - column) * 190
-            const finalY = row * 230 - (selectedCount > 5 ? 90 : 0)
-            const finalRotate = ((index % 5) - 2) * -2.4
+            const { finalX, finalY, finalRotate } = getFinalPosition(index)
 
             return (
               <div

@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import Link from 'next/link'
 import { majorArcana, type TarotCard as TarotCardData } from '@/data/tarotCards'
 import { spreads } from '@/data/spreads'
@@ -23,6 +23,49 @@ type ReadingType = ReadingProfileKey
 interface DrawnCard extends TarotCardData {
   position: string
   isReversed: boolean
+}
+
+type SpreadLayoutSlot = (typeof spreads)[Spread]['layout']['slots'][number]
+
+function SpreadResultLayout({ spread, cards }: { spread: Spread; cards: DrawnCard[] }) {
+  const layout = spreads[spread].layout
+
+  return (
+    <div className="reading-spread-stage" data-variant={layout.variant}>
+      {cards.map((card, index) => {
+        const slot = layout.slots[index] as SpreadLayoutSlot | undefined
+        const x = slot?.x ?? 50
+        const y = slot?.y ?? 50
+        const rotate = slot?.rotate ?? 0
+        const emphasis = slot && 'emphasis' in slot ? slot.emphasis : false
+
+        return (
+          <div
+            key={`${card.id}-${index}`}
+            className="reading-spread-slot"
+            style={
+              {
+                '--slot-x': `${x}%`,
+                '--slot-y': `${y}%`,
+                '--slot-rotate': `${rotate}deg`,
+                '--result-delay': `${index * 0.09}s`,
+              } as CSSProperties
+            }
+          >
+            <div className={`spread-result-enter ${emphasis ? 'is-emphasis' : ''}`}>
+              <div className="mb-4 flex items-center justify-between gap-4 text-xs text-[#eee7db]/38">
+                <span className="tracking-[0.14em]">{card.position}</span>
+                <span className="shrink-0 tracking-[0.18em]">{card.isReversed ? text.reversed : text.upright}</span>
+              </div>
+              <div className="reading-spread-card mx-auto">
+                <TarotCard card={card} isReversed={card.isReversed} />
+              </div>
+            </div>
+          </div>
+        )
+      })}
+    </div>
+  )
 }
 
 const text = {
@@ -519,7 +562,7 @@ ${profile.sections.map((s) => `· ${s}`).join('\n')}
 
             <section className="min-w-0 pt-6 lg:pt-14">
               {isDrawing && (
-                <ShuffleAnimation selectedCount={spreads[spread!].positions.length} majorOnly={spread === 'solomon-star'} onComplete={handleCardsSelected} onExit={resetReading} />
+                <ShuffleAnimation selectedCount={spreads[spread!].positions.length} majorOnly={spread === 'solomon-star'} finalSlots={spreads[spread!].layout.slots} onComplete={handleCardsSelected} onExit={resetReading} />
               )}
 
               {!isDrawing && !drawnCards.length && (
@@ -554,26 +597,7 @@ ${profile.sections.map((s) => `· ${s}`).join('\n')}
                       </div>
                     </div>
 
-                    <div className="relative min-h-[520px]">
-                      <div className="absolute left-1/2 top-[46%] h-px w-[96%] -translate-x-1/2 bg-gradient-to-r from-transparent via-white/[0.09] to-transparent" />
-                      <div className="reading-spread-layout">
-                        {drawnCards.map((card, index) => (
-                          <div
-                            key={`${card.id}-${index}`}
-                            className="animate-result-card reading-spread-item"
-                            style={{ animationDelay: `${index * 0.1}s` }}
-                          >
-                            <div className="mb-5 flex items-center justify-between text-xs text-[#eee7db]/38">
-                              <span className="tracking-[0.14em]">{card.position}</span>
-                              <span className="tracking-[0.18em]">{card.isReversed ? text.reversed : text.upright}</span>
-                            </div>
-                            <div className="mx-auto h-[390px] w-[252px]">
-                              <TarotCard card={card} isReversed={card.isReversed} />
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
+                    <SpreadResultLayout spread={spread!} cards={drawnCards} />
                   </div>
 
                   <div className="w-full">

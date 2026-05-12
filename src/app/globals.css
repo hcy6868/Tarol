@@ -482,32 +482,179 @@ select:focus {
   }
 }
 
-.reading-spread-layout {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(252px, 1fr));
-  gap: 4.5rem 3.5rem;
-  align-items: start;
+.reading-spread-stage {
+  --spread-stage-height: 720px;
+  --spread-card-w: 210px;
+  position: relative;
+  min-height: var(--spread-stage-height);
+  overflow: visible;
+  isolation: isolate;
 }
 
-.reading-spread-item:nth-child(2n) {
-  margin-top: 3.25rem;
+.reading-spread-stage::before,
+.reading-spread-stage::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
 }
 
-.reading-spread-item:nth-child(3n) {
-  margin-top: 1.25rem;
+.reading-spread-stage::before {
+  inset: 8%;
+  border: 1px solid rgba(238, 231, 219, 0.055);
+  opacity: 0.82;
 }
 
-.reading-spread-item:nth-child(5n) {
-  margin-top: 5rem;
+.reading-spread-stage::after {
+  left: 50%;
+  top: 50%;
+  height: 1px;
+  width: 92%;
+  transform: translate(-50%, -50%);
+  background: linear-gradient(90deg, transparent, rgba(238, 231, 219, 0.09), transparent);
+}
+
+.reading-spread-slot {
+  position: absolute;
+  left: var(--slot-x);
+  top: var(--slot-y);
+  width: var(--spread-card-w);
+  transform: translate(-50%, -50%);
+}
+
+.reading-spread-card {
+  width: var(--spread-card-w);
+  aspect-ratio: 252 / 390;
+  position: relative;
+}
+
+.spread-result-enter {
+  opacity: 0;
+  transform-origin: center;
+  animation: spreadResultDrop 900ms cubic-bezier(0.18, 0.88, 0.16, 1) forwards;
+  animation-delay: var(--result-delay, 0s);
+  will-change: transform, opacity, filter;
+}
+
+.spread-result-enter.is-emphasis {
+  filter: drop-shadow(0 0 34px rgba(216, 182, 111, 0.12));
+}
+
+.reading-spread-stage[data-variant='single'] {
+  --spread-stage-height: 580px;
+  --spread-card-w: 252px;
+}
+
+.reading-spread-stage[data-variant='line'] {
+  --spread-stage-height: 600px;
+  --spread-card-w: 232px;
+}
+
+.reading-spread-stage[data-variant='bridge'],
+.reading-spread-stage[data-variant='split'],
+.reading-spread-stage[data-variant='hexagram'] {
+  --spread-stage-height: 760px;
+  --spread-card-w: 200px;
+}
+
+.reading-spread-stage[data-variant='pyramid'],
+.reading-spread-stage[data-variant='celtic'],
+.reading-spread-stage[data-variant='tree'] {
+  --spread-stage-height: 980px;
+  --spread-card-w: 158px;
+}
+
+.reading-spread-stage[data-variant='zodiac'] {
+  --spread-stage-height: 1080px;
+  --spread-card-w: 138px;
+}
+
+.reading-spread-stage[data-variant='solomon'] {
+  --spread-stage-height: 1180px;
+  --spread-card-w: 108px;
+}
+
+.reading-spread-stage[data-variant='zodiac']::before,
+.reading-spread-stage[data-variant='hexagram']::before,
+.reading-spread-stage[data-variant='solomon']::before {
+  inset: 10%;
+  border-radius: 999px;
+}
+
+.reading-spread-stage[data-variant='pyramid']::before {
+  inset: 6% 12%;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+
+.reading-spread-stage[data-variant='celtic']::before {
+  inset: 12% 10%;
+  border-width: 0;
+  background:
+    linear-gradient(90deg, transparent 0 35%, rgba(238, 231, 219, 0.065) 35% 35.25%, transparent 35.25% 100%),
+    linear-gradient(0deg, transparent 0 50%, rgba(238, 231, 219, 0.065) 50% 50.25%, transparent 50.25% 100%);
+}
+
+.reading-spread-stage[data-variant='tree']::before {
+  inset: 8% 26%;
+  border-radius: 999px;
+  box-shadow:
+    -130px 210px 0 -129px rgba(238, 231, 219, 0.14),
+    130px 210px 0 -129px rgba(238, 231, 219, 0.14);
 }
 
 @media (max-width: 768px) {
-  .reading-spread-layout {
-    gap: 3rem;
+  .reading-spread-stage {
+    --spread-card-w: min(252px, 76vw);
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 3.5rem;
+    min-height: auto;
   }
 
-  .reading-spread-item:nth-child(n) {
-    margin-top: 0;
+  .reading-spread-stage::before,
+  .reading-spread-stage::after {
+    display: none;
+  }
+
+  .reading-spread-slot {
+    position: relative;
+    left: auto;
+    top: auto;
+    width: var(--spread-card-w);
+    margin: 0 auto;
+    transform: none;
+  }
+
+  .reading-spread-stage[data-variant='pyramid'],
+  .reading-spread-stage[data-variant='celtic'],
+  .reading-spread-stage[data-variant='zodiac'],
+  .reading-spread-stage[data-variant='tree'],
+  .reading-spread-stage[data-variant='solomon'] {
+    --spread-card-w: min(210px, 42vw);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 3rem 1.25rem;
+  }
+
+  .reading-spread-stage[data-variant='single'] {
+    grid-template-columns: 1fr;
+  }
+}
+
+@keyframes spreadResultDrop {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -170px, 0) rotate(calc(var(--slot-rotate) - 8deg)) scale(0.76);
+    filter: blur(2px) drop-shadow(0 44px 78px rgba(0, 0, 0, 0.7));
+  }
+  62% {
+    opacity: 1;
+    transform: translate3d(0, 18px, 0) rotate(var(--slot-rotate)) scale(1.035);
+    filter: blur(0) drop-shadow(0 34px 64px rgba(0, 0, 0, 0.62));
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotate(var(--slot-rotate)) scale(1);
+    filter: blur(0) drop-shadow(0 26px 52px rgba(0, 0, 0, 0.56));
   }
 }
 
