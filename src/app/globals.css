@@ -389,6 +389,17 @@ select:focus {
     box-shadow: inset 0 0 40px rgba(244, 234, 217, 0.035);
   }
 
+  .floating-deck-line {
+    position: absolute;
+    left: 12%;
+    right: 4%;
+    top: 48%;
+    height: 1px;
+    transform: translateY(-50%);
+    background: linear-gradient(90deg, transparent, rgba(238, 231, 219, 0.115), transparent);
+    animation: floatingDeckLine 6s ease-in-out infinite alternate;
+  }
+
   .floating-deck-card {
     position: absolute;
     top: 50%;
@@ -758,6 +769,17 @@ select:focus {
   }
 }
 
+@keyframes floatingDeckLine {
+  from {
+    transform: translateY(-50%) translateX(0);
+    opacity: 0.72;
+  }
+  to {
+    transform: translateY(-50%) translateX(10px);
+    opacity: 0.95;
+  }
+}
+
 @keyframes finalArrangeCard {
   0% {
     opacity: 0;
@@ -898,6 +920,103 @@ select:focus {
   animation: moduleCardDrift 12s ease-in-out infinite;
   animation-delay: var(--float-delay, 0s);
 }
+
+.module-seal-card {
+  transform: translateZ(0);
+}
+
+.module-seal-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.6;
+  background:
+    radial-gradient(circle at 18% 14%, rgba(216, 182, 111, 0.09), transparent 24%),
+    radial-gradient(circle at 82% 76%, rgba(238, 231, 219, 0.04), transparent 28%);
+  transition: opacity 700ms ease;
+}
+
+.module-seal-card:hover::before {
+  opacity: 0.95;
+}
+
+.module-seal-icon {
+  font-variant-numeric: tabular-nums;
+}
+
+.module-seal-pattern {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.68;
+  transform: translateZ(0);
+  transition:
+    opacity 700ms ease,
+    transform 700ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-position 700ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-size 700ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.module-seal-card:hover .module-seal-pattern {
+  opacity: 0.95;
+}
+
+.module-seal-card:hover .module-seal-pattern--0 {
+  transform: translate3d(2px, -2px, 0) scale(1.018) rotate(0.8deg);
+  background-position: 4px -3px, -3px 3px, 0 0;
+}
+
+.module-seal-card:hover .module-seal-pattern--1 {
+  transform: translate3d(0, -5px, 0);
+  background-position: 0 -20px, 8px 0;
+}
+
+.module-seal-card:hover .module-seal-pattern--2 {
+  transform: translateZ(0);
+  background-position: 50% 50%, 50% 50%, 0 0;
+  background-size: 92% 92%, 110% 110%, 100% 100%;
+}
+
+.module-seal-card:hover .module-seal-pattern--3 {
+  transform: translate3d(3px, -3px, 0) scale(1.014);
+  background-position: 5px 0, 0 -5px, 12px -8px, -12px 8px;
+}
+
+.module-seal-pattern--0 {
+  background:
+    linear-gradient(90deg, transparent 0 47%, rgba(216, 182, 111, 0.13) 47% 47.4%, transparent 47.4% 100%),
+    linear-gradient(0deg, transparent 0 48%, rgba(216, 182, 111, 0.09) 48% 48.4%, transparent 48.4% 100%),
+    radial-gradient(ellipse at 50% 45%, transparent 0 26%, rgba(216, 182, 111, 0.16) 26.2% 26.8%, transparent 27% 100%);
+  background-position: 0 0, 0 0, 0 0;
+}
+
+.module-seal-pattern--1 {
+  background:
+    repeating-linear-gradient(0deg, transparent 0 18px, rgba(238, 231, 219, 0.055) 18px 19px, transparent 19px 38px),
+    linear-gradient(90deg, transparent 0 22%, rgba(216, 182, 111, 0.12) 22% 22.35%, transparent 22.35% 100%);
+  background-position: 0 0, 0 0;
+}
+
+.module-seal-pattern--2 {
+  background:
+    radial-gradient(circle at 54% 44%, transparent 0 18%, rgba(216, 182, 111, 0.12) 18.3% 18.9%, transparent 19.2% 100%),
+    radial-gradient(circle at 54% 44%, transparent 0 32%, rgba(238, 231, 219, 0.06) 32.2% 32.8%, transparent 33% 100%),
+    linear-gradient(135deg, transparent 0 58%, rgba(216, 182, 111, 0.08) 58% 58.35%, transparent 58.35% 100%);
+  background-position: 50% 50%, 50% 50%, 0 0;
+  background-size: 100% 100%, 100% 100%, 100% 100%;
+  background-repeat: no-repeat;
+}
+
+.module-seal-pattern--3 {
+  background:
+    linear-gradient(90deg, transparent 0 33%, rgba(238, 231, 219, 0.055) 33% 33.35%, transparent 33.35% 66%, rgba(238, 231, 219, 0.055) 66% 66.35%, transparent 66.35% 100%),
+    linear-gradient(0deg, transparent 0 34%, rgba(216, 182, 111, 0.085) 34% 34.35%, transparent 34.35% 68%, rgba(216, 182, 111, 0.07) 68% 68.35%, transparent 68.35% 100%),
+    radial-gradient(circle at 64% 34%, rgba(216, 182, 111, 0.18) 0 1.5px, transparent 2px),
+    radial-gradient(circle at 36% 68%, rgba(238, 231, 219, 0.13) 0 1.3px, transparent 1.8px);
+  background-position: 0 0, 0 0, 0 0, 0 0;
+}
+
 
 @keyframes moduleCardDrift {
   0%, 100% {

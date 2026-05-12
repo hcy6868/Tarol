@@ -345,6 +345,7 @@ ${profile.sections.map((s) => `· ${s}`).join('\n')}
       {showFloatingDeck && (
         <div className="floating-deck-pool">
           <div className="floating-deck-orbit" aria-hidden="true" />
+          <div className="floating-deck-line" aria-hidden="true" />
           <div className="floating-deck-card floating-deck-card-left" aria-hidden="true">
             <TarotCard card={majorArcana[17]} isFlipped={false} />
           </div>
@@ -523,7 +524,7 @@ ${profile.sections.map((s) => `· ${s}`).join('\n')}
 
               {!isDrawing && !drawnCards.length && (
                 <div className="relative min-h-[760px] lg:min-h-[calc(100vh-8rem)]">
-                  <div className="absolute left-1/2 top-[43%] h-px w-[90%] -translate-x-1/2 bg-gradient-to-r from-transparent via-white/[0.115] to-transparent lg:left-auto lg:right-0 lg:w-[48%] lg:translate-x-0" />
+                  <div className="absolute left-1/2 top-[43%] h-px w-[90%] -translate-x-1/2 bg-gradient-to-r from-transparent via-white/[0.115] to-transparent lg:hidden" />
 
                   <div className="mx-auto mt-20 h-[390px] w-full max-w-[560px] lg:hidden">
                     <div className="relative h-full">
