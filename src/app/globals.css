@@ -1947,3 +1947,174 @@ select:focus {
   0%, 100% { opacity: 0.4; }
   50%      { opacity: 0.8; }
 }
+
+/* ========== Mobile modules layout ========== */
+
+.mobile-modules-stack {
+  position: relative;
+  padding: 210px 16px 24px;
+}
+
+.mobile-blackhole {
+  position: relative;
+  margin: 0 auto 36px;
+  width: 180px;
+  aspect-ratio: 1 / 1;
+  pointer-events: none;
+}
+
+.mobile-blackhole__core {
+  position: absolute;
+  inset: 18%;
+  border-radius: 999px;
+  background: radial-gradient(circle at 50% 50%, #000 0%, #000 58%, #0a0809 82%, #100c0f 100%);
+  box-shadow:
+    inset 0 0 22px 4px rgba(0, 0, 0, 0.98),
+    0 0 18px 3px rgba(216, 182, 111, 0.18),
+    0 0 42px 10px rgba(216, 182, 111, 0.08);
+}
+
+.mobile-blackhole__ring {
+  position: absolute;
+  inset: 17%;
+  border-radius: 999px;
+  border: 1px solid rgba(244, 234, 217, 0.4);
+  box-shadow:
+    0 0 3px rgba(244, 234, 217, 0.3),
+    0 0 9px rgba(216, 182, 111, 0.25),
+    inset 0 0 6px rgba(244, 234, 217, 0.12);
+}
+
+.mobile-blackhole__halo {
+  position: absolute;
+  inset: 10%;
+  border-radius: 999px;
+  border: 1px solid rgba(216, 182, 111, 0.28);
+  animation: haloPulse 6.2s ease-in-out infinite;
+}
+
+.mobile-blackhole__halo--2 {
+  inset: 2%;
+  border-color: rgba(216, 182, 111, 0.14);
+  animation-duration: 8.4s;
+  animation-delay: -2s;
+}
+
+.mobile-modules-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  max-width: 520px;
+  margin: 0 auto;
+}
+
+.mobile-module-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  min-height: 172px;
+  padding: 16px 14px 14px;
+  border-radius: 16px;
+  border: 1px solid rgba(238, 231, 219, 0.085);
+  background: linear-gradient(155deg, #0f0d12 0%, #0c0a0e 100%);
+  color: inherit;
+  text-align: left;
+  overflow: hidden;
+  cursor: pointer;
+  transition: transform 400ms cubic-bezier(0.22, 1, 0.36, 1), opacity 400ms ease, border-color 400ms ease;
+  opacity: 0;
+  animation: mobileCardRise 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mobile-module-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(circle at 80% 0%, rgba(216, 182, 111, 0.08), transparent 60%);
+  pointer-events: none;
+}
+
+.mobile-module-card::after {
+  content: '';
+  position: absolute;
+  inset-inline: 18px;
+  top: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(216, 182, 111, 0.28), transparent);
+  pointer-events: none;
+}
+
+.mobile-module-card:active {
+  border-color: rgba(216, 182, 111, 0.34);
+  transform: scale(0.985);
+}
+
+.mobile-module-card__seal {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 9px;
+  letter-spacing: 0.24em;
+  color: rgba(216, 182, 111, 0.5);
+}
+
+.mobile-module-card__icon {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  font-size: 18px;
+  line-height: 1;
+  color: rgba(216, 182, 111, 0.62);
+}
+
+.mobile-module-card__title {
+  margin-top: 28px;
+  font-family: var(--font-serif, ui-serif, Georgia, serif);
+  font-size: 22px;
+  letter-spacing: 0.08em;
+  color: #f4ead9;
+  line-height: 1.1;
+}
+
+.mobile-module-card__desc {
+  margin-top: 8px;
+  font-size: 11px;
+  line-height: 1.55;
+  letter-spacing: 0.04em;
+  color: rgba(238, 231, 219, 0.42);
+}
+
+.mobile-module-card__enter {
+  margin-top: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(238, 231, 219, 0.06);
+  width: 100%;
+  font-size: 10px;
+  letter-spacing: 0.26em;
+  color: rgba(216, 182, 111, 0.75);
+}
+
+.mobile-module-card__enter-line {
+  display: inline-block;
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(216, 182, 111, 0.42), transparent);
+}
+
+@keyframes mobileCardRise {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 768px) {
+  .modules-mist,
+  .space-warp,
+  .black-hole {
+    display: none;
+  }
+}

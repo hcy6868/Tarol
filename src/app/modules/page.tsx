@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { ModuleCard } from '@/components/ModuleCard'
 import { useAuth } from '@/contexts/AuthContext'
 import { UserMenu } from '@/components/UserMenu'
@@ -75,10 +76,35 @@ const WHEEL_SENSITIVITY = 0.045 // deg per wheel-delta unit — small, so one ti
 const DRAG_THRESHOLD = 6 // px of movement before we treat pointer as drag
 
 export default function Modules() {
+  const router = useRouter()
   const { user, loading, signOut } = useAuth()
   const [leaving, setLeaving] = useState(false)
   const [leavingIndex, setLeavingIndex] = useState<number | null>(null)
+  const [isMobile, setIsMobile] = useState(false)
   const particles = useMemo(() => generateParticles(8), [])
+
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 768px)')
+    const update = () => setIsMobile(mq.matches)
+    update()
+    mq.addEventListener('change', update)
+    return () => mq.removeEventListener('change', update)
+  }, [])
+
+  useEffect(() => {
+    modules.forEach((m) => {
+      if (m.available && m.href) router.prefetch(m.href)
+    })
+  }, [router])
+
+  const handleMobileNavigate = (i: number) => {
+    const mod = modules[i]
+    if (!mod.available || !mod.href) return
+    if (leaving) return
+    setLeaving(true)
+    setLeavingIndex(i)
+    window.setTimeout(() => router.push(mod.href!), 430)
+  }
 
   const stageRef = useRef<HTMLDivElement>(null)
   const angleRef = useRef(0)
@@ -235,7 +261,7 @@ export default function Modules() {
   }, [])
 
   return (
-    <div className="modules-starfield relative h-screen overflow-hidden bg-[#08070a] text-[#eee7db]">
+    <div className={`modules-starfield relative ${isMobile ? 'min-h-screen overflow-x-hidden' : 'h-screen overflow-hidden'} bg-[#08070a] text-[#eee7db]`}>
       {/* drifting cosmic mist */}
       <div className="modules-mist" aria-hidden="true" />
 
@@ -299,7 +325,7 @@ export default function Modules() {
           <div className="meridian-line__dot" />
         </div>
         <p className="relative mt-3 text-xs tracking-[0.18em] text-[#eee7db]/32">
-          滚动或拖动，让六境围着你转动
+          {isMobile ? '选一境，启程探问' : '滚动或拖动，让六境围着你转动'}
         </p>
       </motion.div>
 
@@ -311,51 +337,91 @@ export default function Modules() {
             ? { opacity: 0, y: -20, transition: { duration: 0.42, ease: [0.22, 1, 0.36, 1] } }
             : { opacity: 1, y: 0, transition: { duration: 0.9, ease: [0.22, 1, 0.36, 1], delay: 0.05 } }
         }
-        className="absolute inset-0 z-10"
+        className={isMobile ? 'relative z-10' : 'absolute inset-0 z-10'}
       >
-        <div ref={stageRef} className="orbit-stage">
-          {/* Space-warp ripples */}
-          <div className="space-warp" aria-hidden="true">
-            <div className="space-warp__ring" />
-            <div className="space-warp__ring" />
-            <div className="space-warp__ring" />
-            <div className="space-warp__ring" />
-            <div className="space-warp__ring" />
-          </div>
-
-          {/* Black hole core */}
-          <div className="black-hole" aria-hidden="true">
-            <div className="black-hole__disk" />
-            <div className="black-hole__event-horizon" />
-            <div className="black-hole__photon-ring" />
-            <div className="black-hole__lens" />
-            <div className="black-hole__halo" />
-            <div className="black-hole__halo black-hole__halo--2" />
-            <div className="black-hole__halo black-hole__halo--3" />
-          </div>
-
-          {/* Orbiting cards */}
-          {modules.map((mod, i) => (
-            <div
-              key={mod.id}
-              ref={(el) => { nodeRefs.current[i] = el }}
-              className="orbit-node"
-            >
-              <ModuleCard
-                icon={mod.icon}
-                title={mod.title}
-                description={mod.description}
-                href={mod.href}
-                available={mod.available}
-                index={i}
-                leaving={leaving}
-                leavingIndex={leavingIndex}
-                onNavigate={handleNavigate}
-                suppressClickRef={suppressClickRef}
-              />
+        {isMobile ? (
+          <div className="mobile-modules-stack">
+            <div className="mobile-blackhole" aria-hidden="true">
+              <div className="mobile-blackhole__halo" />
+              <div className="mobile-blackhole__halo mobile-blackhole__halo--2" />
+              <div className="mobile-blackhole__ring" />
+              <div className="mobile-blackhole__core" />
             </div>
-          ))}
-        </div>
+
+            <div className="mobile-modules-grid">
+              {modules.map((mod, i) => {
+                const isSelected = leaving && leavingIndex === i
+                const isMuted = leaving && leavingIndex !== i
+                return (
+                  <button
+                    key={mod.id}
+                    type="button"
+                    onClick={() => handleMobileNavigate(i)}
+                    className="mobile-module-card"
+                    style={{
+                      opacity: isMuted ? 0.18 : 1,
+                      transform: isSelected ? 'translateY(-2px) scale(1.01)' : 'none',
+                      animationDelay: `${0.12 + i * 0.05}s`,
+                    }}
+                  >
+                    <span className="mobile-module-card__seal">SEAL 0{i + 1}</span>
+                    <span className="mobile-module-card__icon">{mod.icon}</span>
+                    <span className="mobile-module-card__title">{mod.title}</span>
+                    <span className="mobile-module-card__desc">{mod.description}</span>
+                    <span className="mobile-module-card__enter">
+                      <span>进入</span>
+                      <span className="mobile-module-card__enter-line" />
+                    </span>
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+        ) : (
+          <div ref={stageRef} className="orbit-stage">
+            {/* Space-warp ripples */}
+            <div className="space-warp" aria-hidden="true">
+              <div className="space-warp__ring" />
+              <div className="space-warp__ring" />
+              <div className="space-warp__ring" />
+              <div className="space-warp__ring" />
+              <div className="space-warp__ring" />
+            </div>
+
+            {/* Black hole core */}
+            <div className="black-hole" aria-hidden="true">
+              <div className="black-hole__disk" />
+              <div className="black-hole__event-horizon" />
+              <div className="black-hole__photon-ring" />
+              <div className="black-hole__lens" />
+              <div className="black-hole__halo" />
+              <div className="black-hole__halo black-hole__halo--2" />
+              <div className="black-hole__halo black-hole__halo--3" />
+            </div>
+
+            {/* Orbiting cards */}
+            {modules.map((mod, i) => (
+              <div
+                key={mod.id}
+                ref={(el) => { nodeRefs.current[i] = el }}
+                className="orbit-node"
+              >
+                <ModuleCard
+                  icon={mod.icon}
+                  title={mod.title}
+                  description={mod.description}
+                  href={mod.href}
+                  available={mod.available}
+                  index={i}
+                  leaving={leaving}
+                  leavingIndex={leavingIndex}
+                  onNavigate={handleNavigate}
+                  suppressClickRef={suppressClickRef}
+                />
+              </div>
+            ))}
+          </div>
+        )}
       </motion.div>
 
       {/* Bottom hint */}
@@ -363,7 +429,9 @@ export default function Modules() {
         initial={{ opacity: 0, y: 12 }}
         animate={leaving ? { opacity: 0 } : { opacity: 1, y: 0 }}
         transition={{ duration: 0.6, delay: 0.9 }}
-        className="pointer-events-none absolute bottom-6 left-0 right-0 z-20 mx-auto text-center text-xs tracking-[0.16em] text-[#eee7db]/20"
+        className={`pointer-events-none z-20 mx-auto text-center text-xs tracking-[0.16em] text-[#eee7db]/20 ${
+          isMobile ? 'mt-10 pb-10' : 'absolute bottom-6 left-0 right-0'
+        }`}
       >
         更多模块即将开启
       </motion.p>
