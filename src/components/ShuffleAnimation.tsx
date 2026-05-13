@@ -44,6 +44,7 @@ export const ShuffleAnimation: React.FC<ShuffleAnimationProps> = ({
   const [isCompact, setIsCompact] = useState(false)
   const [isPortrait, setIsPortrait] = useState(false)
   const touchStartX = useRef<number | null>(null)
+  const touchStartY = useRef<number | null>(null)
   const selectedIdsRef = useRef<Set<string>>(new Set())
   const selectedCardsRef = useRef<TarotCardData[]>([])
   const enterDelays = useRef<Record<string, number>>({})
@@ -179,15 +180,34 @@ export const ShuffleAnimation: React.FC<ShuffleAnimationProps> = ({
   }
 
   const handleTouchStart = (event: React.TouchEvent<HTMLDivElement>) => {
-    touchStartX.current = event.touches[0]?.clientX ?? null
+    const touch = event.touches[0]
+    touchStartX.current = touch?.clientX ?? null
+    touchStartY.current = touch?.clientY ?? null
+  }
+
+  const handleTouchMove = (event: React.TouchEvent<HTMLDivElement>) => {
+    if (touchStartX.current === null || touchStartY.current === null) return
+    const touch = event.touches[0]
+    if (!touch) return
+    const deltaX = touch.clientX - touchStartX.current
+    const deltaY = touch.clientY - touchStartY.current
+    if (Math.abs(deltaX) > Math.abs(deltaY) && Math.abs(deltaX) > 8) {
+      event.preventDefault()
+    }
   }
 
   const handleTouchEnd = (event: React.TouchEvent<HTMLDivElement>) => {
-    if (touchStartX.current === null) return
-    const deltaX = event.changedTouches[0]?.clientX - touchStartX.current
+    if (touchStartX.current === null || touchStartY.current === null) return
+    const touch = event.changedTouches[0]
+    const deltaX = (touch?.clientX ?? touchStartX.current) - touchStartX.current
+    const deltaY = (touch?.clientY ?? touchStartY.current) - touchStartY.current
     touchStartX.current = null
-    if (Math.abs(deltaX) < 34) return
-    move(deltaX > 0 ? -1 : 1)
+    touchStartY.current = null
+    if (Math.abs(deltaX) < 24 || Math.abs(deltaX) < Math.abs(deltaY) * 1.15) return
+    const steps = Math.min(4, Math.max(1, Math.round(Math.abs(deltaX) / 70)))
+    for (let step = 0; step < steps; step += 1) {
+      window.setTimeout(() => move(deltaX > 0 ? -1 : 1), step * 90)
+    }
   }
 
   if (!mounted) return null
@@ -240,6 +260,7 @@ export const ShuffleAnimation: React.FC<ShuffleAnimationProps> = ({
             rollDirection < 0 ? 'is-rolling-left' : rollDirection > 0 ? 'is-rolling-right' : ''
           }"
           onTouchStart={handleTouchStart}
+          onTouchMove={handleTouchMove}
           onTouchEnd={handleTouchEnd}
         >
           <div className="absolute bottom-[-38px] left-1/2 h-[130px] w-[78%] -translate-x-1/2 rounded-[50%] border border-white/10 border-t-white/20 opacity-70" />
