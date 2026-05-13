@@ -198,6 +198,7 @@ export default function Reading() {
   const { tier } = useMembership()
   const isMember = tier !== 'free'
   const [showUpgrade, setShowUpgrade] = useState(false)
+  const [showMobileSpread, setShowMobileSpread] = useState(false)
 
   useEffect(() => {
     if (drawnCards.length === 0 || isDrawing) return
@@ -374,6 +375,7 @@ ${profile.sections.map((s) => `· ${s}`).join('\n')}
     setCardImageUrl(null)
     setQuestion('')
     setContextNote('')
+    setShowMobileSpread(false)
   }
 
   const startFollowUpReading = () => {
@@ -597,7 +599,21 @@ ${profile.sections.map((s) => `· ${s}`).join('\n')}
                       </div>
                     </div>
 
-                    <SpreadResultLayout spread={spread!} cards={drawnCards} />
+                    <div className="hidden lg:block">
+                      <SpreadResultLayout spread={spread!} cards={drawnCards} />
+                    </div>
+                    <div className="lg:hidden">
+                      <button
+                        type="button"
+                        onClick={() => setShowMobileSpread(true)}
+                        className="w-full border border-[#f4ead9]/24 bg-[#f4ead9]/8 px-6 py-5 text-sm font-semibold tracking-[0.22em] text-[#f4ead9] transition hover:border-[#f4ead9]/46 hover:bg-[#f4ead9]/12"
+                      >
+                        查看牌阵
+                      </button>
+                      <p className="mt-4 text-center text-xs leading-6 tracking-[0.12em] text-[#eee7db]/32">
+                        手机端牌阵将在横屏弹层中展示，方便完整查看每张牌的位置。
+                      </p>
+                    </div>
                   </div>
 
                   <div className="w-full">
@@ -755,6 +771,43 @@ ${profile.sections.map((s) => `· ${s}`).join('\n')}
         </main>
       </div>
       </div>
+
+      {showMobileSpread && spread && drawnCards.length > 0 && (
+        <div className="fixed inset-0 z-[998] bg-[#050504] text-[#eee7db] lg:hidden">
+          <div className="mobile-spread-portrait absolute inset-0 flex items-center justify-center px-8 text-center">
+            <div>
+              <p className="text-[11px] tracking-[0.34em] text-[#d8b46f]/58">横屏查看牌阵</p>
+              <h2 className="mt-5 font-serif text-4xl text-[#f4ead9]">请旋转手机</h2>
+              <p className="mx-auto mt-5 max-w-xs text-sm leading-7 tracking-[0.08em] text-[#eee7db]/48">
+                横屏后会展示完整牌阵位置，竖屏先保留解读内容方便阅读。
+              </p>
+              <button
+                type="button"
+                onClick={() => setShowMobileSpread(false)}
+                className="mt-10 border-b border-[#eee7db]/24 pb-2 text-xs tracking-[0.22em] text-[#eee7db]/42 transition hover:text-[#eee7db]/72"
+              >
+                返回解读
+              </button>
+            </div>
+          </div>
+          <div className="mobile-spread-landscape hidden h-full overflow-auto px-8 py-6">
+            <div className="mb-5 flex items-center justify-between gap-6">
+              <div>
+                <p className="text-[10px] tracking-[0.28em] text-[#eee7db]/30">{spreads[spread].name}</p>
+                <h2 className="mt-1 font-serif text-3xl text-[#f4ead9]">牌阵</h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowMobileSpread(false)}
+                className="border-b border-[#eee7db]/24 pb-2 text-xs tracking-[0.2em] text-[#eee7db]/46 transition hover:text-[#eee7db]/76"
+              >
+                关闭
+              </button>
+            </div>
+            <SpreadResultLayout spread={spread} cards={drawnCards} />
+          </div>
+        </div>
+      )}
 
       {showUpgrade && (
         <UpgradePrompt

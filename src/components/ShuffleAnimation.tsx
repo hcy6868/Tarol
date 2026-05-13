@@ -42,6 +42,7 @@ export const ShuffleAnimation: React.FC<ShuffleAnimationProps> = ({
   const [mounted, setMounted] = useState(false)
   const [rollDirection, setRollDirection] = useState<-1 | 0 | 1>(0)
   const [isCompact, setIsCompact] = useState(false)
+  const [isPortrait, setIsPortrait] = useState(false)
   const touchStartX = useRef<number | null>(null)
   const selectedIdsRef = useRef<Set<string>>(new Set())
   const selectedCardsRef = useRef<TarotCardData[]>([])
@@ -64,12 +65,20 @@ export const ShuffleAnimation: React.FC<ShuffleAnimationProps> = ({
   }, [onExit])
 
   useEffect(() => {
-    const mediaQuery = window.matchMedia('(max-width: 768px)')
-    const updateCompact = () => setIsCompact(mediaQuery.matches)
+    const compactQuery = window.matchMedia('(max-width: 768px)')
+    const portraitQuery = window.matchMedia('(max-width: 768px) and (orientation: portrait)')
+    const updateViewport = () => {
+      setIsCompact(compactQuery.matches)
+      setIsPortrait(portraitQuery.matches)
+    }
 
-    updateCompact()
-    mediaQuery.addEventListener('change', updateCompact)
-    return () => mediaQuery.removeEventListener('change', updateCompact)
+    updateViewport()
+    compactQuery.addEventListener('change', updateViewport)
+    portraitQuery.addEventListener('change', updateViewport)
+    return () => {
+      compactQuery.removeEventListener('change', updateViewport)
+      portraitQuery.removeEventListener('change', updateViewport)
+    }
   }, [])
 
   const move = (direction: -1 | 1) => {
@@ -195,12 +204,33 @@ export const ShuffleAnimation: React.FC<ShuffleAnimationProps> = ({
       >
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_46%,rgba(238,231,219,0.09),transparent_34%),linear-gradient(180deg,rgba(0,0,0,0.16),rgba(0,0,0,0.42))]" />
 
+        {isPortrait && !isCompleting && (
+          <div className="absolute inset-0 z-[260] flex items-center justify-center bg-[#050504]/92 px-8 text-center">
+            <div>
+              <p className="text-[11px] tracking-[0.34em] text-[#d8b46f]/58">横屏抽牌</p>
+              <h2 className="mt-5 font-serif text-4xl text-[#f4ead9]">请旋转手机</h2>
+              <p className="mx-auto mt-5 max-w-xs text-sm leading-7 tracking-[0.08em] text-[#eee7db]/48">
+                横屏后会显示完整牌池，滑动牌池并点击中央牌完成抽取。
+              </p>
+              {onExit && (
+                <button
+                  type="button"
+                  onClick={onExit}
+                  className="mt-10 border-b border-[#eee7db]/24 pb-2 text-xs tracking-[0.22em] text-[#eee7db]/42 transition hover:text-[#eee7db]/72"
+                >
+                  退出选牌
+                </button>
+              )}
+            </div>
+          </div>
+        )}
+
         <button
           type="button"
           onClick={autoDraw}
           disabled={hasAutoDraw}
-          className={`absolute left-1/2 z-[130] -translate-x-1/2 text-xs tracking-[0.2em] text-[#d8b46f]/60 hover:text-[#d8b46f] transition-[opacity,transform] duration-500 ${hasAutoDraw ? 'opacity-0 translate-y-3 pointer-events-none' : ''}`}
-          style={{ bottom: 'calc(30vh + 410px)' }}
+          className={`deck-pool-auto-draw absolute left-1/2 z-[130] -translate-x-1/2 text-xs tracking-[0.2em] text-[#d8b46f]/60 hover:text-[#d8b46f] transition-[opacity,transform] duration-500 ${hasAutoDraw ? 'opacity-0 translate-y-3 pointer-events-none' : ''}`}
+          style={{ bottom: 'calc(30vh + 330px)' }}
         >
           一键抽取
         </button>

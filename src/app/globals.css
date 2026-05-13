@@ -524,6 +524,10 @@ select:focus {
     filter: drop-shadow(0 24px 46px rgba(0, 0, 0, 0.58));
   }
 
+  .deck-pool-auto-draw {
+    bottom: calc(31vh + 270px) !important;
+  }
+
   .deck-pool-nav {
     top: auto;
     bottom: 8.5rem;
@@ -542,8 +546,31 @@ select:focus {
     width: 144px;
   }
 
+  .deck-pool-auto-draw {
+    bottom: calc(31vh + 246px) !important;
+  }
+
   .deck-pool-nav {
     display: none;
+  }
+}
+
+@media (max-width: 768px) and (orientation: landscape) {
+  .mobile-spread-portrait {
+    display: none;
+  }
+
+  .mobile-spread-landscape {
+    display: block;
+  }
+
+  .mobile-spread-landscape .reading-spread-stage {
+    min-width: 920px;
+  }
+
+  .mobile-spread-landscape .reading-spread-stage[data-variant='zodiac'],
+  .mobile-spread-landscape .reading-spread-stage[data-variant='solomon'] {
+    min-width: 1120px;
   }
 }
 
