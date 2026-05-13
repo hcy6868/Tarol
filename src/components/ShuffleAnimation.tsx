@@ -230,7 +230,7 @@ export const ShuffleAnimation: React.FC<ShuffleAnimationProps> = ({
           onClick={autoDraw}
           disabled={hasAutoDraw}
           className={`deck-pool-auto-draw absolute left-1/2 z-[130] -translate-x-1/2 text-xs tracking-[0.2em] text-[#d8b46f]/60 hover:text-[#d8b46f] transition-[opacity,transform] duration-500 ${hasAutoDraw ? 'opacity-0 translate-y-3 pointer-events-none' : ''}`}
-          style={{ bottom: 'calc(30vh + 330px)' }}
+          style={{ bottom: 'calc(30vh + 380px)' }}
         >
           一键抽取
         </button>

@@ -526,7 +526,7 @@ select:focus {
   }
 
   .deck-pool-auto-draw {
-    bottom: calc(18dvh + min(138px, 37dvh)) !important;
+    bottom: calc(18dvh + min(168px, 45dvh)) !important;
     font-size: 10px;
   }
 
@@ -549,7 +549,7 @@ select:focus {
   }
 
   .deck-pool-auto-draw {
-    bottom: calc(18dvh + min(122px, 35dvh)) !important;
+    bottom: calc(18dvh + min(148px, 42dvh)) !important;
   }
 
   .deck-pool-nav {
@@ -557,7 +557,7 @@ select:focus {
   }
 }
 
-@media (max-width: 768px) and (orientation: landscape) {
+@media (orientation: landscape) and (max-width: 900px), (orientation: landscape) and (max-height: 520px) {
   .mobile-spread-portrait {
     display: none;
   }
@@ -565,6 +565,8 @@ select:focus {
   .mobile-spread-landscape {
     display: block;
     padding: 0.75rem 1rem;
+    height: 100%;
+    overflow: auto;
   }
 
   .mobile-spread-landscape .reading-spread-stage {
