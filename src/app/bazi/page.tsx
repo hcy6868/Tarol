@@ -144,7 +144,7 @@ export default function Bazi() {
     setInterpretation('')
     const pillarText = pillarCards.map((p) => `${p.label}：${p.stem}${p.branch}，${p.tenGod}，藏干${p.hidden.join('、') || '无'}`).join('\n')
     const elementText = Object.entries(chart.elementCounts).map(([element, count]) => `${element}${count}`).join('、')
-    const prompt = `你是八字命理分析师。请用简体中文、大白话但专业的方式解读八字，控制在700-900字。
+    const prompt = `你是八字命理分析师。请用简体中文、大白话但专业的方式解读八字，控制在600-800字。语气直白简洁，不客套，不寒暄，用准确的语言点出用户容易有共鸣的性格、处境和选择模式。
 
 性别：${gender}
 出生日期：${birthDate}，${CHINESE_HOURS.find((h) => h.index === hourIndex)?.label}
@@ -162,7 +162,7 @@ ${pillarText}
 健康与状态
 阶段提醒
 
-要求：紧扣四柱、十神、五行强弱和藏干，不要说“可能”“也许”“作为AI”“仅供娱乐”。`
+要求：紧扣四柱、十神、五行强弱和藏干，表达直白简洁且不失专业性，可以用语言技巧制造共鸣，但不得客套，不要说“可能”“也许”“作为AI”“仅供娱乐”，禁止使用星号字符，不要用 Markdown 加粗、斜体或星号列表。`
 
     try {
       const res = await fetch('https://api.deepseek.com/v1/chat/completions', {

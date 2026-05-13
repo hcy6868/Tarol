@@ -186,7 +186,7 @@ export default function Ziwei() {
       `官禄宫：${formatStars(soulS.career.majorStars)}`,
     ].join('\n')
 
-    const prompt = `你是紫微斗数分析师。用大白话解读命盘，专业深入但不端着，用简体中文，600-900字。
+    const prompt = `你是紫微斗数分析师。用大白话解读命盘，专业深入但不端着，用简体中文，600-800字。语气直白简洁，不客套，不寒暄，用准确的语言点出用户容易有共鸣的性格、关系和人生模式。
 
 命主：${astrolabe.chineseDate}，五行局${astrolabe.fiveElementsClass}，命宫在${astrolabe.earthlyBranchOfSoulPalace}，身宫在${astrolabe.earthlyBranchOfBodyPalace}
 命主星${astrolabe.soul}，身主星${astrolabe.body}${originalPalace ? `，来因宫在${originalPalace.name}` : ''}
@@ -214,8 +214,10 @@ ${chartSummary}
 
 要求：
 - 紧扣每宫星曜和四化展开，做确定性分析
-- 用大白话表述，但保持专业深度，别写成说明书
-- 不出现"可能""也许""某种程度上""作为AI""建议你"这类词`
+- 用大白话表述，直白简洁且不失专业性，别写成说明书
+- 可以用语言技巧制造共鸣，但不得客套，不寒暄，不铺垫
+- 不出现"可能""也许""某种程度上""作为AI""建议你"这类词
+- 禁止使用星号字符，不要用 Markdown 加粗、斜体或星号列表`
 
     try {
       const res = await fetch('https://api.deepseek.com/v1/chat/completions', {

@@ -175,7 +175,7 @@ export default function Liuyao() {
 
     const lineSummary = lines.map((line, index) => `${LINE_LABELS[index]}：${getLineName(line.value)}（${line.value}）`).join('、')
     const changingSummary = changingLines.length ? changingLines.map(({ line, index }) => `${LINE_LABELS[index]}${getLineName(line.value)}`).join('、') : '静卦，无变爻'
-    const prompt = `你是六爻占卜师。请用简体中文，以清晰、笃定、像朋友聊天的方式解卦，控制在600-800字。
+    const prompt = `你是六爻占卜师。请用简体中文，以清晰、笃定、直白简洁且不失专业性的方式解卦，控制在300-500字。不客套，不寒暄，用准确的语言点出用户处境里的关键矛盾和行动方向。
 
 问题：${question.trim() || '未填写具体问题'}
 问题分类：${questionType}
@@ -191,7 +191,7 @@ export default function Liuyao() {
 事情走向
 应对方式
 
-要求：紧扣本卦、变爻、之卦和问题分类，不要说“可能”“也许”“作为AI”“仅供娱乐”。`
+要求：紧扣本卦、变爻、之卦和问题分类，表达直白简洁且不失专业性，可以用语言技巧制造共鸣，但不得客套，不要说“可能”“也许”“作为AI”“仅供娱乐”，禁止使用星号字符，不要用 Markdown 加粗、斜体或星号列表。`
 
     try {
       const res = await fetch('https://api.deepseek.com/v1/chat/completions', {
