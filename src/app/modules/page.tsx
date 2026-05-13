@@ -235,7 +235,7 @@ export default function Modules() {
   }, [])
 
   return (
-    <div className="tarot-page-grain relative h-screen overflow-hidden bg-[#08070a] text-[#eee7db]">
+    <div className="modules-starfield relative h-screen overflow-hidden bg-[#08070a] text-[#eee7db]">
       {/* drifting cosmic mist */}
       <div className="modules-mist" aria-hidden="true" />
 

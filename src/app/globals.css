@@ -1904,3 +1904,46 @@ select:focus {
     width: 260px;
   }
 }
+
+/* Modules page — deep starfield + gravitational vignette */
+.modules-starfield {
+  background-color: #08070a;
+  background-image:
+    radial-gradient(circle at 50% 50%, transparent 0%, transparent 38%, rgba(0, 0, 0, 0.55) 78%, rgba(0, 0, 0, 0.85) 100%),
+    radial-gradient(1px 1px at 12% 18%, rgba(244, 234, 217, 0.55), transparent 60%),
+    radial-gradient(1px 1px at 84% 22%, rgba(216, 182, 111, 0.42), transparent 60%),
+    radial-gradient(1px 1px at 28% 76%, rgba(244, 234, 217, 0.38), transparent 60%),
+    radial-gradient(1px 1px at 72% 84%, rgba(216, 182, 111, 0.34), transparent 60%),
+    radial-gradient(1.4px 1.4px at 6% 62%, rgba(244, 234, 217, 0.32), transparent 55%),
+    radial-gradient(1px 1px at 92% 58%, rgba(244, 234, 217, 0.26), transparent 60%),
+    radial-gradient(0.8px 0.8px at 38% 12%, rgba(244, 234, 217, 0.5), transparent 60%),
+    radial-gradient(0.8px 0.8px at 62% 36%, rgba(216, 182, 111, 0.36), transparent 60%),
+    radial-gradient(0.8px 0.8px at 18% 44%, rgba(244, 234, 217, 0.28), transparent 60%),
+    radial-gradient(0.8px 0.8px at 88% 92%, rgba(244, 234, 217, 0.3), transparent 60%),
+    radial-gradient(0.8px 0.8px at 46% 88%, rgba(216, 182, 111, 0.32), transparent 60%),
+    radial-gradient(0.8px 0.8px at 4% 8%, rgba(244, 234, 217, 0.34), transparent 60%);
+}
+
+.modules-starfield::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image:
+    radial-gradient(0.6px 0.6px at 22% 32%, rgba(244, 234, 217, 0.42), transparent 60%),
+    radial-gradient(0.6px 0.6px at 68% 18%, rgba(244, 234, 217, 0.36), transparent 60%),
+    radial-gradient(0.6px 0.6px at 14% 88%, rgba(216, 182, 111, 0.32), transparent 60%),
+    radial-gradient(0.6px 0.6px at 82% 66%, rgba(244, 234, 217, 0.34), transparent 60%),
+    radial-gradient(0.6px 0.6px at 54% 6%, rgba(244, 234, 217, 0.3), transparent 60%),
+    radial-gradient(0.6px 0.6px at 38% 52%, rgba(216, 182, 111, 0.28), transparent 60%),
+    radial-gradient(0.6px 0.6px at 96% 38%, rgba(244, 234, 217, 0.32), transparent 60%),
+    radial-gradient(0.6px 0.6px at 8% 70%, rgba(244, 234, 217, 0.26), transparent 60%);
+  animation: starfieldTwinkle 9s ease-in-out infinite;
+  opacity: 0.65;
+}
+
+@keyframes starfieldTwinkle {
+  0%, 100% { opacity: 0.4; }
+  50%      { opacity: 0.8; }
+}
