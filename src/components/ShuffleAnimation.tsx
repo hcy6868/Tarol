@@ -65,7 +65,7 @@ export const ShuffleAnimation: React.FC<ShuffleAnimationProps> = ({
   }, [onExit])
 
   useEffect(() => {
-    const compactQuery = window.matchMedia('(max-width: 768px)')
+    const compactQuery = window.matchMedia('(max-width: 900px), (max-height: 520px)')
     const portraitQuery = window.matchMedia('(max-width: 768px) and (orientation: portrait)')
     const updateViewport = () => {
       setIsCompact(compactQuery.matches)
@@ -253,8 +253,8 @@ export const ShuffleAnimation: React.FC<ShuffleAnimationProps> = ({
             const isSelected = selectedCards.some((selected) => selected.id === card.id)
             const arcAngle = offset * (isCompact ? 16 : 10)
             const arcRadians = (arcAngle * Math.PI) / 180
-            const x = isCompact ? offset * 74 : Math.sin(arcRadians) * 650
-            const y = isCompact ? (distance === 0 ? -4 : 6 + distance * 3) : distance === 0 ? -10 : 4 + distance * 8 + (Math.abs(offset) % 2) * 3
+            const x = isCompact ? offset * 50 : Math.sin(arcRadians) * 650
+            const y = isCompact ? (distance === 0 ? -2 : 3 + distance * 2) : distance === 0 ? -10 : 4 + distance * 8 + (Math.abs(offset) % 2) * 3
             const z = isCompact ? -distance * 18 : Math.cos(arcRadians) * 160 - 80
             const rotateY = isCompact ? 0 : arcAngle * -0.62
             const rotateX = isCompact ? 0 : distance === 0 ? 0 : Math.min(5, distance * 1.0)

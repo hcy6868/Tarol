@@ -211,7 +211,7 @@ export default function Reading() {
   }, [drawnCards.length, isDrawing])
 
   const handleDraw = async () => {
-    if (!question.trim() || !spread) return
+    if (!canStartDraw) return
     if (spread === 'solomon-star') {
       if (getTodaySolomonCount(user?.id ?? '') >= getSolomonLimit(tier)) {
         setShowUpgrade(true)
@@ -383,6 +383,7 @@ ${profile.sections.map((s) => `· ${s}`).join('\n')}
     setReading('')
   }
 
+  const canStartDraw = question.trim() && readingType && spread
   const showFloatingDeck = !isDrawing && drawnCards.length === 0
 
   return (
@@ -398,12 +399,12 @@ ${profile.sections.map((s) => `· ${s}`).join('\n')}
             <TarotCard card={majorArcana[18]} isFlipped={false} />
             <button
               onClick={handleDraw}
-              disabled={!question.trim() || !spread || isDrawing}
+              disabled={!canStartDraw || isDrawing}
               className="absolute inset-0 z-10 flex items-center justify-center"
               style={{ pointerEvents: 'auto' }}
               aria-label={text.start}
             >
-              <span className={`flex h-[24%] w-[24%] items-center justify-center rounded-full border border-[#d8b66f]/50 bg-[#090807]/90 text-[10px] font-semibold tracking-[0.18em] text-[#efd08d] shadow-[0_0_22px_rgba(216,182,111,0.18)] transition-all hover:border-[#f1d18b]/80 hover:text-white hover:shadow-[0_0_38px_rgba(216,182,111,0.4)] disabled:opacity-25 disabled:cursor-not-allowed disabled:hover:border-[#d8b66f]/50 disabled:hover:text-[#efd08d] disabled:hover:shadow-[0_0_22px_rgba(216,182,111,0.18)] ${question.trim() && readingType && spread && !isDrawing ? 'draw-pulse' : ''}`} style={{ writingMode: 'vertical-rl' }}>
+              <span className={`flex h-[24%] w-[24%] items-center justify-center rounded-full border border-[#d8b66f]/50 bg-[#090807]/90 text-[10px] font-semibold tracking-[0.18em] text-[#efd08d] shadow-[0_0_22px_rgba(216,182,111,0.18)] transition-all hover:border-[#f1d18b]/80 hover:text-white hover:shadow-[0_0_38px_rgba(216,182,111,0.4)] disabled:opacity-25 disabled:cursor-not-allowed disabled:hover:border-[#d8b66f]/50 disabled:hover:text-[#efd08d] disabled:hover:shadow-[0_0_22px_rgba(216,182,111,0.18)] ${canStartDraw && !isDrawing ? 'draw-pulse' : ''}`} style={{ writingMode: 'vertical-rl' }}>
                 {isDrawing ? '抽取中' : '开始抽牌'}
               </span>
             </button>
@@ -543,7 +544,7 @@ ${profile.sections.map((s) => `· ${s}`).join('\n')}
                   <div className="flex items-center gap-6 pt-6 lg:hidden">
                     <button
                       onClick={handleDraw}
-                      disabled={!question.trim() || !spread || isDrawing}
+                      disabled={!canStartDraw || isDrawing}
                       className="group relative px-0 py-4 text-sm font-semibold tracking-[0.22em] text-[#f4ead9] transition disabled:cursor-not-allowed disabled:text-white/22"
                     >
                       <span>{isDrawing ? text.drawing : text.start}</span>
@@ -748,7 +749,7 @@ ${profile.sections.map((s) => `· ${s}`).join('\n')}
                         <div className="flex flex-col gap-4 min-[480px]:flex-row lg:flex-col lg:items-stretch">
                           <button
                             onClick={handleDraw}
-                            disabled={!question.trim() || !spread}
+                            disabled={!canStartDraw}
                             className="group flex min-h-[56px] items-center justify-between gap-8 bg-[#f4ead9] px-7 text-sm font-semibold tracking-[0.2em] text-[#17110b] shadow-[0_18px_55px_rgba(244,234,217,0.12)] transition hover:bg-white hover:shadow-[0_24px_70px_rgba(244,234,217,0.18)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#f4ead9] disabled:cursor-not-allowed disabled:bg-white/10 disabled:text-white/20 disabled:shadow-none"
                           >
                             <span>抽牌</span>
