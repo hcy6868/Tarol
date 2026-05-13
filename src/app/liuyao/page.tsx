@@ -175,9 +175,10 @@ export default function Liuyao() {
 
     const lineSummary = lines.map((line, index) => `${LINE_LABELS[index]}：${getLineName(line.value)}（${line.value}）`).join('、')
     const changingSummary = changingLines.length ? changingLines.map(({ line, index }) => `${LINE_LABELS[index]}${getLineName(line.value)}`).join('、') : '静卦，无变爻'
+    const divinationQuestion = question.trim() || '今日运势'
     const prompt = `你是六爻占卜师。请用简体中文，以清晰、笃定、直白简洁且不失专业性的方式解卦，控制在300-500字。不客套，不寒暄，用准确的语言点出用户处境里的关键矛盾和行动方向。
 
-问题：${question.trim() || '未填写具体问题'}
+问题：${divinationQuestion}
 问题分类：${questionType}
 本卦：${baseHexagram.name}，上卦${baseHexagram.upper.nature}${baseHexagram.upper.name}，下卦${baseHexagram.lower.nature}${baseHexagram.lower.name}
 变爻：${changingSummary}
@@ -256,7 +257,10 @@ export default function Liuyao() {
 
           <div className="grid gap-8 lg:grid-cols-[0.92fr_1.08fr]">
             <section className="rounded-[26px] border border-white/[0.07] bg-white/[0.02] p-5 sm:p-6">
-              <label className="text-[10px] tracking-[0.22em] text-[#eee7db]/26">所问之事</label>
+              <div className="flex items-center justify-between gap-3">
+                <label className="text-[10px] tracking-[0.22em] text-[#eee7db]/26">所问之事</label>
+                <span className="text-[10px] tracking-[0.12em] text-[#d8b66f]/50">不填则默认测今日运势</span>
+              </div>
               <textarea
                 value={question}
                 onChange={(e) => setQuestion(e.target.value)}
