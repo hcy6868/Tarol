@@ -471,10 +471,10 @@ select:focus {
   }
 
   .deck-pool-stage {
-    bottom: 31vh !important;
-    height: 300px !important;
+    bottom: 25dvh !important;
+    height: min(230px, 56dvh) !important;
     width: 100vw !important;
-    perspective: 900px;
+    perspective: 720px;
   }
 
   .deck-pool-stage.is-rolling-left,
@@ -483,71 +483,71 @@ select:focus {
   }
 
   .deck-pool-stage > div:first-child {
-    width: 72%;
-    height: 82px;
-    bottom: -22px;
+    width: 58%;
+    height: 54px;
+    bottom: -14px;
   }
 
   .deck-pool-card {
-    height: 246px;
-    width: 159px;
-    filter: brightness(0.9) drop-shadow(0 18px 32px rgba(0, 0, 0, 0.42));
-    transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1), opacity 240ms ease;
+    height: min(188px, 48dvh);
+    width: min(122px, 31dvh);
+    filter: brightness(0.9) drop-shadow(0 12px 22px rgba(0, 0, 0, 0.38));
+    transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease;
   }
 
   .deck-pool-card-enter {
-    height: 246px;
-    width: 159px;
-    animation-duration: 320ms;
+    height: min(188px, 48dvh);
+    width: min(122px, 31dvh);
+    animation-duration: 260ms;
   }
 
   .deck-pool-card.is-active {
-    filter: brightness(1.04) drop-shadow(0 28px 42px rgba(0, 0, 0, 0.54));
+    filter: brightness(1.03) drop-shadow(0 18px 28px rgba(0, 0, 0, 0.48));
   }
 
   .deck-pool-card.is-active::after {
-    inset: -7px;
+    inset: -5px;
     box-shadow: none;
   }
 
   .selected-flight-card {
-    bottom: 31vh;
-    height: 246px;
-    width: 159px;
-    filter: drop-shadow(0 24px 42px rgba(0, 0, 0, 0.56));
+    bottom: 25dvh;
+    height: min(188px, 48dvh);
+    width: min(122px, 31dvh);
+    filter: drop-shadow(0 18px 30px rgba(0, 0, 0, 0.5));
   }
 
   .final-arrange-card {
-    bottom: 31vh;
-    height: 230px;
-    width: 149px;
-    filter: drop-shadow(0 24px 46px rgba(0, 0, 0, 0.58));
+    bottom: 25dvh;
+    height: min(172px, 44dvh);
+    width: min(111px, 28dvh);
+    filter: drop-shadow(0 18px 32px rgba(0, 0, 0, 0.52));
   }
 
   .deck-pool-auto-draw {
-    bottom: calc(31vh + 270px) !important;
+    bottom: calc(25dvh + min(205px, 52dvh)) !important;
   }
 
   .deck-pool-nav {
     top: auto;
-    bottom: 8.5rem;
+    bottom: 4.75rem;
   }
 }
 
 @media (max-width: 480px) {
   .deck-pool-card,
   .deck-pool-card-enter {
-    height: 222px;
-    width: 144px;
+    height: min(168px, 46dvh);
+    width: min(109px, 30dvh);
   }
 
   .selected-flight-card {
-    height: 222px;
-    width: 144px;
+    height: min(168px, 46dvh);
+    width: min(109px, 30dvh);
   }
 
   .deck-pool-auto-draw {
-    bottom: calc(31vh + 246px) !important;
+    bottom: calc(25dvh + min(182px, 50dvh)) !important;
   }
 
   .deck-pool-nav {
@@ -562,15 +562,49 @@ select:focus {
 
   .mobile-spread-landscape {
     display: block;
+    padding: 0.75rem 1rem;
   }
 
   .mobile-spread-landscape .reading-spread-stage {
-    min-width: 920px;
+    --spread-stage-height: min(70dvh, 260px);
+    --spread-card-w: min(76px, 19dvh);
+    min-width: min(720px, calc(100dvw - 2rem));
+    min-height: var(--spread-stage-height);
+    transform-origin: top center;
+  }
+
+  .mobile-spread-landscape .reading-spread-stage[data-variant='single'] {
+    --spread-card-w: min(92px, 23dvh);
+  }
+
+  .mobile-spread-landscape .reading-spread-stage[data-variant='line'] {
+    --spread-card-w: min(86px, 21dvh);
+  }
+
+  .mobile-spread-landscape .reading-spread-stage[data-variant='pyramid'],
+  .mobile-spread-landscape .reading-spread-stage[data-variant='celtic'],
+  .mobile-spread-landscape .reading-spread-stage[data-variant='tree'] {
+    --spread-stage-height: min(78dvh, 300px);
+    --spread-card-w: min(58px, 15dvh);
   }
 
   .mobile-spread-landscape .reading-spread-stage[data-variant='zodiac'],
+  .mobile-spread-landscape .reading-spread-stage[data-variant='hexagram'],
   .mobile-spread-landscape .reading-spread-stage[data-variant='solomon'] {
-    min-width: 1120px;
+    --spread-stage-height: min(82dvh, 320px);
+    --spread-card-w: min(46px, 12dvh);
+    min-width: min(820px, calc(100dvw - 2rem));
+  }
+
+  .mobile-spread-landscape .spread-result-enter {
+    animation-duration: 360ms;
+    filter: none;
+  }
+
+  .mobile-spread-landscape .spread-result-enter > div:first-child {
+    margin-bottom: 0.35rem;
+    font-size: 9px;
+    gap: 0.35rem;
   }
 }
 
