@@ -467,10 +467,11 @@ select:focus {
 
 @media (max-width: 900px), (max-height: 520px) {
   .deck-pool-overlay {
-    touch-action: pan-x;
+    touch-action: none;
   }
 
   .deck-pool-stage {
+    touch-action: pan-x;
     bottom: 18dvh !important;
     height: min(150px, 42dvh) !important;
     width: 100vw !important;
