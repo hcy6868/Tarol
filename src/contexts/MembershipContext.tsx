@@ -1,6 +1,6 @@
 'use client'
 
-import { createContext, useContext, useEffect, useState } from 'react'
+import { createContext, useContext, useEffect, useMemo, useState } from 'react'
 import { useAuth } from '@/contexts/AuthContext'
 import { createClient } from '@/lib/supabase/client'
 
@@ -22,7 +22,7 @@ export function MembershipProvider({ children }: { children: React.ReactNode }) 
   const { user, isGuest } = useAuth()
   const [tier, setTier] = useState<MemberTier>('free')
   const [expiresAt, setExpiresAt] = useState<string | null>(null)
-  const supabase = createClient()
+  const supabase = useMemo(() => createClient(), [])
 
   useEffect(() => {
     if (!user || isGuest) return
@@ -44,7 +44,7 @@ export function MembershipProvider({ children }: { children: React.ReactNode }) 
         setTier('free')
         setExpiresAt(null)
       })
-  }, [user, isGuest])
+  }, [user, isGuest, supabase])
 
   return (
     <MembershipContext.Provider value={{ tier, isMember: tier !== 'free', expiresAt }}>

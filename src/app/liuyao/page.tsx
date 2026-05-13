@@ -1,8 +1,9 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { motion } from 'framer-motion'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { useAuth } from '@/contexts/AuthContext'
 import { useMembership } from '@/contexts/MembershipContext'
 import { UserMenu } from '@/components/UserMenu'
@@ -105,7 +106,8 @@ function bumpTodayLiuyaoCount(userId: string) {
 function getLiuyaoLimit(tier: string) { if (tier === 'max') return 999; return tier === 'pro' ? 20 : 5 }
 
 export default function Liuyao() {
-  const { user, signOut } = useAuth()
+  const router = useRouter()
+  const { user, loading, signOut } = useAuth()
   const { tier } = useMembership()
   const [question, setQuestion] = useState('')
   const [questionType, setQuestionType] = useState('综合')
@@ -114,6 +116,12 @@ export default function Liuyao() {
   const [interpretation, setInterpretation] = useState('')
   const [isInterpreting, setIsInterpreting] = useState(false)
   const [showUpgrade, setShowUpgrade] = useState(false)
+
+  useEffect(() => {
+    if (!loading && !user) {
+      router.replace('/auth/login')
+    }
+  }, [loading, router, user])
 
   const todayCount = getTodayLiuyaoCount(user?.id ?? '')
   const limit = getLiuyaoLimit(tier)
@@ -207,6 +215,14 @@ export default function Liuyao() {
     } finally {
       setIsInterpreting(false)
     }
+  }
+
+  if (loading || !user) {
+    return (
+      <div className="tarot-page-grain flex min-h-screen items-center justify-center bg-[#080807] text-[#eee7db]">
+        <div className="text-xs tracking-[0.28em] text-[#eee7db]/40">正在进入登录</div>
+      </div>
+    )
   }
 
   return (
