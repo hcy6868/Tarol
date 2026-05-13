@@ -41,6 +41,8 @@ export const ShuffleAnimation: React.FC<ShuffleAnimationProps> = ({
   const [hasAutoDraw, setHasAutoDraw] = useState(false)
   const [mounted, setMounted] = useState(false)
   const [rollDirection, setRollDirection] = useState<-1 | 0 | 1>(0)
+  const [isCompact, setIsCompact] = useState(false)
+  const touchStartX = useRef<number | null>(null)
   const selectedIdsRef = useRef<Set<string>>(new Set())
   const selectedCardsRef = useRef<TarotCardData[]>([])
   const enterDelays = useRef<Record<string, number>>({})
@@ -60,6 +62,15 @@ export const ShuffleAnimation: React.FC<ShuffleAnimationProps> = ({
       window.removeEventListener('keydown', handleKey)
     }
   }, [onExit])
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia('(max-width: 768px)')
+    const updateCompact = () => setIsCompact(mediaQuery.matches)
+
+    updateCompact()
+    mediaQuery.addEventListener('change', updateCompact)
+    return () => mediaQuery.removeEventListener('change', updateCompact)
+  }, [])
 
   const move = (direction: -1 | 1) => {
     if (isCompleting) return
@@ -158,6 +169,18 @@ export const ShuffleAnimation: React.FC<ShuffleAnimationProps> = ({
     selectActiveCard()
   }
 
+  const handleTouchStart = (event: React.TouchEvent<HTMLDivElement>) => {
+    touchStartX.current = event.touches[0]?.clientX ?? null
+  }
+
+  const handleTouchEnd = (event: React.TouchEvent<HTMLDivElement>) => {
+    if (touchStartX.current === null) return
+    const deltaX = event.changedTouches[0]?.clientX - touchStartX.current
+    touchStartX.current = null
+    if (Math.abs(deltaX) < 34) return
+    move(deltaX > 0 ? -1 : 1)
+  }
+
   if (!mounted) return null
   return createPortal(
     <div
@@ -186,6 +209,8 @@ export const ShuffleAnimation: React.FC<ShuffleAnimationProps> = ({
           className="fixed left-1/2 bottom-[30vh] h-[390px] w-[min(1040px,92vw)] -translate-x-1/2 z-[121] deck-pool-stage ${
             rollDirection < 0 ? 'is-rolling-left' : rollDirection > 0 ? 'is-rolling-right' : ''
           }"
+          onTouchStart={handleTouchStart}
+          onTouchEnd={handleTouchEnd}
         >
           <div className="absolute bottom-[-38px] left-1/2 h-[130px] w-[78%] -translate-x-1/2 rounded-[50%] border border-white/10 border-t-white/20 opacity-70" />
           <div className="absolute bottom-[-8px] left-1/2 h-px w-[86%] -translate-x-1/2 bg-gradient-to-r from-transparent via-white/18 to-transparent" />
@@ -193,18 +218,18 @@ export const ShuffleAnimation: React.FC<ShuffleAnimationProps> = ({
           {deck.map((card, index) => {
             const offset = getOffset(index, activeIndex, deck.length)
             const distance = Math.abs(offset)
-            const isVisible = distance <= 9
+            const isVisible = distance <= (isCompact ? 4 : 9)
             if (!isVisible) return null
             const isSelected = selectedCards.some((selected) => selected.id === card.id)
-            const arcAngle = offset * 10
+            const arcAngle = offset * (isCompact ? 16 : 10)
             const arcRadians = (arcAngle * Math.PI) / 180
-            const x = Math.sin(arcRadians) * 650
-            const y = distance === 0 ? -10 : 4 + distance * 8 + (Math.abs(offset) % 2) * 3
-            const z = Math.cos(arcRadians) * 160 - 80
-            const rotateY = arcAngle * -0.62
-            const rotateX = distance === 0 ? 0 : Math.min(5, distance * 1.0)
-            const scale = Math.max(0.56, 1 - distance * 0.055)
-            const opacity = isSelected ? 0.22 : Math.max(0.18, 1 - distance * 0.13)
+            const x = isCompact ? offset * 96 : Math.sin(arcRadians) * 650
+            const y = isCompact ? (distance === 0 ? -4 : 12 + distance * 5) : distance === 0 ? -10 : 4 + distance * 8 + (Math.abs(offset) % 2) * 3
+            const z = isCompact ? -distance * 18 : Math.cos(arcRadians) * 160 - 80
+            const rotateY = isCompact ? 0 : arcAngle * -0.62
+            const rotateX = isCompact ? 0 : distance === 0 ? 0 : Math.min(5, distance * 1.0)
+            const scale = isCompact ? Math.max(0.76, 1 - distance * 0.07) : Math.max(0.56, 1 - distance * 0.055)
+            const opacity = isSelected ? 0.22 : Math.max(isCompact ? 0.28 : 0.18, 1 - distance * (isCompact ? 0.17 : 0.13))
 
             return (
               <div
@@ -306,7 +331,7 @@ export const ShuffleAnimation: React.FC<ShuffleAnimationProps> = ({
         <div className="absolute bottom-12 left-1/2 w-full max-w-2xl -translate-x-1/2 px-6 text-center">
           <p className="text-[11px] tracking-[0.34em] text-[#eee7db]/36">从牌池中选择</p>
           <p className="mt-3 text-sm leading-7 text-[#eee7db]/56">
-            {'\u5de6\u53f3\u6eda\u52a8\u724c\u6c60\uff0c\u5c06\u60f3\u62bd\u7684\u724c\u79fb\u5230\u4e2d\u592e\u540e\u70b9\u51fb\u3002\u5df2\u9009 '}
+            {isCompact ? '\u5de6\u53f3\u6ed1\u52a8\u724c\u6c60\uff0c\u70b9\u4e2d\u592e\u724c\u62bd\u53d6\u3002\u5df2\u9009 ' : '\u5de6\u53f3\u6eda\u52a8\u724c\u6c60\uff0c\u5c06\u60f3\u62bd\u7684\u724c\u79fb\u5230\u4e2d\u592e\u540e\u70b9\u51fb\u3002\u5df2\u9009 '}
             {selectedCards.length} / {selectedCount}
           </p>
           <div className="mx-auto mt-5 flex max-w-md justify-center gap-3">
