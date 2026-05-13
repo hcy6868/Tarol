@@ -251,7 +251,7 @@ export default function Liuyao() {
             <p className="text-[11px] tracking-[0.3em] text-[#eee7db]/28">三枚铜钱，六次成卦</p>
             <h2 className="mt-2 font-serif text-5xl text-[#f4ead9] sm:text-6xl">六爻占卜</h2>
             <p className="mt-5 max-w-xl text-sm leading-7 tracking-[0.08em] text-[#eee7db]/42">
-              先把问题放稳，再摇出六爻。本卦看当下，变爻看转机，之卦看事情的去处。
+              先提出问题，再摇出六爻。本卦看当下，变爻看转机，之卦看事情的去处。
             </p>
           </div>
 
@@ -259,7 +259,7 @@ export default function Liuyao() {
             <section className="rounded-[26px] border border-white/[0.07] bg-white/[0.02] p-5 sm:p-6">
               <div className="flex items-center justify-between gap-3">
                 <label className="text-[10px] tracking-[0.22em] text-[#eee7db]/26">所问之事</label>
-                <span className="text-[10px] tracking-[0.12em] text-[#d8b66f]/50">不填则默认测今日运势</span>
+                <span className="text-[10px] tracking-[0.12em] text-[#d8b66f]/50">不填默认测今日运势</span>
               </div>
               <textarea
                 value={question}
