@@ -320,8 +320,18 @@ export const ShuffleAnimation: React.FC<ShuffleAnimationProps> = ({
         </div>
 
         {flyingCards.map(({ card, slot }) => {
-          const centerOffset = (selectedCount - 1) / 2
-          const slotX = (centerOffset - slot) * 148
+          const viewportW = typeof window !== 'undefined' ? window.innerWidth : 1280
+          const maxPerRow = Math.max(4, Math.min(selectedCount, Math.floor((viewportW - 140) / 148)))
+          const rowIdx = Math.floor(slot / maxPerRow)
+          const col = slot % maxPerRow
+          const rowCount = Math.ceil(selectedCount / maxPerRow)
+          const rowSize = rowIdx === rowCount - 1
+            ? selectedCount - rowIdx * maxPerRow
+            : maxPerRow
+          const centerOffset = (rowSize - 1) / 2
+          const slotX = (centerOffset - col) * 148
+          const rowSpacing = isCompact ? 128 : 186
+          const slotY = 235 - rowIdx * rowSpacing
 
           return (
             <div
@@ -330,6 +340,7 @@ export const ShuffleAnimation: React.FC<ShuffleAnimationProps> = ({
               style={
                 {
                   '--slot-x': `${slotX}px`,
+                  '--slot-y': `${slotY}px`,
                   '--slot-delay': `${slot * 0.03}s`,
                 } as React.CSSProperties
               }
