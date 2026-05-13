@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
 import { useRouter } from 'next/navigation'
 
@@ -14,6 +14,7 @@ interface ModuleCardProps {
   leaving: boolean
   leavingIndex: number | null
   onNavigate: (index: number) => void
+  suppressClickRef?: React.MutableRefObject<boolean>
 }
 
 const cardVariant = {
@@ -27,6 +28,90 @@ const cardVariant = {
 
 const sealNames = ['ARCANA', 'SCRIPT', 'LUNAR', 'COINS', 'FOUR', 'ASTRA']
 
+function Sigil({ pattern }: { pattern: number }) {
+  const common = { className: 'module-sigil-svg', viewBox: '0 0 100 100', preserveAspectRatio: 'xMidYMid meet' as const }
+  switch (pattern) {
+    case 0:
+      // Arcana: six-pointed star within circle
+      return (
+        <svg {...common}>
+          <circle cx="50" cy="50" r="34" pathLength={100} />
+          <polygon points="50,18 78,66 22,66" pathLength={100} />
+          <polygon points="50,82 78,34 22,34" pathLength={100} />
+          <circle cx="50" cy="50" r="6" pathLength={100} />
+          <circle cx="50" cy="50" r="1.2" data-fill="true" />
+        </svg>
+      )
+    case 1:
+      // Script: horizontal strokes + vertical seal
+      return (
+        <svg {...common}>
+          <line x1="24" y1="28" x2="76" y2="28" pathLength={100} />
+          <line x1="28" y1="44" x2="72" y2="44" pathLength={100} />
+          <line x1="22" y1="60" x2="78" y2="60" pathLength={100} />
+          <line x1="32" y1="76" x2="68" y2="76" pathLength={100} />
+          <rect x="44" y="20" width="12" height="62" rx="1" pathLength={100} />
+          <circle cx="50" cy="50" r="2" data-fill="true" />
+        </svg>
+      )
+    case 2:
+      // Lunar: crescent + orbit rings
+      return (
+        <svg {...common}>
+          <circle cx="50" cy="50" r="30" pathLength={100} />
+          <ellipse cx="50" cy="50" rx="38" ry="12" pathLength={100} />
+          <path d="M 60 28 A 26 26 0 1 0 60 72 A 20 20 0 1 1 60 28 Z" pathLength={100} />
+          <circle cx="72" cy="36" r="1.4" data-fill="true" />
+          <circle cx="28" cy="64" r="1" data-fill="true" />
+        </svg>
+      )
+    case 3:
+      // Coins: three overlapping hexagons
+      return (
+        <svg {...common}>
+          <polygon points="50,20 66,30 66,50 50,60 34,50 34,30" pathLength={100} />
+          <polygon points="30,40 46,50 46,70 30,80 14,70 14,50" pathLength={100} />
+          <polygon points="70,40 86,50 86,70 70,80 54,70 54,50" pathLength={100} />
+          <circle cx="50" cy="40" r="2" pathLength={100} />
+          <circle cx="30" cy="60" r="2" pathLength={100} />
+          <circle cx="70" cy="60" r="2" pathLength={100} />
+        </svg>
+      )
+    case 4:
+      // Four: bagua-style cross with trigrams
+      return (
+        <svg {...common}>
+          <rect x="18" y="18" width="64" height="64" pathLength={100} />
+          <line x1="18" y1="50" x2="82" y2="50" pathLength={100} />
+          <line x1="50" y1="18" x2="50" y2="82" pathLength={100} />
+          <line x1="30" y1="30" x2="70" y2="70" pathLength={100} />
+          <line x1="70" y1="30" x2="30" y2="70" pathLength={100} />
+          <circle cx="50" cy="50" r="10" pathLength={100} />
+          <circle cx="50" cy="50" r="2" data-fill="true" />
+        </svg>
+      )
+    case 5:
+      // Astra: star chart with concentric + spokes
+      return (
+        <svg {...common}>
+          <circle cx="50" cy="50" r="34" pathLength={100} />
+          <circle cx="50" cy="50" r="22" pathLength={100} />
+          <circle cx="50" cy="50" r="10" pathLength={100} />
+          {Array.from({ length: 8 }).map((_, i) => {
+            const a = (i / 8) * Math.PI * 2
+            const x1 = 50 + Math.cos(a) * 10
+            const y1 = 50 + Math.sin(a) * 10
+            const x2 = 50 + Math.cos(a) * 34
+            const y2 = 50 + Math.sin(a) * 34
+            return <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} pathLength={100} />
+          })}
+        </svg>
+      )
+    default:
+      return null
+  }
+}
+
 export function ModuleCard({
   icon,
   title,
@@ -37,9 +122,11 @@ export function ModuleCard({
   leaving,
   leavingIndex,
   onNavigate,
+  suppressClickRef,
 }: ModuleCardProps) {
   const router = useRouter()
   const [hovered, setHovered] = useState(false)
+  const cardRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     if (available && href) router.prefetch(href)
@@ -48,10 +135,36 @@ export function ModuleCard({
   const handleClick = (e: React.MouseEvent) => {
     if (!available || !href) return
     if (leaving) return
+    if (suppressClickRef?.current) {
+      e.preventDefault()
+      return
+    }
     e.preventDefault()
     router.prefetch(href)
     onNavigate(index)
     window.setTimeout(() => router.push(href), 430)
+  }
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    const el = cardRef.current
+    if (!el) return
+    const rect = el.getBoundingClientRect()
+    const px = (e.clientX - rect.left) / rect.width
+    const py = (e.clientY - rect.top) / rect.height
+    const ry = (px - 0.5) * 7
+    const rx = (0.5 - py) * 6
+    el.style.setProperty('--rx', `${rx}deg`)
+    el.style.setProperty('--ry', `${ry}deg`)
+    el.style.setProperty('--mx', `${px * 100}%`)
+    el.style.setProperty('--my', `${py * 100}%`)
+  }
+
+  const handleMouseLeave = () => {
+    setHovered(false)
+    const el = cardRef.current
+    if (!el) return
+    el.style.setProperty('--rx', '0deg')
+    el.style.setProperty('--ry', '0deg')
   }
 
   const isSelected = leaving && leavingIndex === index
@@ -91,32 +204,34 @@ export function ModuleCard({
     >
       <motion.div
         onMouseEnter={() => setHovered(true)}
-        onMouseLeave={() => setHovered(false)}
+        onMouseLeave={handleMouseLeave}
+        onMouseMove={handleMouseMove}
         onClick={handleClick}
         animate={{ y: hovered && !leaving ? -3 : 0 }}
         transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
         className="group relative cursor-pointer"
       >
+        <div className="module-breath-aura" />
         <div className="pointer-events-none absolute -inset-4 rounded-[28px] bg-[#d8b66f]/[0.055] opacity-0 blur-2xl transition-opacity duration-700 group-hover:opacity-100" />
         <div className="module-card-aura pointer-events-none absolute -inset-1 rounded-[24px] opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
 
         <article
-          className="module-seal-card relative min-h-[218px] overflow-hidden rounded-[22px] border border-[#eee7db]/[0.075] bg-[#0d0b10] p-5 transition-[background-color,border-color,box-shadow] duration-500 sm:min-h-[226px] sm:p-6"
+          ref={cardRef}
+          className="module-seal-card module-card-tilt relative min-h-[168px] overflow-hidden rounded-[22px] border border-[#eee7db]/[0.075] bg-[#0d0b10] p-5 sm:min-h-[172px] sm:p-6"
           style={{
-            borderColor: isActive ? 'rgba(216, 182, 111, 0.24)' : 'rgba(238, 231, 219, 0.075)',
+            borderColor: isActive ? 'rgba(216, 182, 111, 0.3)' : 'rgba(238, 231, 219, 0.075)',
             backgroundColor: isActive ? '#121018' : '#0d0b10',
             boxShadow: isActive
-              ? '0 24px 70px rgba(3, 2, 4, 0.42)'
+              ? '0 28px 80px rgba(3, 2, 4, 0.5), 0 0 0 1px rgba(216, 182, 111, 0.06) inset'
               : '0 18px 54px rgba(3, 2, 4, 0.28)',
           }}
         >
-          <div className="pointer-events-none absolute inset-3 rounded-[17px] border border-[#eee7db]/[0.045]" />
-          <div className="pointer-events-none absolute inset-x-7 top-0 h-px bg-gradient-to-r from-transparent via-[#d8b66f]/25 to-transparent" />
-          <div className="pointer-events-none absolute inset-x-9 bottom-0 h-px bg-gradient-to-r from-transparent via-[#eee7db]/10 to-transparent" />
-          <div className={`module-seal-pattern module-seal-pattern--${pattern}`} />
-          <div className={`module-seal-sigil module-seal-sigil--${pattern}`} />
+          <div className="module-sweep-light" />
+          <div className="module-frame-line pointer-events-none absolute inset-3 rounded-[17px] border border-[#eee7db]/[0.045]" />
+          <div className="module-top-line pointer-events-none absolute inset-x-7 top-0 h-px bg-gradient-to-r from-transparent via-[#d8b66f]/25 to-transparent" />
+          <Sigil pattern={pattern} />
 
-          <div className="relative z-10 flex min-h-[178px] flex-col justify-between sm:min-h-[184px]">
+          <div className="relative z-10 flex min-h-[128px] flex-col justify-between sm:min-h-[130px]">
             <div className="flex items-start justify-between gap-6">
               <div>
                 <p className="text-[9px] tracking-[0.34em] text-[#eee7db]/24">{sealNames[pattern]}</p>

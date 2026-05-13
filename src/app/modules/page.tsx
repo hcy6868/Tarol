@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useMemo } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
 import Link from 'next/link'
 import { ModuleCard } from '@/components/ModuleCard'
@@ -68,19 +68,177 @@ function generateParticles(count: number) {
   }))
 }
 
+const AUTO_SPEED = 0.022 // deg per frame ≈ 1.3deg/s — very slow and meditative
+const ORBIT_RADIUS = 520 // px (horizontal) — cards swing wide of the hole
+const DRAG_SENSITIVITY = 0.22 // deg per pixel horizontal drag
+const WHEEL_SENSITIVITY = 0.045 // deg per wheel-delta unit — small, so one tick nudges
+const DRAG_THRESHOLD = 6 // px of movement before we treat pointer as drag
+
 export default function Modules() {
   const { user, loading, signOut } = useAuth()
   const [leaving, setLeaving] = useState(false)
   const [leavingIndex, setLeavingIndex] = useState<number | null>(null)
   const particles = useMemo(() => generateParticles(8), [])
 
+  const stageRef = useRef<HTMLDivElement>(null)
+  const angleRef = useRef(0)
+  const velocityRef = useRef(0)
+  const draggingRef = useRef(false)
+  const dragStartXRef = useRef(0)
+  const lastDragXRef = useRef(0)
+  const lastDragTRef = useRef(0)
+  const suppressClickRef = useRef(false)
+  const rafRef = useRef<number | null>(null)
+  const nodeRefs = useRef<Array<HTMLDivElement | null>>([])
+
   const handleNavigate = (index: number) => {
     setLeaving(true)
     setLeavingIndex(index)
   }
 
+  // Apply angle to all orbit nodes — compute front-view 3D position
+  // Horizontal: x = cos(a) * R  (left ↔ right)
+  // Depth:      z = sin(a) * R  (front ↔ back)  positive z = toward camera
+  const applyAngle = (baseAngle: number) => {
+    const n = modules.length
+    nodeRefs.current.forEach((el, i) => {
+      if (!el) return
+      const a = ((baseAngle + (i * 360) / n) * Math.PI) / 180
+      const cos = Math.cos(a)
+      const sin = Math.sin(a)
+      const tx = cos * ORBIT_RADIUS
+      const tz = sin * 260 // depth compressed so perspective isn't dizzying
+
+      // Depth cue: -1 (far back) … +1 (closest to camera)
+      const depth = sin
+      const scale = 0.58 + 0.52 * ((depth + 1) / 2) // 0.58 at back, 1.10 at front
+      const opacity = sin < -0.85 ? 0 : 0.18 + 0.82 * ((depth + 1) / 2)
+      const blur = Math.max(0, -depth) * 3.5 // back cards get blurrier
+      const zIndex = Math.round(100 + depth * 50)
+
+      el.style.setProperty('--tx', `${tx}px`)
+      el.style.setProperty('--tz', `${tz}px`)
+      el.style.setProperty('--scale', scale.toFixed(3))
+      el.style.setProperty('--opacity', opacity.toFixed(3))
+      el.style.setProperty('--blur', `${blur.toFixed(2)}px`)
+      el.style.setProperty('--z-index', `${zIndex}`)
+    })
+  }
+
+  useEffect(() => {
+    applyAngle(angleRef.current)
+
+    const tick = () => {
+      if (!draggingRef.current) {
+        if (Math.abs(velocityRef.current) > 0.001) {
+          // Inertia decay after release
+          angleRef.current += velocityRef.current
+          velocityRef.current *= 0.94
+          if (Math.abs(velocityRef.current) < AUTO_SPEED) {
+            velocityRef.current = 0
+          }
+        } else {
+          angleRef.current += AUTO_SPEED
+        }
+        applyAngle(angleRef.current)
+      }
+      rafRef.current = requestAnimationFrame(tick)
+    }
+    rafRef.current = requestAnimationFrame(tick)
+    return () => {
+      if (rafRef.current !== null) cancelAnimationFrame(rafRef.current)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  // Wheel → rotate (small, capped delta so one tick nudges instead of flinging)
+  useEffect(() => {
+    const stage = stageRef.current
+    if (!stage) return
+
+    const onWheel = (e: WheelEvent) => {
+      e.preventDefault()
+      const raw = (e.deltaY + e.deltaX) * WHEEL_SENSITIVITY
+      const delta = Math.max(-6, Math.min(6, raw))
+      angleRef.current += delta
+      velocityRef.current = delta * 0.35
+      applyAngle(angleRef.current)
+    }
+    stage.addEventListener('wheel', onWheel, { passive: false })
+    return () => stage.removeEventListener('wheel', onWheel)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  // Pointer drag → horizontal rotation. Defer pointer capture until user actually
+  // drags past a threshold, so single clicks on cards aren't swallowed.
+  useEffect(() => {
+    const stage = stageRef.current
+    if (!stage) return
+
+    const onDown = (e: PointerEvent) => {
+      // Don't start drag on non-primary buttons
+      if (e.button !== 0) return
+      draggingRef.current = true
+      suppressClickRef.current = false
+      dragStartXRef.current = e.clientX
+      lastDragXRef.current = e.clientX
+      lastDragTRef.current = performance.now()
+      velocityRef.current = 0
+    }
+
+    const onMove = (e: PointerEvent) => {
+      if (!draggingRef.current) return
+      const totalDx = e.clientX - dragStartXRef.current
+      // Below threshold: treat as still "maybe a click" — don't rotate, don't capture
+      if (!suppressClickRef.current && Math.abs(totalDx) <= DRAG_THRESHOLD) return
+
+      if (!suppressClickRef.current) {
+        // Crossed threshold: upgrade to drag
+        suppressClickRef.current = true
+        stage.classList.add('is-dragging')
+        try { stage.setPointerCapture(e.pointerId) } catch { /* ignore */ }
+      }
+
+      const dx = e.clientX - lastDragXRef.current
+      const t = performance.now()
+      const dt = Math.max(1, t - lastDragTRef.current)
+      // Negative sign → drag right rotates clockwise (cards follow the hand)
+      const delta = -dx * DRAG_SENSITIVITY
+      angleRef.current += delta
+      applyAngle(angleRef.current)
+      velocityRef.current = delta * (16 / dt)
+
+      lastDragXRef.current = e.clientX
+      lastDragTRef.current = t
+    }
+
+    const onUp = (e: PointerEvent) => {
+      if (!draggingRef.current) return
+      draggingRef.current = false
+      stage.classList.remove('is-dragging')
+      try { stage.releasePointerCapture(e.pointerId) } catch { /* ignore */ }
+      if (suppressClickRef.current) {
+        window.setTimeout(() => { suppressClickRef.current = false }, 120)
+      }
+    }
+
+    stage.addEventListener('pointerdown', onDown)
+    stage.addEventListener('pointermove', onMove)
+    stage.addEventListener('pointerup', onUp)
+    stage.addEventListener('pointercancel', onUp)
+    return () => {
+      stage.removeEventListener('pointerdown', onDown)
+      stage.removeEventListener('pointermove', onMove)
+      stage.removeEventListener('pointerup', onUp)
+      stage.removeEventListener('pointercancel', onUp)
+    }
+  }, [])
+
   return (
-    <div className="tarot-page-grain relative min-h-screen bg-[#08070a] text-[#eee7db]">
+    <div className="tarot-page-grain relative h-screen overflow-hidden bg-[#08070a] text-[#eee7db]">
+      {/* drifting cosmic mist */}
+      <div className="modules-mist" aria-hidden="true" />
+
       {/* floating golden particles */}
       {particles.map((p, i) => (
         <div
@@ -100,65 +258,90 @@ export default function Modules() {
         />
       ))}
 
-      <div className="relative z-10">
-        {/* Header */}
-        <motion.header
-          initial={{ opacity: 0, y: -8 }}
-          animate={leaving ? { opacity: 0 } : { opacity: 1, y: 0 }}
-          transition={{ duration: 0.58, ease: [0.22, 1, 0.36, 1] }}
-          className="mx-auto flex h-20 max-w-7xl items-center justify-between px-5"
-        >
-          <Link href="/" className="font-serif text-lg tracking-[0.28em] text-[#f5ead8]">
-            Mysterious
-          </Link>
-          <div className="flex items-center gap-6">
-            {!loading &&
-              (user ? (
-                <UserMenu user={user} onSignOut={signOut} />
-              ) : (
-                <Link
-                  href="/auth/login"
-                  className="text-xs tracking-[0.2em] text-[#d8b46f]/45 hover:text-[#d8b46f] transition-colors"
-                >
-                  登录
-                </Link>
-              ))}
+      {/* Header */}
+      <motion.header
+        initial={{ opacity: 0, y: -8 }}
+        animate={leaving ? { opacity: 0 } : { opacity: 1, y: 0 }}
+        transition={{ duration: 0.58, ease: [0.22, 1, 0.36, 1] }}
+        className="absolute top-0 left-0 right-0 z-30 mx-auto flex h-20 max-w-7xl items-center justify-between px-5"
+      >
+        <Link href="/" className="font-serif text-lg tracking-[0.28em] text-[#f5ead8]">
+          Mysterious
+        </Link>
+        <div className="flex items-center gap-6">
+          {!loading &&
+            (user ? (
+              <UserMenu user={user} onSignOut={signOut} />
+            ) : (
+              <Link
+                href="/auth/login"
+                className="text-xs tracking-[0.2em] text-[#d8b46f]/45 hover:text-[#d8b46f] transition-colors"
+              >
+                登录
+              </Link>
+            ))}
+        </div>
+      </motion.header>
+
+      {/* Title overlay */}
+      <motion.div
+        initial={{ opacity: 0, y: 24 }}
+        animate={leaving ? { opacity: 0, y: -12 } : { opacity: 1, y: 0 }}
+        transition={{ duration: 0.78, ease: [0.22, 1, 0.36, 1], delay: 0.08 }}
+        className="pointer-events-none absolute left-0 right-0 top-20 z-20 mx-auto text-center sm:top-24"
+      >
+        <h1 className="relative font-serif text-4xl tracking-[0.06em] text-[#f4ead9] sm:text-5xl">
+          探索秘境
+        </h1>
+        <div className="meridian-line" aria-hidden="true">
+          <div className="meridian-line__base" />
+          <div className="meridian-line__flow" />
+          <div className="meridian-line__dot" />
+        </div>
+        <p className="relative mt-3 text-xs tracking-[0.18em] text-[#eee7db]/32">
+          滚动或拖动，让六境围着你转动
+        </p>
+      </motion.div>
+
+      {/* Orbit stage — fills the entire viewport so the hole sits dead center */}
+      <motion.div
+        initial={{ opacity: 0, y: 40 }}
+        animate={
+          leaving
+            ? { opacity: 0, y: -20, transition: { duration: 0.42, ease: [0.22, 1, 0.36, 1] } }
+            : { opacity: 1, y: 0, transition: { duration: 0.9, ease: [0.22, 1, 0.36, 1], delay: 0.05 } }
+        }
+        className="absolute inset-0 z-10"
+      >
+        <div ref={stageRef} className="orbit-stage">
+          {/* Space-warp ripples */}
+          <div className="space-warp" aria-hidden="true">
+            <div className="space-warp__ring" />
+            <div className="space-warp__ring" />
+            <div className="space-warp__ring" />
+            <div className="space-warp__ring" />
+            <div className="space-warp__ring" />
           </div>
-        </motion.header>
 
-        {/* Main content */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={
-            leaving
-              ? { opacity: 0, scale: 0.985, transition: { duration: 0.42, ease: [0.22, 1, 0.36, 1] } }
-              : { opacity: 1, scale: 1, transition: { duration: 0.58, ease: [0.22, 1, 0.36, 1] } }
-          }
-          className="mx-auto max-w-4xl px-5 pb-24 pt-8 sm:pt-14"
-        >
-          {/* Title with radial glow */}
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={leaving ? { opacity: 0 } : { opacity: 1, y: 0 }}
-            transition={{ duration: 0.78, ease: [0.22, 1, 0.36, 1], delay: 0.08 }}
-            className="relative mb-10 text-center sm:mb-12"
-          >
-            {/* title glow bloom */}
-            <div className="absolute left-1/2 top-1/2 h-64 w-64 -translate-x-1/2 -translate-y-1/2 animate-titleGlow rounded-full bg-[radial-gradient(circle,rgba(216,182,111,0.055)_0%,transparent_70%)]" />
-            <h1 className="relative font-serif text-5xl tracking-[0.06em] text-[#f4ead9] sm:text-6xl">
-              探索秘境
-            </h1>
-            <div className="relative mx-auto mt-6 h-px w-16 bg-gradient-to-r from-transparent via-[#f4ead9]/30 to-transparent" />
-            <p className="relative mt-5 text-sm tracking-[0.16em] text-[#eee7db]/24">
-              安静选择一个入口，让答案慢慢浮现
-            </p>
-          </motion.div>
+          {/* Black hole core */}
+          <div className="black-hole" aria-hidden="true">
+            <div className="black-hole__disk" />
+            <div className="black-hole__event-horizon" />
+            <div className="black-hole__photon-ring" />
+            <div className="black-hole__lens" />
+            <div className="black-hole__halo" />
+            <div className="black-hole__halo black-hole__halo--2" />
+            <div className="black-hole__halo black-hole__halo--3" />
+          </div>
 
-          {/* Module cards */}
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 sm:gap-x-10 sm:gap-y-6">
-            {modules.map((mod, i) => (
+          {/* Orbiting cards */}
+          {modules.map((mod, i) => (
+            <div
+              key={mod.id}
+              ref={(el) => { nodeRefs.current[i] = el }}
+              className="orbit-node"
+            >
               <ModuleCard
-                key={mod.id}
                 icon={mod.icon}
                 title={mod.title}
                 description={mod.description}
@@ -168,28 +351,30 @@ export default function Modules() {
                 leaving={leaving}
                 leavingIndex={leavingIndex}
                 onNavigate={handleNavigate}
+                suppressClickRef={suppressClickRef}
               />
-            ))}
-          </div>
+            </div>
+          ))}
+        </div>
+      </motion.div>
 
-          {/* Bottom hint */}
-          <motion.p
-            initial={{ opacity: 0 }}
-            animate={leaving ? { opacity: 0 } : { opacity: 1 }}
-            transition={{ duration: 0.4, delay: 1.2 }}
-            className="mt-16 text-center text-xs tracking-[0.16em] text-[#eee7db]/16"
-          >
-            更多模块即将开启
-          </motion.p>
-        </motion.div>
-        <motion.div
-          aria-hidden="true"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: leaving ? 1 : 0 }}
-          transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
-          className="pointer-events-none fixed inset-0 z-50 bg-[#08070a]/82"
-        />
-      </div>
+      {/* Bottom hint */}
+      <motion.p
+        initial={{ opacity: 0, y: 12 }}
+        animate={leaving ? { opacity: 0 } : { opacity: 1, y: 0 }}
+        transition={{ duration: 0.6, delay: 0.9 }}
+        className="pointer-events-none absolute bottom-6 left-0 right-0 z-20 mx-auto text-center text-xs tracking-[0.16em] text-[#eee7db]/20"
+      >
+        更多模块即将开启
+      </motion.p>
+
+      <motion.div
+        aria-hidden="true"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: leaving ? 1 : 0 }}
+        transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
+        className="pointer-events-none fixed inset-0 z-50 bg-[#08070a]/82"
+      />
     </div>
   )
 }

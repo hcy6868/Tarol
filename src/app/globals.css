@@ -1459,3 +1459,448 @@ select:focus {
 .animate-titleGlow {
   animation: titleGlow 8s ease-in-out infinite;
 }
+
+/* ========== A-direction: Celestial Hall upgrade ========== */
+
+/* Rotating star wheel layer */
+.star-wheel {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  display: grid;
+  place-items: center;
+  z-index: 0;
+  opacity: 0.85;
+}
+
+.star-wheel__layer {
+  grid-area: 1 / 1;
+  display: block;
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+
+.star-wheel__layer--outer {
+  animation: starWheelSpin 280s linear infinite;
+}
+
+.star-wheel__layer--inner {
+  animation: starWheelSpinReverse 210s linear infinite;
+}
+
+.star-wheel__layer--inmost {
+  animation: starWheelSpin 140s linear infinite;
+  opacity: 0.7;
+}
+
+@keyframes starWheelSpin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes starWheelSpinReverse {
+  to { transform: rotate(-360deg); }
+}
+
+/* Drifting cosmic mist */
+.modules-mist {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(ellipse 42% 38% at 22% 28%, rgba(216, 182, 111, 0.045), transparent 72%),
+    radial-gradient(ellipse 44% 38% at 78% 72%, rgba(146, 178, 232, 0.028), transparent 72%),
+    radial-gradient(ellipse 32% 28% at 52% 58%, rgba(216, 182, 111, 0.022), transparent 70%);
+  filter: blur(36px);
+  animation: mistDrift 32s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+@keyframes mistDrift {
+  0%   { transform: translate3d(-2%, -1.5%, 0) scale(1.02); }
+  50%  { transform: translate3d(1.5%, 1%, 0) scale(1.05); }
+  100% { transform: translate3d(3%, 2.5%, 0) scale(1.04); }
+}
+
+/* Flowing meridian line under title */
+.meridian-line {
+  position: relative;
+  margin: 24px auto 0;
+  width: 7.5rem;
+  height: 1px;
+}
+
+.meridian-line__base {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(216, 182, 111, 0.28) 20%, rgba(244, 234, 217, 0.4) 50%, rgba(216, 182, 111, 0.28) 80%, transparent);
+}
+
+.meridian-line__flow {
+  position: absolute;
+  inset: -1px 0;
+  background: linear-gradient(90deg, transparent 0%, rgba(244, 234, 217, 0.9) 48%, rgba(216, 182, 111, 0.6) 52%, transparent 100%);
+  background-size: 42% 100%;
+  background-repeat: no-repeat;
+  filter: blur(0.4px);
+  animation: meridianFlow 5.6s linear infinite;
+}
+
+.meridian-line__dot {
+  position: absolute;
+  top: 50%;
+  width: 4px;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(244, 234, 217, 0.9);
+  box-shadow: 0 0 10px rgba(216, 182, 111, 0.8);
+  transform: translate(-50%, -50%);
+  animation: meridianDot 5.6s linear infinite;
+}
+
+@keyframes meridianFlow {
+  0%   { background-position: -50% 0; opacity: 0; }
+  12%  { opacity: 1; }
+  88%  { opacity: 1; }
+  100% { background-position: 150% 0; opacity: 0; }
+}
+
+@keyframes meridianDot {
+  0%   { left: 0%;   opacity: 0; }
+  12%  { opacity: 1; }
+  88%  { opacity: 1; }
+  100% { left: 100%; opacity: 0; }
+}
+
+/* Card 3D tilt */
+.module-card-tilt {
+  transform: perspective(980px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1), background-color 500ms ease, border-color 500ms ease, box-shadow 500ms ease;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.module-card-tilt:hover {
+  transition: transform 160ms linear, background-color 500ms ease, border-color 500ms ease, box-shadow 500ms ease;
+}
+
+/* Card sweep light that follows cursor */
+.module-sweep-light {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%),
+    rgba(244, 234, 217, 0.16) 0%,
+    rgba(216, 182, 111, 0.1) 14%,
+    rgba(216, 182, 111, 0.03) 32%,
+    transparent 48%);
+  opacity: 0;
+  transition: opacity 520ms ease;
+  mix-blend-mode: screen;
+}
+
+.module-seal-card:hover .module-sweep-light {
+  opacity: 1;
+}
+
+/* SVG sigil with stroke-draw on hover */
+.module-sigil-svg {
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  width: 62%;
+  aspect-ratio: 1 / 1;
+  transform: translateX(-50%);
+  pointer-events: none;
+  opacity: 0;
+  filter: drop-shadow(0 0 4px rgba(216, 182, 111, 0.18));
+  transition: opacity 700ms ease;
+}
+
+.module-sigil-svg > * {
+  stroke: rgba(244, 234, 217, 0.72);
+  stroke-width: 0.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  transition: stroke-dashoffset 1100ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.module-sigil-svg > circle[data-fill],
+.module-sigil-svg > ellipse[data-fill] {
+  fill: rgba(244, 234, 217, 0.72);
+  stroke: none;
+}
+
+.module-seal-card:hover .module-sigil-svg {
+  opacity: 0.88;
+  filter: drop-shadow(0 0 6px rgba(216, 182, 111, 0.32));
+}
+
+.module-seal-card:hover .module-sigil-svg > * {
+  stroke-dashoffset: 0;
+}
+
+.module-sigil-svg > *:nth-child(1) { transition-delay: 0ms; }
+.module-sigil-svg > *:nth-child(2) { transition-delay: 90ms; }
+.module-sigil-svg > *:nth-child(3) { transition-delay: 180ms; }
+.module-sigil-svg > *:nth-child(4) { transition-delay: 270ms; }
+.module-sigil-svg > *:nth-child(5) { transition-delay: 360ms; }
+.module-sigil-svg > *:nth-child(6) { transition-delay: 450ms; }
+.module-sigil-svg > *:nth-child(7) { transition-delay: 540ms; }
+.module-sigil-svg > *:nth-child(8) { transition-delay: 620ms; }
+.module-sigil-svg > *:nth-child(9) { transition-delay: 700ms; }
+.module-sigil-svg > *:nth-child(10) { transition-delay: 780ms; }
+
+/* Breathing gold aura on hover */
+.module-breath-aura {
+  position: absolute;
+  inset: -8px;
+  border-radius: 28px;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, rgba(216, 182, 111, 0.18), rgba(216, 182, 111, 0.04) 52%, transparent 72%);
+  opacity: 0;
+  filter: blur(14px);
+  transition: opacity 700ms ease;
+}
+
+.module-seal-card:hover ~ .module-breath-aura,
+.group:hover > .module-breath-aura {
+  opacity: 1;
+  animation: moduleBreath 3.6s ease-in-out infinite;
+}
+
+@keyframes moduleBreath {
+  0%, 100% { transform: scale(1); opacity: 0.82; }
+  50%      { transform: scale(1.04); opacity: 1; }
+}
+
+/* Touch / no-hover: auto-draw sigil so mobile users still see it */
+@media (hover: none) {
+  .module-sigil-svg {
+    opacity: 0.55;
+  }
+  .module-sigil-svg > * {
+    stroke-dashoffset: 0;
+    transition-delay: 0ms;
+  }
+}
+
+/* Inner frame + top accent line brighten on hover */
+.module-frame-line {
+  transition: border-color 500ms ease, box-shadow 500ms ease;
+}
+.module-seal-card:hover .module-frame-line {
+  border-color: rgba(216, 182, 111, 0.22);
+  box-shadow: inset 0 0 16px rgba(216, 182, 111, 0.06);
+}
+
+.module-top-line {
+  background-image: linear-gradient(to right, transparent, rgba(216, 182, 111, 0.25), transparent);
+  transition: background-image 500ms ease, opacity 500ms ease;
+  opacity: 0.85;
+}
+.module-seal-card:hover .module-top-line {
+  background-image: linear-gradient(to right, transparent, rgba(244, 234, 217, 0.7), transparent);
+  opacity: 1;
+}
+
+/* ========== Black hole orbit stage (front-view, 3D) ========== */
+
+.orbit-stage {
+  position: absolute;
+  inset: 0;
+  user-select: none;
+  touch-action: none;
+  cursor: grab;
+  perspective: 1400px;
+  perspective-origin: 50% 50%;
+}
+
+.orbit-stage.is-dragging {
+  cursor: grabbing;
+}
+
+/* Black hole core — huge, anchored at viewport center */
+.black-hole {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(68vh, 640px);
+  aspect-ratio: 1 / 1;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 20;
+}
+
+.black-hole__event-horizon {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: radial-gradient(circle at 50% 50%,
+    #000 0%,
+    #000 62%,
+    rgba(5, 4, 6, 0.95) 72%,
+    rgba(8, 7, 10, 0) 92%);
+  box-shadow:
+    0 0 0 1px rgba(216, 182, 111, 0.45),
+    0 0 12px 1px rgba(216, 182, 111, 0.28),
+    0 0 36px 6px rgba(216, 182, 111, 0.14),
+    0 0 90px 18px rgba(216, 182, 111, 0.07),
+    inset 0 0 40px 6px rgba(0, 0, 0, 0.98);
+}
+
+/* Photon ring — a razor-thin bright gold edge */
+.black-hole__photon-ring {
+  position: absolute;
+  inset: -0.5%;
+  border-radius: 999px;
+  border: 1px solid rgba(244, 234, 217, 0.38);
+  box-shadow:
+    0 0 4px rgba(244, 234, 217, 0.28),
+    0 0 10px rgba(216, 182, 111, 0.22),
+    inset 0 0 8px rgba(244, 234, 217, 0.12);
+  filter: blur(0.3px);
+}
+
+/* Halos — pressure rings */
+.black-hole__halo {
+  position: absolute;
+  inset: -4%;
+  border-radius: 999px;
+  border: 1px solid rgba(216, 182, 111, 0.28);
+  filter: blur(0.4px);
+  animation: haloPulse 6.2s ease-in-out infinite;
+}
+
+.black-hole__halo--2 {
+  inset: -10%;
+  border-color: rgba(216, 182, 111, 0.16);
+  animation-duration: 8.4s;
+  animation-delay: -2s;
+}
+
+.black-hole__halo--3 {
+  inset: -18%;
+  border-color: rgba(216, 182, 111, 0.08);
+  animation-duration: 11s;
+  animation-delay: -4s;
+}
+
+@keyframes haloPulse {
+  0%, 100% { transform: scale(1);    opacity: 1; }
+  50%      { transform: scale(1.035); opacity: 0.55; }
+}
+
+/* Accretion disk — slightly tilted for drama */
+.black-hole__disk {
+  position: absolute;
+  inset: -2%;
+  border-radius: 999px;
+  background:
+    conic-gradient(from 0deg,
+      rgba(216, 182, 111, 0)    0deg,
+      rgba(216, 182, 111, 0.55) 60deg,
+      rgba(244, 234, 217, 0.7)  110deg,
+      rgba(216, 182, 111, 0.4)  170deg,
+      rgba(216, 182, 111, 0)    220deg,
+      rgba(216, 182, 111, 0.24) 300deg,
+      rgba(216, 182, 111, 0)    360deg);
+  mask: radial-gradient(circle, transparent 55%, #000 58%, #000 72%, transparent 78%);
+  -webkit-mask: radial-gradient(circle, transparent 55%, #000 58%, #000 72%, transparent 78%);
+  filter: blur(1.4px);
+  animation: diskSpin 42s linear infinite;
+  opacity: 0.9;
+}
+
+@keyframes diskSpin {
+  to { transform: rotate(360deg); }
+}
+
+/* Space-warp ripples — concentric distortion rings radiating outward */
+.space-warp {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(100vh, 900px);
+  aspect-ratio: 1 / 1;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 19;
+}
+
+.space-warp__ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  border: 1px solid rgba(216, 182, 111, 0.22);
+  opacity: 0;
+  animation: warpRipple 7s linear infinite;
+  transform-origin: 50% 50%;
+}
+
+.space-warp__ring:nth-child(1) { animation-delay: 0s; }
+.space-warp__ring:nth-child(2) { animation-delay: -1.4s; }
+.space-warp__ring:nth-child(3) { animation-delay: -2.8s; }
+.space-warp__ring:nth-child(4) { animation-delay: -4.2s; }
+.space-warp__ring:nth-child(5) { animation-delay: -5.6s; }
+
+@keyframes warpRipple {
+  0% {
+    transform: scale(0.32);
+    opacity: 0;
+    border-color: rgba(216, 182, 111, 0.55);
+    filter: blur(0.2px);
+  }
+  12% { opacity: 0.85; }
+  55% { opacity: 0.3; }
+  100% {
+    transform: scale(1);
+    opacity: 0;
+    border-color: rgba(216, 182, 111, 0.02);
+    filter: blur(1.2px);
+  }
+}
+
+/* Gravitational lensing shimmer — a faint warp shell very close to the horizon */
+.black-hole__lens {
+  position: absolute;
+  inset: -6%;
+  border-radius: 999px;
+  background: radial-gradient(circle, transparent 60%, rgba(216, 182, 111, 0.08) 66%, transparent 72%);
+  filter: blur(2px);
+  animation: lensShimmer 9s ease-in-out infinite;
+}
+
+@keyframes lensShimmer {
+  0%, 100% { transform: scale(1)    rotate(0deg);   opacity: 0.6; }
+  50%      { transform: scale(1.02) rotate(180deg); opacity: 1; }
+}
+
+/* Orbit positioning: 3D front view with slight top-down tilt */
+.orbit-node {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 340px;
+  max-width: 80vw;
+  transform:
+    translate(-50%, -50%)
+    translateY(36px)
+    rotateX(8deg)
+    translate3d(var(--tx, 0px), var(--ty, 0px), var(--tz, 0px))
+    scale(var(--scale, 1));
+  opacity: var(--opacity, 1);
+  filter: blur(var(--blur, 0px));
+  will-change: transform, opacity, filter;
+  z-index: var(--z-index, 10);
+}
+
+@media (max-width: 640px) {
+  .orbit-node {
+    width: 260px;
+  }
+}
