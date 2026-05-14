@@ -2199,3 +2199,524 @@ select:focus {
     display: none;
   }
 }
+
+.mobile-modules-grid {
+  transition: opacity 0.7s ease-in, transform 0.85s cubic-bezier(0.55, 0, 0.7, 0.2), filter 0.7s ease;
+}
+
+/* ─── Portal enter — plain "进入" text inside the black hole ─────── */
+.portal-enter-text {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  margin-top: min(22vh, 200px);
+  transform: translateX(-50%);
+  transform-origin: 50% 50%;
+  z-index: 1000;
+  pointer-events: auto;
+  isolation: isolate;
+  background: transparent;
+  border: none;
+  padding: 10px 20px;
+  cursor: pointer;
+  font-family: var(--font-serif, serif);
+  font-size: 13px;
+  letter-spacing: 0.4em;
+  color: rgba(244, 234, 217, 0.78);
+  text-shadow: 0 0 10px rgba(216, 182, 111, 0.55), 0 0 22px rgba(216, 182, 111, 0.3);
+  transition: color 0.4s ease, text-shadow 0.4s ease, opacity 0.4s ease;
+  animation: portalTextBreath 3.6s ease-in-out infinite;
+}
+
+.portal-enter-text:hover:not(:disabled) {
+  color: #fff7e4;
+  text-shadow: 0 0 14px rgba(244, 220, 160, 0.85), 0 0 28px rgba(216, 182, 111, 0.55);
+}
+
+.portal-enter-text:disabled {
+  cursor: default;
+}
+
+.portal-enter-text:active:not(:disabled) {
+  color: rgba(244, 234, 217, 0.32);
+  text-shadow: none;
+}
+
+.portal-enter-text--mobile {
+  position: absolute;
+  left: 50%;
+  bottom: 26%;
+  transform: translateX(-50%);
+  pointer-events: auto;
+}
+
+@keyframes portalTextBreath {
+  0%, 100% { opacity: 0.78; }
+  50%      { opacity: 1; }
+}
+
+/* ─── Warp-into-blackhole transition ─────────────────────────────── */
+/* Cards fly toward the hole and shrink — CSS variables get tweened
+   via inline transition; RAF must be paused (handled in JS). */
+.orbit-stage.is-warping .orbit-node {
+  transition:
+    transform 0.85s cubic-bezier(0.55, 0, 0.7, 0.2),
+    opacity 0.7s ease-in,
+    filter 0.7s ease;
+}
+
+/* The hole itself swells up to fill the screen */
+.orbit-stage.is-warping .black-hole {
+  animation: warpHoleGrow 0.7s cubic-bezier(0.5, 0, 0.6, 1) forwards;
+}
+
+.orbit-stage.is-warping .space-warp {
+  animation: warpRingsFade 0.8s ease-out forwards;
+}
+
+.modules-starfield.is-warping .portal-enter-text,
+.portal-enter-text.is-fading {
+  animation: none;
+  opacity: 0;
+  filter: blur(2px);
+  transform: translateX(-50%);
+  transition: opacity 0.2s ease-out, filter 0.2s ease-out;
+}
+
+/* During warp: kill every UI surface except the expanding black hole */
+.modules-starfield.is-warping {
+  background-image: none;
+  background-color: #08070a;
+}
+
+.modules-starfield.is-warping::before,
+.modules-starfield.is-warping .modules-mist,
+.modules-starfield.is-warping .space-warp,
+.modules-starfield.is-warping .orbit-node,
+.modules-starfield.is-warping .mobile-modules-grid,
+.modules-starfield.is-warping .mobile-blackhole__halo,
+.modules-starfield.is-warping .mobile-blackhole__ring,
+.modules-starfield.is-warping .mobile-blackhole__core {
+  opacity: 0 !important;
+  transition: opacity 0.18s ease-out;
+  pointer-events: none;
+}
+
+/* Black hole's own backdrop vignette is too dark — drop it during warp so only the rim shows */
+.orbit-stage.is-warping .black-hole::before,
+.orbit-stage.is-warping .black-hole__event-horizon {
+  opacity: 0;
+  transition: opacity 0.18s ease-out;
+}
+
+@keyframes warpHoleGrow {
+  0% {
+    transform: translate(-50%, -50%) scale(1);
+    filter: brightness(1);
+    border-radius: 999px;
+  }
+  50% {
+    transform: translate(-50%, -50%) scale(4);
+    filter: brightness(1.05);
+    border-radius: 999px;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(16);
+    filter: brightness(0.4);
+    border-radius: 0;
+  }
+}
+
+@keyframes warpRingsFade {
+  to { opacity: 0; transform: translate(-50%, -50%) scale(1.6); }
+}
+
+@keyframes portalTextFade {
+  to { opacity: 0; filter: blur(2px); transform: translateX(-50%); }
+}
+
+/* Mobile: let the grid vanish while the text just fades */
+.modules-starfield.is-warping .mobile-modules-grid {
+  opacity: 0;
+  transform: scale(0.3);
+  filter: blur(6px);
+}
+
+.modules-starfield.is-warping .portal-enter-text--mobile {
+  animation: portalTextFade 0.45s ease-out forwards;
+}
+
+/* ============================================================ */
+/* /portal — 12 Zodiac Stellar Atlas                              */
+/* ============================================================ */
+
+.zodiac-portal {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  overflow: hidden;
+  background: radial-gradient(ellipse at center, #0c0a18 0%, #06050a 70%);
+  color: #f4ead9;
+  font-family: var(--font-serif, ui-serif, 'Times New Roman', serif);
+  user-select: none;
+}
+
+.zodiac-portal__canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+.zodiac-portal__canvas canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  cursor: grab;
+}
+.zodiac-portal__canvas canvas:active {
+  cursor: grabbing;
+}
+
+/* 仅左上角回退 */
+.zodiac-portal__back-only {
+  position: absolute;
+  top: 1.6rem;
+  left: 2rem;
+  z-index: 30;
+}
+
+/* Header */
+.zodiac-portal__header {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 5rem;
+  padding: 0 2rem;
+  pointer-events: none;
+}
+.zodiac-portal__header > * { pointer-events: auto; }
+
+.zodiac-portal__home {
+  font-size: 0.78rem;
+  letter-spacing: 0.28em;
+  color: rgba(245, 234, 216, 0.55);
+  text-decoration: none;
+  background: transparent;
+  border: none;
+  padding: 0;
+  font-family: inherit;
+  cursor: pointer;
+  transition: color 0.3s ease;
+}
+.zodiac-portal__home:hover {
+  color: rgba(245, 234, 216, 1);
+}
+
+.zodiac-portal__brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-family: ui-serif, 'Times New Roman', serif;
+  letter-spacing: 0.42em;
+  line-height: 1;
+}
+.zodiac-portal__brand-line {
+  font-size: 0.95rem;
+  color: rgba(244, 234, 217, 0.78);
+}
+.zodiac-portal__brand-line--ghost {
+  font-size: 0.7rem;
+  color: rgba(216, 180, 111, 0.55);
+  margin-top: 0.35rem;
+}
+
+.zodiac-portal__counter {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.66rem;
+  letter-spacing: 0.32em;
+  color: rgba(216, 180, 111, 0.5);
+}
+
+/* Title overlay (cluster mode) */
+.zodiac-portal__title {
+  position: absolute;
+  top: 7.5rem;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  text-align: center;
+  pointer-events: none;
+}
+.zodiac-portal__eyebrow {
+  font-size: 0.72rem;
+  letter-spacing: 0.42em;
+  color: rgba(216, 180, 111, 0.6);
+}
+.zodiac-portal__heading {
+  margin-top: 1rem;
+  font-size: clamp(2.2rem, 4vw, 3rem);
+  letter-spacing: 0.18em;
+  color: #f4ead9;
+  text-shadow: 0 0 28px rgba(216, 180, 111, 0.32);
+}
+.zodiac-portal__hint {
+  margin-top: 1rem;
+  font-size: 0.7rem;
+  letter-spacing: 0.24em;
+  color: rgba(238, 231, 219, 0.42);
+}
+
+/* In-scene constellation labels (rendered via drei <Html>) */
+.zodiac-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.28rem 0.65rem;
+  border: 1px solid rgba(238, 231, 219, 0.18);
+  border-radius: 999px;
+  background: rgba(8, 6, 18, 0.55);
+  backdrop-filter: blur(6px);
+  font-size: 0.62rem;
+  letter-spacing: 0.28em;
+  color: #f4ead9;
+  white-space: nowrap;
+  transition: opacity 0.4s ease, color 0.4s ease, border-color 0.4s ease, background 0.4s ease;
+  text-shadow: 0 0 8px rgba(0, 0, 0, 0.6);
+}
+.zodiac-label__symbol {
+  font-size: 0.85rem;
+  letter-spacing: 0;
+}
+.zodiac-label__name {
+  letter-spacing: 0.22em;
+}
+
+/* Right info panel — floating card */
+.zodiac-panel {
+  position: absolute;
+  top: 3rem;
+  bottom: 3rem;
+  right: 3.2rem;
+  z-index: 25;
+  width: min(440px, 38vw);
+  padding: 2.4rem 2.4rem 2rem;
+  background:
+    linear-gradient(155deg, rgba(22, 18, 38, 0.78) 0%, rgba(10, 8, 22, 0.88) 100%);
+  border: 1px solid rgba(216, 180, 111, 0.18);
+  border-radius: 24px;
+  box-shadow:
+    0 30px 80px rgba(0, 0, 0, 0.55),
+    0 0 0 1px rgba(238, 231, 219, 0.04) inset,
+    0 0 60px rgba(216, 180, 111, 0.06);
+  backdrop-filter: blur(20px);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.zodiac-panel::-webkit-scrollbar { width: 4px; }
+.zodiac-panel::-webkit-scrollbar-track { background: transparent; }
+.zodiac-panel::-webkit-scrollbar-thumb {
+  background: rgba(216, 180, 111, 0.18);
+  border-radius: 999px;
+}
+
+.zodiac-panel__back {
+  align-self: flex-start;
+  background: transparent;
+  border: none;
+  color: rgba(245, 234, 216, 0.55);
+  font-family: inherit;
+  font-size: 0.72rem;
+  letter-spacing: 0.28em;
+  cursor: pointer;
+  padding: 0;
+  margin-bottom: 0.5rem;
+  transition: color 0.3s ease;
+}
+.zodiac-panel__back:hover {
+  color: rgba(245, 234, 216, 1);
+}
+
+.zodiac-panel__head {
+  display: flex;
+  align-items: flex-start;
+  gap: 1.2rem;
+}
+.zodiac-panel__symbol {
+  font-size: 4rem;
+  line-height: 1;
+  text-shadow: 0 0 28px currentColor;
+}
+.zodiac-panel__latin {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.66rem;
+  letter-spacing: 0.32em;
+  color: rgba(216, 180, 111, 0.7);
+}
+.zodiac-panel__name {
+  margin-top: 0.4rem;
+  font-size: 1.9rem;
+  letter-spacing: 0.18em;
+  color: #f4ead9;
+}
+.zodiac-panel__date {
+  margin-top: 0.5rem;
+  font-size: 0.78rem;
+  letter-spacing: 0.18em;
+  color: rgba(238, 231, 219, 0.5);
+}
+
+.zodiac-panel__divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(216, 180, 111, 0.32), transparent);
+}
+
+.zodiac-panel__meta {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.8rem;
+}
+.zodiac-panel__meta-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 0.85rem 0.6rem;
+  background: rgba(238, 231, 219, 0.04);
+  border: 1px solid rgba(238, 231, 219, 0.08);
+  border-radius: 12px;
+  text-align: center;
+}
+.zodiac-panel__meta-label {
+  font-size: 0.62rem;
+  letter-spacing: 0.28em;
+  color: rgba(238, 231, 219, 0.42);
+}
+.zodiac-panel__meta-value {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  font-size: 1.1rem;
+  letter-spacing: 0.12em;
+  color: #f4ead9;
+}
+.zodiac-panel__meta-glyph {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.95rem;
+  opacity: 0.85;
+}
+.zodiac-panel__meta-hint {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.55rem;
+  letter-spacing: 0.32em;
+  color: rgba(216, 180, 111, 0.45);
+}
+
+.zodiac-panel__section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+.zodiac-panel__section-title {
+  font-size: 0.62rem;
+  letter-spacing: 0.32em;
+  color: rgba(216, 180, 111, 0.6);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.zodiac-panel__desc {
+  font-size: 0.85rem;
+  line-height: 1.85;
+  letter-spacing: 0.06em;
+  color: rgba(238, 231, 219, 0.78);
+}
+
+.zodiac-panel__tips {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.zodiac-panel__tip {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  padding: 0.55rem 0.2rem;
+  border-bottom: 1px dashed rgba(238, 231, 219, 0.08);
+  font-size: 0.8rem;
+  line-height: 1.7;
+  letter-spacing: 0.04em;
+  color: rgba(244, 234, 217, 0.86);
+}
+.zodiac-panel__tip:last-child {
+  border-bottom: none;
+}
+.zodiac-panel__tip-dot {
+  flex-shrink: 0;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  margin-top: 0.55rem;
+  box-shadow: 0 0 8px currentColor;
+  opacity: 0.85;
+}
+
+.zodiac-panel__footer {
+  margin-top: auto;
+  padding-top: 1.2rem;
+  display: flex;
+  justify-content: space-between;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.55rem;
+  letter-spacing: 0.32em;
+  color: rgba(238, 231, 219, 0.32);
+}
+
+/* Floating back button (when focused) */
+.zodiac-portal__back-btn {
+  position: absolute;
+  bottom: 2.2rem;
+  left: 2rem;
+  z-index: 28;
+  background: rgba(12, 10, 24, 0.55);
+  border: 1px solid rgba(216, 180, 111, 0.25);
+  border-radius: 999px;
+  padding: 0.72rem 1.4rem;
+  color: rgba(244, 234, 217, 0.82);
+  font-family: inherit;
+  font-size: 0.72rem;
+  letter-spacing: 0.28em;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  transition: color 0.3s ease, border-color 0.3s ease, background 0.3s ease;
+}
+.zodiac-portal__back-btn:hover {
+  color: #f4ead9;
+  border-color: rgba(216, 180, 111, 0.6);
+  background: rgba(12, 10, 24, 0.78);
+}
+
+@media (max-width: 768px) {
+  .zodiac-panel {
+    width: calc(100% - 1.6rem);
+    max-height: 56vh;
+    top: auto;
+    right: 0.8rem;
+    bottom: 0.8rem;
+    left: 0.8rem;
+    transform: none;
+    padding: 1.5rem 1.4rem;
+    border-radius: 20px;
+  }
+  .zodiac-portal__title {
+    top: 6rem;
+  }
+}

@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { motion } from 'framer-motion'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -81,7 +82,13 @@ export default function Modules() {
   const [leaving, setLeaving] = useState(false)
   const [leavingIndex, setLeavingIndex] = useState<number | null>(null)
   const [isMobile, setIsMobile] = useState(false)
+  const [warping, setWarping] = useState(false)
+  const [mounted, setMounted] = useState(false)
   const particles = useMemo(() => generateParticles(8), [])
+
+  useEffect(() => {
+    setMounted(true)
+  }, [])
 
   useEffect(() => {
     const mq = window.matchMedia('(max-width: 768px)')
@@ -95,7 +102,30 @@ export default function Modules() {
     modules.forEach((m) => {
       if (m.available && m.href) router.prefetch(m.href)
     })
+    router.prefetch('/portal')
   }, [router])
+
+  const handleEnterPortal = () => {
+    if (leaving || warping) return
+    setWarping(true)
+    draggingRef.current = false
+    suppressClickRef.current = false
+    stageRef.current?.classList.remove('is-dragging')
+    orbitFrozenRef.current = true
+    if (rafRef.current !== null) {
+      cancelAnimationFrame(rafRef.current)
+      rafRef.current = null
+    }
+    requestAnimationFrame(() => {
+      nodeRefs.current.forEach((el) => {
+        if (!el) return
+        el.style.transition = 'opacity 0.18s ease-out, filter 0.18s ease-out'
+        el.style.opacity = '0'
+        el.style.filter = 'blur(8px)'
+      })
+    })
+    window.setTimeout(() => router.push('/portal'), 720)
+  }
 
   const handleMobileNavigate = (i: number) => {
     const mod = modules[i]
@@ -115,6 +145,7 @@ export default function Modules() {
   const lastDragTRef = useRef(0)
   const suppressClickRef = useRef(false)
   const rafRef = useRef<number | null>(null)
+  const orbitFrozenRef = useRef(false)
   const nodeRefs = useRef<Array<HTMLDivElement | null>>([])
 
   const handleNavigate = (index: number) => {
@@ -155,6 +186,7 @@ export default function Modules() {
     applyAngle(angleRef.current)
 
     const tick = () => {
+      if (orbitFrozenRef.current) return
       if (!draggingRef.current) {
         if (Math.abs(velocityRef.current) > 0.001) {
           // Inertia decay after release
@@ -202,6 +234,7 @@ export default function Modules() {
     if (!stage) return
 
     const onDown = (e: PointerEvent) => {
+      if ((e.target as HTMLElement).closest('[data-portal-enter="true"]')) return
       // Don't start drag on non-primary buttons
       if (e.button !== 0) return
       draggingRef.current = true
@@ -261,12 +294,12 @@ export default function Modules() {
   }, [])
 
   return (
-    <div className={`modules-starfield relative ${isMobile ? 'min-h-screen overflow-x-hidden' : 'h-screen overflow-hidden'} bg-[#08070a] text-[#eee7db]`}>
+    <div className={`modules-starfield relative ${isMobile ? 'min-h-screen overflow-x-hidden' : 'h-screen overflow-hidden'} bg-[#08070a] text-[#eee7db] ${warping ? 'is-warping' : ''}`}>
       {/* drifting cosmic mist */}
       <div className="modules-mist" aria-hidden="true" />
 
       {/* floating golden particles */}
-      {particles.map((p, i) => (
+      {!warping && particles.map((p, i) => (
         <div
           key={i}
           className="pointer-events-none fixed rounded-full"
@@ -287,8 +320,8 @@ export default function Modules() {
       {/* Header */}
       <motion.header
         initial={{ opacity: 0, y: -8 }}
-        animate={leaving ? { opacity: 0 } : { opacity: 1, y: 0 }}
-        transition={{ duration: 0.58, ease: [0.22, 1, 0.36, 1] }}
+        animate={(leaving || warping) ? { opacity: 0 } : { opacity: 1, y: 0 }}
+        transition={{ duration: 0.18, ease: 'easeOut' }}
         className="absolute top-0 left-0 right-0 z-30 mx-auto flex h-20 max-w-7xl items-center justify-between px-5"
       >
         <Link href="/" className="font-serif text-lg tracking-[0.28em] text-[#f5ead8]">
@@ -312,8 +345,8 @@ export default function Modules() {
       {/* Title overlay */}
       <motion.div
         initial={{ opacity: 0, y: 24 }}
-        animate={leaving ? { opacity: 0, y: -12 } : { opacity: 1, y: 0 }}
-        transition={{ duration: 0.78, ease: [0.22, 1, 0.36, 1], delay: 0.08 }}
+        animate={(leaving || warping) ? { opacity: 0, y: -12 } : { opacity: 1, y: 0 }}
+        transition={{ duration: warping ? 0.18 : 0.78, ease: [0.22, 1, 0.36, 1], delay: warping ? 0 : 0.08 }}
         className="pointer-events-none absolute left-0 right-0 top-20 z-20 mx-auto text-center sm:top-24"
       >
         <h1 className="relative font-serif text-4xl tracking-[0.06em] text-[#f4ead9] sm:text-5xl">
@@ -346,6 +379,16 @@ export default function Modules() {
               <div className="mobile-blackhole__halo mobile-blackhole__halo--2" />
               <div className="mobile-blackhole__ring" />
               <div className="mobile-blackhole__core" />
+              <button
+                type="button"
+                data-portal-enter="true"
+                onPointerDown={(e) => e.stopPropagation()}
+                onClick={handleEnterPortal}
+                disabled={warping || leaving}
+                className="portal-enter-text portal-enter-text--mobile"
+              >
+                进 入
+              </button>
             </div>
 
             <div className="mobile-modules-grid">
@@ -378,7 +421,7 @@ export default function Modules() {
             </div>
           </div>
         ) : (
-          <div ref={stageRef} className="orbit-stage">
+          <div ref={stageRef} className={`orbit-stage ${warping ? 'is-warping' : ''}`}>
             {/* Space-warp ripples */}
             <div className="space-warp" aria-hidden="true">
               <div className="space-warp__ring" />
@@ -424,11 +467,24 @@ export default function Modules() {
         )}
       </motion.div>
 
+      {/* Enter portal — rendered into body via portal so no parent listeners can catch it */}
+      {!isMobile && mounted && createPortal(
+        <button
+          type="button"
+          onPointerDown={(e) => { e.preventDefault(); handleEnterPortal() }}
+          disabled={warping || leaving}
+          className={`portal-enter-text ${warping ? 'is-fading' : ''}`}
+        >
+          进 入
+        </button>,
+        document.body
+      )}
+
       {/* Bottom hint */}
       <motion.p
         initial={{ opacity: 0, y: 12 }}
-        animate={leaving ? { opacity: 0 } : { opacity: 1, y: 0 }}
-        transition={{ duration: 0.6, delay: 0.9 }}
+        animate={(leaving || warping) ? { opacity: 0 } : { opacity: 1, y: 0 }}
+        transition={{ duration: warping ? 0.18 : 0.6, delay: warping ? 0 : 0.9 }}
         className={`pointer-events-none z-20 mx-auto text-center text-xs tracking-[0.16em] text-[#eee7db]/20 ${
           isMobile ? 'mt-10 pb-10' : 'absolute bottom-6 left-0 right-0'
         }`}
