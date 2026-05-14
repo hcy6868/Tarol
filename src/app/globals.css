@@ -2209,7 +2209,7 @@ select:focus {
   position: fixed;
   left: 50%;
   top: 50%;
-  margin-top: min(22vh, 200px);
+  margin-top: min(24vh, 260px);
   transform: translateX(-50%);
   transform-origin: 50% 50%;
   z-index: 1000;
@@ -2217,11 +2217,11 @@ select:focus {
   isolation: isolate;
   background: transparent;
   border: none;
-  padding: 10px 20px;
+  padding: 14px 28px;
   cursor: pointer;
   font-family: var(--font-serif, serif);
-  font-size: 13px;
-  letter-spacing: 0.4em;
+  font-size: 18px;
+  letter-spacing: 0.5em;
   color: rgba(244, 234, 217, 0.78);
   text-shadow: 0 0 10px rgba(216, 182, 111, 0.55), 0 0 22px rgba(216, 182, 111, 0.3);
   transition: color 0.4s ease, text-shadow 0.4s ease, opacity 0.4s ease;
@@ -2245,8 +2245,13 @@ select:focus {
 .portal-enter-text--mobile {
   position: absolute;
   left: 50%;
-  bottom: 26%;
-  transform: translateX(-50%);
+  top: 62%;
+  bottom: auto;
+  margin-top: 0;
+  transform: translate(-50%, -50%);
+  font-size: 18px;
+  letter-spacing: 0.5em;
+  padding: 14px 28px;
   pointer-events: auto;
 }
 
@@ -2343,7 +2348,11 @@ select:focus {
 }
 
 .modules-starfield.is-warping .portal-enter-text--mobile {
-  animation: portalTextFade 0.45s ease-out forwards;
+  animation: none;
+  opacity: 0;
+  filter: blur(2px);
+  transform: translate(-50%, -50%);
+  transition: opacity 0.45s ease-out, filter 0.45s ease-out;
 }
 
 /* ============================================================ */
