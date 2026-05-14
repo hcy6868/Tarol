@@ -2209,7 +2209,7 @@ select:focus {
   position: fixed;
   left: 50%;
   top: 50%;
-  margin-top: min(24vh, 260px);
+  margin-top: min(23vh, 260px);
   transform: translateX(-50%);
   transform-origin: 50% 50%;
   z-index: 1000;
