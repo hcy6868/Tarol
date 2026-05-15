@@ -1,7 +1,29 @@
 import crypto from 'crypto'
 import { createClient } from '@supabase/supabase-js'
 
+const KEY = process.env.VMQ_KEY ?? ''
+
 export type PayType = 1 | 2
+
+export function md5(str: string) {
+  return crypto.createHash('md5').update(str).digest('hex')
+}
+
+export function signHeart(t: string | number) {
+  return md5(`${t}${KEY}`)
+}
+
+export function signPush(t: string | number, type: PayType, price: string) {
+  return md5(`${t}${type}${price}${KEY}`)
+}
+
+export function verifyHeart(t: string | number, sign: string) {
+  return signHeart(t) === sign
+}
+
+export function verifyPush(t: string | number, type: PayType, price: string, sign: string) {
+  return signPush(t, type, price) === sign
+}
 
 export function genOrderId() {
   const ts = Date.now().toString(36)
