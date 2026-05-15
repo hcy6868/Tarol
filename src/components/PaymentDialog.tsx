@@ -37,6 +37,7 @@ export function PaymentDialog({ open, tier, onClose }: PaymentDialogProps) {
   const [checking, setChecking] = useState(false)
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
+  const isPaid = order?.status === 'paid'
 
   useEffect(() => { setMounted(true) }, [])
 
@@ -68,7 +69,7 @@ export function PaymentDialog({ open, tier, onClose }: PaymentDialogProps) {
         }
 
         setOrder(data)
-        setMessage('请按精确金额付款，到账后会自动激活')
+        setMessage('付款后可能有一分钟左右延迟，请稍后查询状态')
       } catch {
         if (!cancelled) setError('网络错误，请稍后重试')
       } finally {
@@ -98,7 +99,7 @@ export function PaymentDialog({ open, tier, onClose }: PaymentDialogProps) {
       }
 
       setOrder((current) => current ? { ...current, ...data, qr: current.qr } : current)
-      setMessage(data.status === 'paid' ? '支付已确认，刷新页面即可生效' : '暂未确认到账，请稍后再查')
+      setMessage(data.status === 'paid' ? '会员已自动激活，刷新页面即可生效' : '暂未确认到账，通常会有一分钟左右延迟')
     } catch {
       setError('网络错误，请稍后重试')
     } finally {
@@ -167,6 +168,13 @@ export function PaymentDialog({ open, tier, onClose }: PaymentDialogProps) {
 
               {order && (
                 <>
+                  {isPaid && (
+                    <div className="mb-5 border border-[#d8b46f]/35 bg-[#d8b46f]/12 px-4 py-3 text-center shadow-[0_0_34px_rgba(216,180,111,0.12)]">
+                      <p className="text-sm font-semibold tracking-[0.2em] text-[#f5ead8]">会员已激活</p>
+                      <p className="mt-1 text-xs tracking-[0.06em] text-[#d8b46f]/78">刷新页面后即可使用对应会员权限</p>
+                    </div>
+                  )}
+
                   <div className="flex items-end justify-between gap-4">
                     <div>
                       <p className="text-[10px] tracking-[0.18em] text-[#eee7db]/32">实付金额</p>
@@ -174,14 +182,14 @@ export function PaymentDialog({ open, tier, onClose }: PaymentDialogProps) {
                     </div>
                     <div className="pb-1 text-right">
                       <p className="text-[10px] tracking-[0.18em] text-[#eee7db]/32">订单状态</p>
-                      <p className="mt-1 text-xs tracking-[0.16em] text-[#d8b46f]/80">
-                        {order.status === 'paid' ? '已激活' : '待支付'}
+                      <p className={`mt-1 text-xs tracking-[0.16em] ${isPaid ? 'text-[#f5ead8]' : 'text-[#d8b46f]/80'}`}>
+                        {isPaid ? '已自动激活' : '待支付'}
                       </p>
                     </div>
                   </div>
 
                   <p className="mt-4 border-l border-[#d8b46f]/28 pl-3 text-xs leading-6 text-[#eee7db]/46">
-                    请务必支付这个精确金额。随机尾数用于自动匹配订单，到账通知转发后会自动激活会员。
+                    请务必支付这个精确金额。随机尾数用于自动匹配订单，到账通知转发后会自动激活会员，通常会有一分钟左右延迟。
                   </p>
 
                   <div className="mt-5 grid grid-cols-2 gap-4">
@@ -204,10 +212,14 @@ export function PaymentDialog({ open, tier, onClose }: PaymentDialogProps) {
                   <button
                     type="button"
                     onClick={handleCheckOrder}
-                    disabled={checking}
-                    className="mt-5 w-full border border-[#eee7db]/14 py-3 text-xs tracking-[0.18em] text-[#d8b46f]/68 transition hover:border-[#eee7db]/28 hover:text-[#d8b46f] disabled:opacity-30"
+                    disabled={checking || isPaid}
+                    className={`mt-5 w-full border py-3 text-xs tracking-[0.18em] transition disabled:opacity-70 ${
+                      isPaid
+                        ? 'border-[#d8b46f]/45 bg-[#d8b46f]/14 text-[#f5ead8]'
+                        : 'border-[#eee7db]/14 text-[#d8b46f]/68 hover:border-[#eee7db]/28 hover:text-[#d8b46f]'
+                    }`}
                   >
-                    {checking ? '查询中...' : '我已付款，查询状态'}
+                    {isPaid ? '已激活' : checking ? '查询中...' : '我已付款，查询状态'}
                   </button>
                 </>
               )}
