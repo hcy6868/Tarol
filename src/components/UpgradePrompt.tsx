@@ -16,14 +16,29 @@ interface UpgradePromptProps {
   onClose: () => void
 }
 
+interface SmsPaymentOrder {
+  orderId: string
+  tier: 'pro' | 'max'
+  amount: string
+  status: 'pending' | 'paid' | 'expired' | 'activation_failed' | 'cancelled'
+  expiresAt: string
+  qr: {
+    wechat: string
+    alipay: string
+  }
+}
+
 export function UpgradePrompt({ title, description, proFeatures, maxFeatures, onClose }: UpgradePromptProps) {
   const { isGuest } = useAuth()
   const [activeTier, setActiveTier] = useState<'pro' | 'max'>('pro')
   const [loading, setLoading] = useState(false)
+  const [creatingOrder, setCreatingOrder] = useState(false)
+  const [checkingOrder, setCheckingOrder] = useState(false)
   const [code, setCode] = useState('')
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
   const [showCodeInput, setShowCodeInput] = useState(false)
+  const [smsOrder, setSmsOrder] = useState<SmsPaymentOrder | null>(null)
 
   const features = activeTier === 'pro' ? proFeatures : maxFeatures
 
@@ -34,6 +49,61 @@ export function UpgradePrompt({ title, description, proFeatures, maxFeatures, on
   const handleSponsor = () => {
     window.open(`https://ifdian.net/order/create?plan_id=${activePlanId}&product_type=0`, '_blank')
     setShowCodeInput(true)
+  }
+
+  const handleCreateSmsOrder = async () => {
+    setCreatingOrder(true)
+    setError('')
+    setMessage('')
+    setSmsOrder(null)
+
+    try {
+      const res = await fetch('/api/payment/create', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ tier: activeTier }),
+      })
+      const data = await res.json()
+
+      if (!res.ok) {
+        setError(data.error || '创建订单失败')
+        return
+      }
+
+      setSmsOrder(data)
+      setMessage('请按下方精确金额付款，到账后会自动激活')
+    } catch {
+      setError('网络错误，请稍后重试')
+    } finally {
+      setCreatingOrder(false)
+    }
+  }
+
+  const handleCheckSmsOrder = async () => {
+    if (!smsOrder) return
+    setCheckingOrder(true)
+    setError('')
+
+    try {
+      const res = await fetch(`/api/payment/status?orderId=${encodeURIComponent(smsOrder.orderId)}`)
+      const data = await res.json()
+
+      if (!res.ok) {
+        setError(data.error || '查询订单失败')
+        return
+      }
+
+      setSmsOrder((order) => order ? { ...order, ...data, qr: order.qr } : order)
+      if (data.status === 'paid') {
+        setMessage('支付已确认，刷新页面即可生效')
+      } else {
+        setMessage('暂未确认到账，请稍后再查')
+      }
+    } catch {
+      setError('网络错误，请稍后重试')
+    } finally {
+      setCheckingOrder(false)
+    }
   }
 
   const handleActivate = async () => {
@@ -124,13 +194,67 @@ export function UpgradePrompt({ title, description, proFeatures, maxFeatures, on
           <>
             <button
               type="button"
-              onClick={handleSponsor}
-              className="mt-5 w-full py-3 text-sm font-semibold tracking-[0.2em] bg-[#f4ead9] text-[#17110b] hover:shadow-lg hover:shadow-[#b99052]/15 transition-all"
+              onClick={handleCreateSmsOrder}
+              disabled={creatingOrder}
+              className={`mt-5 w-full py-3 text-sm font-semibold tracking-[0.2em] bg-[#f4ead9] text-[#17110b] hover:shadow-lg hover:shadow-[#b99052]/15 transition-all disabled:opacity-40 ${
+                creatingOrder ? 'auth-btn-loading' : ''
+              }`}
             >
-              去爱发电赞助
+              {creatingOrder ? '生成中...' : '生成收款码订单'}
             </button>
 
-            {showCodeInput && (
+            {smsOrder && (
+              <div className="mt-5 border border-white/[0.08] bg-white/[0.02] p-4">
+                <div className="flex items-center justify-between gap-4">
+                  <div>
+                    <p className="text-[10px] tracking-[0.16em] text-[#eee7db]/30">实付金额</p>
+                    <p className="mt-1 text-2xl font-light text-[#f5ead8]">¥{smsOrder.amount}</p>
+                  </div>
+                  <div className="text-right">
+                    <p className="text-[10px] tracking-[0.16em] text-[#eee7db]/30">状态</p>
+                    <p className="mt-1 text-xs tracking-[0.12em] text-[#d8b46f]/80">
+                      {smsOrder.status === 'paid' ? '已激活' : '待支付'}
+                    </p>
+                  </div>
+                </div>
+
+                <p className="mt-3 text-[11px] leading-5 text-[#eee7db]/42">
+                  请务必支付这个精确金额。付款后等待 SmsForwarder 转发到账通知，通常几秒内自动激活。
+                </p>
+
+                <div className="mt-4 grid grid-cols-2 gap-3">
+                  <div className="border border-white/[0.08] bg-[#f4ead9] p-2">
+                    <img src={smsOrder.qr.wechat} alt="微信收款码" className="aspect-square w-full object-contain" />
+                    <p className="mt-2 text-center text-[10px] tracking-[0.12em] text-[#17110b]/70">微信</p>
+                  </div>
+                  <div className="border border-white/[0.08] bg-[#f4ead9] p-2">
+                    <img src={smsOrder.qr.alipay} alt="支付宝收款码" className="aspect-square w-full object-contain" />
+                    <p className="mt-2 text-center text-[10px] tracking-[0.12em] text-[#17110b]/70">支付宝</p>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={handleCheckSmsOrder}
+                  disabled={checkingOrder}
+                  className="mt-4 w-full border border-[#eee7db]/12 py-2.5 text-xs tracking-[0.16em] text-[#d8b46f]/60 transition-all hover:border-[#eee7db]/22 hover:text-[#d8b46f] disabled:opacity-30"
+                >
+                  {checkingOrder ? '查询中...' : '我已付款，查询状态'}
+                </button>
+              </div>
+            )}
+
+            {process.env.NEXT_PUBLIC_AFDIAN_URL && (
+              <button
+                type="button"
+                onClick={handleSponsor}
+                className="mt-3 w-full py-2 text-xs tracking-[0.12em] text-[#eee7db]/24 hover:text-[#eee7db]/48 transition-colors"
+              >
+                继续使用爱发电
+              </button>
+            )}
+
+            {process.env.NEXT_PUBLIC_AFDIAN_URL && showCodeInput && (
               <div className="mt-5 space-y-3">
                 <p className="text-xs text-[#eee7db]/38">赞助完成后，粘贴爱发电订单号激活</p>
                 <input
