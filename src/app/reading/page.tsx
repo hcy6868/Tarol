@@ -419,17 +419,25 @@ ${profile.sections.map((s) => `· ${s}`).join('\n')}
       )}
 
       <div className="reading-arrival min-h-screen overflow-hidden bg-[#080807] text-[#eee7db]">
-      <div className="fixed inset-0 pointer-events-none bg-[#080807]" />
+      <div className="tarot-brand-backdrop fixed inset-0 pointer-events-none bg-[#080807]" />
+      <div className="tarot-brand-watermark pointer-events-none fixed right-[4vw] top-[12vh] hidden select-none xl:block">
+        TAROL
+      </div>
       <div className="fixed left-[39%] top-24 h-[72vh] w-px bg-gradient-to-b from-transparent via-white/[0.045] to-transparent max-lg:hidden" />
 
       <div className="relative z-10">
         <header className="mx-auto flex h-20 max-w-7xl items-center justify-between px-5">
-          <Link href="/modules" className="inline-flex items-center gap-3 font-serif text-lg tracking-[0.28em] text-[#f5ead8] transition-colors hover:text-white">
-            <span className="text-sm">←</span> Mysterious
+          <Link href="/modules" className="group inline-flex items-center gap-4 font-serif text-lg tracking-[0.28em] text-[#f5ead8] transition-colors hover:text-white">
+            <span className="text-sm transition-transform group-hover:-translate-x-1">←</span>
+            <span className="relative">
+              Mysterious
+              <span className="absolute -bottom-2 left-0 h-px w-full origin-left scale-x-50 bg-[#d8b46f]/55 transition group-hover:scale-x-100" />
+            </span>
           </Link>
           <div className="flex items-center gap-6">
-            <div className="hidden text-[11px] tracking-[0.28em] text-[#eee7db]/34 sm:block">
-              塔罗占卜
+            <div className="hidden items-center gap-3 text-[11px] tracking-[0.28em] text-[#eee7db]/34 sm:flex">
+              <span className="h-px w-8 bg-[#d8b46f]/35" />
+              TAROT ORACLE
             </div>
             {user && <UserMenu user={user} onSignOut={signOut} />}
           </div>
@@ -444,8 +452,12 @@ ${profile.sections.map((s) => `· ${s}`).join('\n')}
             }`}
           >
             <aside className={`${drawnCards.length > 0 && !isDrawing ? 'hidden' : 'lg:sticky lg:top-10'}`}>
-              <div className="max-w-[420px]">
-                <p className="text-[11px] tracking-[0.36em] text-[#d8c8aa]/45">问题</p>
+              <div className="tarot-command-panel max-w-[440px]">
+                <div className="tarot-brand-lockup">
+                  <span>Tarol</span>
+                  <span>Private Reading System</span>
+                </div>
+                <p className="mt-8 text-[11px] tracking-[0.36em] text-[#d8c8aa]/45">问题</p>
                 <h1 className="mt-6 font-serif text-[46px] leading-[0.98] text-[#f4ead9] md:text-[56px]">
                   {text.title}
                 </h1>
@@ -458,7 +470,7 @@ ${profile.sections.map((s) => `· ${s}`).join('\n')}
                       value={question}
                       onChange={(event) => setQuestion(event.target.value)}
                       placeholder={readingType ? readingProfiles[readingType].placeholder : '输入你的问题…'}
-                      className="h-40 w-full resize-none border-0 border-b border-white/[0.14] bg-transparent px-0 py-3 text-[17px] leading-8 text-[#f4ead9] placeholder:text-[#eee7db]/22 outline-none transition focus:border-[#eee7db]/46"
+                      className="tarot-brand-input h-40 w-full resize-none border-0 border-b border-white/[0.14] bg-transparent px-0 py-3 text-[17px] leading-8 text-[#f4ead9] placeholder:text-[#eee7db]/22 outline-none transition focus:border-[#eee7db]/46"
                     />
                   </div>
 
@@ -468,7 +480,7 @@ ${profile.sections.map((s) => `· ${s}`).join('\n')}
                       value={contextNote}
                       onChange={(event) => setContextNote(event.target.value)}
                       placeholder="说细一点能解得更准，时间、关系、处境都行"
-                      className="h-24 w-full resize-none border-0 border-b border-white/[0.1] bg-transparent px-0 py-3 text-sm leading-7 text-[#eee7db]/72 placeholder:text-[#eee7db]/20 outline-none transition focus:border-[#eee7db]/38"
+                      className="tarot-brand-input h-24 w-full resize-none border-0 border-b border-white/[0.1] bg-transparent px-0 py-3 text-sm leading-7 text-[#eee7db]/72 placeholder:text-[#eee7db]/20 outline-none transition focus:border-[#eee7db]/38"
                     />
                   </div>
 
@@ -480,9 +492,9 @@ ${profile.sections.map((s) => `· ${s}`).join('\n')}
                           key={key}
                           type="button"
                           onClick={() => setReadingType(readingType === key ? null : key as ReadingType)}
-                          className={`border px-3 py-2 text-left text-xs tracking-[0.12em] transition ${
+                          className={`tarot-chip border px-3 py-2 text-left text-xs tracking-[0.12em] transition ${
                             readingType === key
-                              ? 'border-[#f4ead9]/76 bg-[#f4ead9]/10 text-[#f4ead9]'
+                              ? 'is-active border-[#f4ead9]/76 bg-[#f4ead9]/10 text-[#f4ead9]'
                               : 'border-white/[0.08] text-[#eee7db]/42 hover:border-white/24 hover:text-[#eee7db]/76'
                           }`}
                         >
@@ -518,9 +530,9 @@ ${profile.sections.map((s) => `· ${s}`).join('\n')}
                             if (locked) { setShowUpgrade(true); return }
                             setSpread(spread === key ? null : key as Spread)
                           }}
-                          className={`block border-b pb-3 text-left transition ${
+                          className={`tarot-spread-choice block w-full border-b pb-3 text-left transition ${
                             spread === key
-                              ? 'border-[#eee7db] text-[#f4ead9]'
+                              ? 'is-active border-[#eee7db] text-[#f4ead9]'
                               : 'border-white/0 text-[#eee7db]/43 hover:border-white/20 hover:text-[#eee7db]/78'
                           }`}
                         >
@@ -619,7 +631,7 @@ ${profile.sections.map((s) => `· ${s}`).join('\n')}
                     </div>
                   </div>
 
-                  <div className="w-full">
+                  <div className="tarot-reading-panel w-full">
                     <div className="flex items-center justify-between gap-4">
                       <h3 className="font-serif text-4xl text-[#f4ead9]">{text.reading}</h3>
                       {isLoadingReading && (

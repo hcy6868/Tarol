@@ -140,6 +140,133 @@ select:focus {
   background-size: 34px 34px;
 }
 
+.tarot-brand-backdrop {
+  background: #080807;
+}
+
+.tarot-brand-watermark {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(7rem, 13vw, 15rem);
+  letter-spacing: 0.18em;
+  color: rgba(244, 234, 217, 0.025);
+  writing-mode: vertical-rl;
+}
+
+.tarot-brand-lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.85rem;
+  color: rgba(244, 234, 217, 0.52);
+  font-size: 10px;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+}
+
+.tarot-brand-lockup::before,
+.tarot-brand-lockup::after {
+  content: '';
+  display: block;
+  height: 1px;
+  width: 24px;
+  background: rgba(216, 180, 111, 0.34);
+}
+
+.tarot-brand-lockup span:first-child {
+  color: rgba(244, 234, 217, 0.86);
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 13px;
+  letter-spacing: 0.24em;
+}
+
+.tarot-brand-lockup span:last-child {
+  color: rgba(238, 231, 219, 0.32);
+}
+
+.tarot-command-panel {
+  position: relative;
+  padding: 1.1rem 1.25rem 1.5rem;
+}
+
+.tarot-command-panel::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 1px;
+  background: linear-gradient(180deg, transparent, rgba(216, 180, 111, 0.42), transparent);
+}
+
+.tarot-brand-input {
+  caret-color: #d8b46f;
+  text-shadow: 0 0 22px rgba(244, 234, 217, 0.05);
+}
+
+.tarot-brand-input:focus {
+  filter: drop-shadow(0 0 18px rgba(216, 180, 111, 0.08));
+}
+
+.tarot-chip {
+  position: relative;
+  overflow: hidden;
+}
+
+.tarot-chip::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(120deg, transparent, rgba(216, 180, 111, 0.12), transparent);
+  opacity: 0;
+  transform: translateX(-80%);
+  transition: opacity 220ms ease, transform 420ms ease;
+}
+
+.tarot-chip:hover::before,
+.tarot-chip.is-active::before {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.tarot-spread-choice {
+  position: relative;
+  padding-left: 1.25rem;
+}
+
+.tarot-spread-choice::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.8rem;
+  height: 0.42rem;
+  width: 0.42rem;
+  border: 1px solid rgba(216, 180, 111, 0.28);
+  transform: rotate(45deg);
+  transition: border-color 220ms ease, background 220ms ease, box-shadow 220ms ease;
+}
+
+.tarot-spread-choice.is-active::before {
+  border-color: rgba(244, 234, 217, 0.78);
+  background: rgba(216, 180, 111, 0.22);
+  box-shadow: 0 0 18px rgba(216, 180, 111, 0.22);
+}
+
+.tarot-reading-panel {
+  position: relative;
+  padding: clamp(1.25rem, 2.8vw, 2.5rem);
+  border-left: 1px solid rgba(216, 180, 111, 0.14);
+  background:
+    linear-gradient(90deg, rgba(216, 180, 111, 0.05), transparent 34%),
+    linear-gradient(180deg, rgba(244, 234, 217, 0.026), transparent 42%);
+}
+
+.tarot-reading-panel::before {
+  content: 'ORACLE REPORT';
+  position: absolute;
+  right: 0;
+  top: 0;
+  color: rgba(216, 180, 111, 0.26);
+  font-size: 10px;
+  letter-spacing: 0.28em;
+}
+
 .tarot-table-texture {
   background:
     radial-gradient(circle at 50% 40%, rgba(216, 180, 111, 0.18), transparent 34%),
