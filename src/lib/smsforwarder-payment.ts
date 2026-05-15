@@ -56,6 +56,24 @@ export function parsePaidAmountCents(input: unknown) {
   return null
 }
 
+export function isOutgoingPaymentNotification(input: unknown) {
+  const text = String(input ?? '')
+  const outgoingPatterns = [
+    /付款/,
+    /支付成功/,
+    /扣款/,
+    /消费/,
+    /支出/,
+    /已支付/,
+    /已付款/,
+    /转账给/,
+    /退款/,
+    /退款成功/,
+  ]
+
+  return outgoingPatterns.some((pattern) => pattern.test(text))
+}
+
 export function normalizeSmsForwarderPayload(body: Record<string, unknown>) {
   const token =
     body.token ??

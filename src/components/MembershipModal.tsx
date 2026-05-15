@@ -5,22 +5,11 @@ import { createPortal } from 'react-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useMembership, type MemberTier } from '@/contexts/MembershipContext'
 import { useAuth } from '@/contexts/AuthContext'
+import { PaymentDialog } from '@/components/PaymentDialog'
 
 interface MembershipModalProps {
   open: boolean
   onClose: () => void
-}
-
-interface SmsPaymentOrder {
-  orderId: string
-  tier: 'pro' | 'max'
-  amount: string
-  status: 'pending' | 'paid' | 'expired' | 'activation_failed' | 'cancelled'
-  expiresAt: string
-  qr: {
-    wechat: string
-    alipay: string
-  }
 }
 
 const TIER_RANK: Record<MemberTier, number> = { free: 0, pro: 1, max: 2 }
@@ -47,62 +36,9 @@ export function MembershipModal({ open, onClose }: MembershipModalProps) {
   const [mounted, setMounted] = useState(false)
   const [activateCode, setActivateCode] = useState('')
   const [activating, setActivating] = useState(false)
-  const [creatingOrder, setCreatingOrder] = useState(false)
-  const [checkingOrder, setCheckingOrder] = useState(false)
   const [activateMsg, setActivateMsg] = useState('')
-  const [smsOrder, setSmsOrder] = useState<SmsPaymentOrder | null>(null)
+  const [paymentTier, setPaymentTier] = useState<'pro' | 'max' | null>(null)
   const tier = TIERS.find((t) => t.key === activeTab)!
-
-  const handleCreateSmsOrder = async () => {
-    if (activeTab !== 'pro' && activeTab !== 'max') return
-    setCreatingOrder(true)
-    setActivateMsg('')
-    setSmsOrder(null)
-
-    try {
-      const res = await fetch('/api/payment/create', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ tier: activeTab }),
-      })
-      const data = await res.json()
-
-      if (!res.ok) {
-        setActivateMsg(data.error || '创建订单失败')
-        return
-      }
-
-      setSmsOrder(data)
-      setActivateMsg('请按精确金额付款，到账后自动激活')
-    } catch {
-      setActivateMsg('网络错误，请稍后重试')
-    } finally {
-      setCreatingOrder(false)
-    }
-  }
-
-  const handleCheckSmsOrder = async () => {
-    if (!smsOrder) return
-    setCheckingOrder(true)
-    setActivateMsg('')
-
-    try {
-      const res = await fetch(`/api/payment/status?orderId=${encodeURIComponent(smsOrder.orderId)}`)
-      const data = await res.json()
-
-      if (!res.ok) {
-        setActivateMsg(data.error || '查询订单失败')
-        return
-      }
-
-      setSmsOrder((order) => order ? { ...order, ...data, qr: order.qr } : order)
-      setActivateMsg(data.status === 'paid' ? '支付已确认，刷新页面即可生效' : '暂未确认到账，请稍后再查')
-    } catch {
-      setActivateMsg('网络错误，请稍后重试')
-    } finally {
-      setCheckingOrder(false)
-    }
-  }
 
   const handleActivate = async () => {
     if (!activateCode.trim()) return
@@ -211,46 +147,13 @@ export function MembershipModal({ open, onClose }: MembershipModalProps) {
               {TIER_RANK[tier.key] > TIER_RANK[currentTier] && !isGuest && (
                 <button
                   type="button"
-                  onClick={handleCreateSmsOrder}
-                  disabled={creatingOrder}
+                  onClick={() => {
+                    if (activeTab === 'pro' || activeTab === 'max') setPaymentTier(activeTab)
+                  }}
                   className="mt-5 block w-full py-3 text-center text-xs tracking-[0.16em] bg-[#f4ead9] text-[#17110b] font-medium hover:bg-white transition-colors disabled:opacity-40"
                 >
-                  {creatingOrder ? '生成中...' : `生成 ${tier.name} 收款码订单`}
+                  打开 {tier.name} 付款弹窗
                 </button>
-              )}
-              {smsOrder && (
-                <div className="mt-4 border border-white/[0.08] bg-white/[0.02] p-4">
-                  <div className="flex items-center justify-between gap-4">
-                    <div>
-                      <p className="text-[10px] tracking-[0.16em] text-[#eee7db]/30">实付金额</p>
-                      <p className="mt-1 text-2xl font-light text-[#f5ead8]">¥{smsOrder.amount}</p>
-                    </div>
-                    <p className="text-xs tracking-[0.12em] text-[#d8b46f]/80">
-                      {smsOrder.status === 'paid' ? '已激活' : '待支付'}
-                    </p>
-                  </div>
-                  <p className="mt-3 text-[11px] leading-5 text-[#eee7db]/42">
-                    请支付这个精确金额，随机尾数用于自动匹配订单。
-                  </p>
-                  <div className="mt-4 grid grid-cols-2 gap-3">
-                    <div className="border border-white/[0.08] bg-[#f4ead9] p-2">
-                      <img src={smsOrder.qr.wechat} alt="微信收款码" className="aspect-square w-full object-contain" />
-                      <p className="mt-2 text-center text-[10px] tracking-[0.12em] text-[#17110b]/70">微信</p>
-                    </div>
-                    <div className="border border-white/[0.08] bg-[#f4ead9] p-2">
-                      <img src={smsOrder.qr.alipay} alt="支付宝收款码" className="aspect-square w-full object-contain" />
-                      <p className="mt-2 text-center text-[10px] tracking-[0.12em] text-[#17110b]/70">支付宝</p>
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={handleCheckSmsOrder}
-                    disabled={checkingOrder}
-                    className="mt-4 w-full border border-[#eee7db]/12 py-2.5 text-xs tracking-[0.16em] text-[#d8b46f]/60 transition-all hover:border-[#eee7db]/22 hover:text-[#d8b46f] disabled:opacity-30"
-                  >
-                    {checkingOrder ? '查询中...' : '我已付款，查询状态'}
-                  </button>
-                </div>
               )}
               {TIER_RANK[tier.key] > TIER_RANK[currentTier] && !isGuest && (
                 <p className="mt-4 text-center text-[10px] text-[#eee7db]/30 tracking-[0.06em]">
@@ -307,6 +210,7 @@ export function MembershipModal({ open, onClose }: MembershipModalProps) {
               关闭
             </button>
           </motion.div>
+          <PaymentDialog open={!!paymentTier} tier={paymentTier} onClose={() => setPaymentTier(null)} />
         </motion.div>
       )}
     </AnimatePresence>,

@@ -3,6 +3,7 @@ import {
   addOneMonth,
   formatAmount,
   getAdminClient,
+  isOutgoingPaymentNotification,
   normalizeSmsForwarderPayload,
   parsePaidAmountCents,
 } from '@/lib/smsforwarder-payment'
@@ -21,6 +22,10 @@ export async function POST(request: Request) {
 
   if (!expectedToken || payload.token !== expectedToken) {
     return NextResponse.json({ error: 'unauthorized' }, { status: 401 })
+  }
+
+  if (isOutgoingPaymentNotification(payload.combinedText)) {
+    return NextResponse.json({ ok: true, ignored: 'outgoing_payment_notification' })
   }
 
   const amountCents = parsePaidAmountCents(payload.combinedText)

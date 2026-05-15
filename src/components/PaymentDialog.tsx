@@ -1,0 +1,221 @@
+'use client'
+
+import Image from 'next/image'
+import { useEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
+import { AnimatePresence, motion } from 'framer-motion'
+
+type PaymentTier = 'pro' | 'max'
+
+interface SmsPaymentOrder {
+  orderId: string
+  tier: PaymentTier
+  amount: string
+  status: 'pending' | 'paid' | 'expired' | 'activation_failed' | 'cancelled'
+  expiresAt: string
+  qr: {
+    wechat: string
+    alipay: string
+  }
+}
+
+interface PaymentDialogProps {
+  open: boolean
+  tier: PaymentTier | null
+  onClose: () => void
+}
+
+const TIER_NAME: Record<PaymentTier, string> = {
+  pro: 'PRO',
+  max: 'MAX',
+}
+
+export function PaymentDialog({ open, tier, onClose }: PaymentDialogProps) {
+  const [mounted, setMounted] = useState(false)
+  const [order, setOrder] = useState<SmsPaymentOrder | null>(null)
+  const [creating, setCreating] = useState(false)
+  const [checking, setChecking] = useState(false)
+  const [message, setMessage] = useState('')
+  const [error, setError] = useState('')
+
+  useEffect(() => { setMounted(true) }, [])
+
+  useEffect(() => {
+    if (!open || !tier) return
+
+    let cancelled = false
+
+    const createOrder = async () => {
+      setCreating(true)
+      setChecking(false)
+      setOrder(null)
+      setMessage('')
+      setError('')
+
+      try {
+        const res = await fetch('/api/payment/create', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ tier }),
+        })
+        const data = await res.json()
+
+        if (cancelled) return
+
+        if (!res.ok) {
+          setError(data.error || '创建订单失败')
+          return
+        }
+
+        setOrder(data)
+        setMessage('请按精确金额付款，到账后会自动激活')
+      } catch {
+        if (!cancelled) setError('网络错误，请稍后重试')
+      } finally {
+        if (!cancelled) setCreating(false)
+      }
+    }
+
+    createOrder()
+
+    return () => {
+      cancelled = true
+    }
+  }, [open, tier])
+
+  const handleCheckOrder = async () => {
+    if (!order) return
+    setChecking(true)
+    setError('')
+
+    try {
+      const res = await fetch(`/api/payment/status?orderId=${encodeURIComponent(order.orderId)}`)
+      const data = await res.json()
+
+      if (!res.ok) {
+        setError(data.error || '查询订单失败')
+        return
+      }
+
+      setOrder((current) => current ? { ...current, ...data, qr: current.qr } : current)
+      setMessage(data.status === 'paid' ? '支付已确认，刷新页面即可生效' : '暂未确认到账，请稍后再查')
+    } catch {
+      setError('网络错误，请稍后重试')
+    } finally {
+      setChecking(false)
+    }
+  }
+
+  if (!mounted) return null
+
+  return createPortal(
+    <AnimatePresence>
+      {open && tier && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.2 }}
+          className="fixed inset-0 z-[900] flex items-center justify-center bg-[#050504]/86 p-5 backdrop-blur-md"
+          onClick={onClose}
+        >
+          <motion.div
+            initial={{ opacity: 0, scale: 0.96, y: 14 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.96, y: 14 }}
+            transition={{ duration: 0.25, ease: [0.4, 0, 0.2, 1] }}
+            onClick={(event) => event.stopPropagation()}
+            className="w-full max-w-lg border border-[#d8b46f]/18 bg-[#0d0b0e] shadow-[0_28px_90px_rgba(0,0,0,0.52)]"
+          >
+            <div className="border-b border-white/[0.06] px-5 py-4 sm:px-6">
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <p className="text-[10px] tracking-[0.22em] text-[#d8b46f]/54">会员付款</p>
+                  <h2 className="mt-1 text-lg font-serif tracking-[0.16em] text-[#f5ead8]">
+                    {TIER_NAME[tier]} 收款码订单
+                  </h2>
+                </div>
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="border border-white/[0.08] px-3 py-1.5 text-xs tracking-[0.12em] text-[#eee7db]/36 transition hover:border-white/[0.18] hover:text-[#eee7db]/70"
+                >
+                  关闭
+                </button>
+              </div>
+            </div>
+
+            <div className="p-5 sm:p-6">
+              {creating && (
+                <div className="flex min-h-[360px] items-center justify-center">
+                  <p className="text-xs tracking-[0.2em] text-[#eee7db]/40">正在生成订单...</p>
+                </div>
+              )}
+
+              {!creating && error && !order && (
+                <div className="flex min-h-[240px] flex-col items-center justify-center gap-4 text-center">
+                  <p className="text-sm text-[#d55a4a]/80">{error}</p>
+                  <button
+                    type="button"
+                    onClick={onClose}
+                    className="border border-[#eee7db]/12 px-5 py-2 text-xs tracking-[0.16em] text-[#d8b46f]/70 transition hover:border-[#eee7db]/24 hover:text-[#d8b46f]"
+                  >
+                    返回
+                  </button>
+                </div>
+              )}
+
+              {order && (
+                <>
+                  <div className="flex items-end justify-between gap-4">
+                    <div>
+                      <p className="text-[10px] tracking-[0.18em] text-[#eee7db]/32">实付金额</p>
+                      <p className="mt-1 text-4xl font-light tracking-normal text-[#f5ead8]">¥{order.amount}</p>
+                    </div>
+                    <div className="pb-1 text-right">
+                      <p className="text-[10px] tracking-[0.18em] text-[#eee7db]/32">订单状态</p>
+                      <p className="mt-1 text-xs tracking-[0.16em] text-[#d8b46f]/80">
+                        {order.status === 'paid' ? '已激活' : '待支付'}
+                      </p>
+                    </div>
+                  </div>
+
+                  <p className="mt-4 border-l border-[#d8b46f]/28 pl-3 text-xs leading-6 text-[#eee7db]/46">
+                    请务必支付这个精确金额。随机尾数用于自动匹配订单，到账通知转发后会自动激活会员。
+                  </p>
+
+                  <div className="mt-5 grid grid-cols-2 gap-4">
+                    <div className="border border-white/[0.08] bg-[#f4ead9] p-3">
+                      <Image src={order.qr.wechat} alt="微信收款码" width={360} height={360} className="aspect-square w-full object-contain" />
+                      <p className="mt-3 text-center text-[10px] tracking-[0.16em] text-[#17110b]/70">微信</p>
+                    </div>
+                    <div className="border border-white/[0.08] bg-[#f4ead9] p-3">
+                      <Image src={order.qr.alipay} alt="支付宝收款码" width={360} height={360} className="aspect-square w-full object-contain" />
+                      <p className="mt-3 text-center text-[10px] tracking-[0.16em] text-[#17110b]/70">支付宝</p>
+                    </div>
+                  </div>
+
+                  {(message || error) && (
+                    <p className={`mt-4 text-xs tracking-[0.06em] ${error ? 'text-[#d55a4a]/75' : 'text-[#d8b46f]/70'}`}>
+                      {error || message}
+                    </p>
+                  )}
+
+                  <button
+                    type="button"
+                    onClick={handleCheckOrder}
+                    disabled={checking}
+                    className="mt-5 w-full border border-[#eee7db]/14 py-3 text-xs tracking-[0.18em] text-[#d8b46f]/68 transition hover:border-[#eee7db]/28 hover:text-[#d8b46f] disabled:opacity-30"
+                  >
+                    {checking ? '查询中...' : '我已付款，查询状态'}
+                  </button>
+                </>
+              )}
+            </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>,
+    document.body
+  )
+}
