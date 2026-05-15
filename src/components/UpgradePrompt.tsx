@@ -24,31 +24,16 @@ export function UpgradePrompt({ title, description, proFeatures, maxFeatures, on
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
   const [showCodeInput, setShowCodeInput] = useState(false)
-  const [creating, setCreating] = useState<1 | 2 | null>(null)
 
   const features = activeTier === 'pro' ? proFeatures : maxFeatures
 
-  const handleBuy = async (payType: 1 | 2) => {
-    if (creating) return
-    setCreating(payType)
-    setError('')
-    try {
-      const res = await fetch('/api/payment/create', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ tier: activeTier, type: payType }),
-      })
-      const data = await res.json()
-      if (!res.ok) {
-        setError(data.error || '创建订单失败')
-        setCreating(null)
-        return
-      }
-      window.location.href = `/pay/${data.orderId}`
-    } catch {
-      setError('网络错误，请稍后重试')
-      setCreating(null)
-    }
+  const activePlanId = activeTier === 'pro'
+    ? '044664ee4a2a11f1b62452540025c377'
+    : '8b598e704b0111f1afa052540025c377'
+
+  const handleSponsor = () => {
+    window.open(`https://ifdian.net/order/create?plan_id=${activePlanId}&product_type=0`, '_blank')
+    setShowCodeInput(true)
   }
 
   const handleActivate = async () => {
@@ -137,41 +122,22 @@ export function UpgradePrompt({ title, description, proFeatures, maxFeatures, on
           </div>
         ) : (
           <>
-            <div className="mt-5 space-y-2">
-              <button
-                type="button"
-                disabled={creating !== null}
-                onClick={() => handleBuy(1)}
-                className="block w-full py-3 text-sm font-semibold tracking-[0.2em] bg-[#f4ead9] text-[#17110b] hover:shadow-lg hover:shadow-[#b99052]/15 transition-all disabled:opacity-40"
-              >
-                {creating === 1 ? '创建订单中…' : '支付宝购买'}
-              </button>
-              <button
-                type="button"
-                disabled={creating !== null}
-                onClick={() => handleBuy(2)}
-                className="block w-full py-3 text-sm font-semibold tracking-[0.2em] border border-[#22c55e]/40 text-[#22c55e] hover:bg-[#22c55e]/[0.08] transition-all disabled:opacity-40"
-              >
-                {creating === 2 ? '创建订单中…' : '微信购买'}
-              </button>
-            </div>
-
             <button
               type="button"
-              onClick={() => setShowCodeInput((s) => !s)}
-              className="mt-4 w-full py-1 text-[10px] tracking-[0.12em] text-[#eee7db]/30 hover:text-[#eee7db]/55 transition-colors"
+              onClick={handleSponsor}
+              className="mt-5 w-full py-3 text-sm font-semibold tracking-[0.2em] bg-[#f4ead9] text-[#17110b] hover:shadow-lg hover:shadow-[#b99052]/15 transition-all"
             >
-              {showCodeInput ? '收起' : '已付款未到账？兜底激活'}
+              去爱发电赞助
             </button>
 
             {showCodeInput && (
-              <div className="mt-4 space-y-3">
-                <p className="text-xs text-[#eee7db]/38">输入付款时显示的订单号</p>
+              <div className="mt-5 space-y-3">
+                <p className="text-xs text-[#eee7db]/38">赞助完成后，粘贴爱发电订单号激活</p>
                 <input
                   type="text"
                   value={code}
                   onChange={(e) => setCode(e.target.value)}
-                  placeholder="订单号"
+                  placeholder="粘贴爱发电订单号"
                   className="w-full border-0 border-b border-white/[0.14] bg-transparent py-2 text-sm text-[#f4ead9] placeholder:text-[#eee7db]/18 focus:border-[#eee7db]/46 transition-colors"
                 />
                 {error && <p className="text-xs text-[#d55a4a]/80">{error}</p>}

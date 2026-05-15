@@ -1,55 +1,56 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
-import { getAdminClient } from '@/lib/vmq'
-
-export const dynamic = 'force-dynamic'
+import { createClient as createSupabaseClient } from '@supabase/supabase-js'
+import { queryOrdersByTradeNo, getTier } from '@/lib/payment'
 
 export async function POST(request: Request) {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+
   if (!user || !user.email) {
     return NextResponse.json({ error: '请先登录' }, { status: 401 })
   }
 
-  const body = await request.json().catch(() => ({})) as { code?: string }
-  const id = body.code?.trim()
-  if (!id) return NextResponse.json({ error: '请输入订单号' }, { status: 400 })
+  const body = await request.json() as { code?: string }
+  const code = body.code?.trim()
 
-  const admin = getAdminClient()
-  const { data: order } = await admin
-    .from('orders')
-    .select('id, user_id, status, tier')
-    .eq('id', id)
-    .maybeSingle()
-
-  if (!order) return NextResponse.json({ error: '订单不存在' }, { status: 404 })
-  if (order.user_id !== user.id) {
-    return NextResponse.json({ error: '订单不属于当前账号' }, { status: 403 })
-  }
-  if (order.status !== 'paid') {
-    return NextResponse.json({ error: '订单未支付，请确认已完成付款' }, { status: 400 })
+  if (!code) {
+    return NextResponse.json({ error: '请输入订单号' }, { status: 400 })
   }
 
-  const { data: existing } = await admin
-    .from('memberships')
-    .select('order_no, status, tier, expires_at')
-    .eq('user_id', user.id)
-    .maybeSingle()
+  const result = await queryOrdersByTradeNo(code)
 
-  if (existing && existing.order_no === id && existing.status === 'active') {
-    return NextResponse.json({ success: true, plan: order.tier, alreadyActive: true })
+  if (result.ec !== 200 || !result.data?.list?.length) {
+    return NextResponse.json({ error: '未找到匹配的赞助订单' }, { status: 400 })
   }
 
+  const order = result.data.list[0]
+
+  const adminClient = createSupabaseClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.SUPABASE_SERVICE_ROLE_KEY!
+  )
+
+  // 检查订单号是否已被其他用户使用
+  const { data: usedBy } = await adminClient.from('memberships')
+    .select('user_id').eq('order_no', code).maybeSingle()
+  if (usedBy) {
+    return NextResponse.json({ error: '该订单已被使用' }, { status: 400 })
+  }
+
+  const tier = getTier(order.plan_id, order.total_amount)
   const expiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString()
-  const now = new Date().toISOString()
-  const { error } = await admin.from('memberships').upsert(
+
+  const { error } = await adminClient.from('memberships').upsert(
     {
       user_id: user.id,
-      order_no: id,
+      order_no: code,
       status: 'active',
-      tier: order.tier,
+      tier,
       expires_at: expiresAt,
-      updated_at: now,
+      updated_at: new Date().toISOString(),
     },
     { onConflict: 'user_id' }
   )
@@ -58,5 +59,5 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: '激活失败，请稍后重试' }, { status: 500 })
   }
 
-  return NextResponse.json({ success: true, plan: order.tier })
+  return NextResponse.json({ success: true, plan: order.plan_title })
 }

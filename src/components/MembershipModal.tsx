@@ -13,17 +13,17 @@ interface MembershipModalProps {
 
 const TIER_RANK: Record<MemberTier, number> = { free: 0, pro: 1, max: 2 }
 
-const TIERS: { key: MemberTier; name: string; price: string; perks: string[] }[] = [
+const TIERS: { key: MemberTier; name: string; price: string; perks: string[]; planId?: string }[] = [
   {
     key: 'free', name: 'FREE', price: '免费',
     perks: ['免费牌阵无限制', '高级牌阵 1次/天', '所罗门之星 不可用', '梦境解析 10次/天', '六爻占卜 5次/天', '八字排盘 1次/天', '紫微斗数 1次/天', 'AI 生图 5次/天'],
   },
   {
-    key: 'pro', name: 'PRO', price: '¥6/月',
+    key: 'pro', name: 'PRO', price: '¥6/月', planId: '044664ee4a2a11f1b62452540025c377',
     perks: ['高级牌阵 10次/天', '所罗门之星 5次/天', '梦境解析 20次/天', '六爻占卜 20次/天', '八字排盘 10次/天', '紫微斗数 10次/天', 'AI 生图 15次/天'],
   },
   {
-    key: 'max', name: 'MAX', price: '¥20/月',
+    key: 'max', name: 'MAX', price: '¥20/月', planId: '8b598e704b0111f1afa052540025c377',
     perks: ['所有模块无限使用', '六爻/八字/紫微无限', '所罗门之星 10次/天', '专属炫彩标识', 'AI 生图无限', '优先体验新功能'],
   },
 ]
@@ -36,32 +36,7 @@ export function MembershipModal({ open, onClose }: MembershipModalProps) {
   const [activateCode, setActivateCode] = useState('')
   const [activating, setActivating] = useState(false)
   const [activateMsg, setActivateMsg] = useState('')
-  const [creating, setCreating] = useState<1 | 2 | null>(null)
-  const [createErr, setCreateErr] = useState('')
   const tier = TIERS.find((t) => t.key === activeTab)!
-
-  const handleBuy = async (payType: 1 | 2) => {
-    if (creating) return
-    setCreating(payType)
-    setCreateErr('')
-    try {
-      const res = await fetch('/api/payment/create', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ tier: tier.key, type: payType }),
-      })
-      const data = await res.json()
-      if (!res.ok) {
-        setCreateErr(data.error || '创建订单失败')
-        setCreating(null)
-        return
-      }
-      window.location.href = `/pay/${data.orderId}`
-    } catch {
-      setCreateErr('网络错误，请稍后重试')
-      setCreating(null)
-    }
-  }
 
   const handleActivate = async () => {
     if (!activateCode.trim()) return
@@ -168,29 +143,27 @@ export function MembershipModal({ open, onClose }: MembershipModalProps) {
               </div>
 
               {TIER_RANK[tier.key] > TIER_RANK[currentTier] && !isGuest && (
-                <div className="mt-5 space-y-2">
-                  <button
-                    type="button"
-                    disabled={creating !== null}
-                    onClick={() => handleBuy(1)}
-                    className="block w-full py-3 text-center text-xs tracking-[0.16em] bg-[#f4ead9] text-[#17110b] font-medium hover:bg-white transition-colors disabled:opacity-40"
-                  >
-                    {creating === 1 ? '创建订单中…' : `支付宝购买 ${tier.name}`}
-                  </button>
-                  <button
-                    type="button"
-                    disabled={creating !== null}
-                    onClick={() => handleBuy(2)}
-                    className="block w-full py-3 text-center text-xs tracking-[0.16em] border border-[#22c55e]/40 text-[#22c55e] hover:bg-[#22c55e]/[0.08] transition-colors disabled:opacity-40"
-                  >
-                    {creating === 2 ? '创建订单中…' : `微信购买 ${tier.name}`}
-                  </button>
-                  {createErr && (
-                    <p className="text-[10px] tracking-[0.06em] text-[#d55a4a]/70 text-center">{createErr}</p>
-                  )}
-                  <p className="text-[10px] text-[#eee7db]/24 tracking-[0.06em] text-center pt-1">
-                    {user?.email ? `当前账号：${user.email}` : ''}
+                <a
+                  href={`https://ifdian.net/order/create?plan_id=${tier.planId}&product_type=0&remark=${encodeURIComponent(user?.email ?? '')}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-5 block w-full py-3 text-center text-xs tracking-[0.16em] bg-[#f4ead9] text-[#17110b] font-medium hover:bg-white transition-colors"
+                >
+                  购买 {tier.name}
+                </a>
+              )}
+              {TIER_RANK[tier.key] > TIER_RANK[currentTier] && !isGuest && (
+                <div className="mt-4 space-y-2 text-center">
+                  <p className="text-[10px] text-[#eee7db]/30 tracking-[0.06em]">
+                    付款前请用当前邮箱登录并在留言栏粘贴你的邮箱
                   </p>
+                  <button
+                    type="button"
+                    onClick={() => { navigator.clipboard.writeText(user?.email ?? '') }}
+                    className="text-[11px] tracking-[0.08em] text-[#d8b46f]/50 hover:text-[#d8b46f] transition-colors"
+                  >
+                    {user?.email ?? ''} <span className="text-[#eee7db]/18">（点击复制）</span>
+                  </button>
                 </div>
               )}
               {TIER_RANK[tier.key] > TIER_RANK[currentTier] && isGuest && (
@@ -207,9 +180,9 @@ export function MembershipModal({ open, onClose }: MembershipModalProps) {
                 </div>
               )}
 
-              {/* 手动激活兜底 */}
+              {/* 手动激活 */}
               <div className="mt-6 pt-5 border-t border-white/[0.06]">
-                <p className="text-[10px] tracking-[0.12em] text-[#eee7db]/20 mb-3">已付款未到账？输入订单号兜底激活</p>
+                <p className="text-[10px] tracking-[0.12em] text-[#eee7db]/20 mb-3">已赞助？输入订单号激活</p>
                 <div className="flex gap-2">
                   <input
                     type="text"
