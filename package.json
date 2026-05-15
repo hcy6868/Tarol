@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint src"
+    "lint": "eslint src",
+    "codes:create": "node scripts/create-activation-codes.js"
   },
   "dependencies": {
     "@react-three/drei": "^9.122.0",

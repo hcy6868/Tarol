@@ -31,7 +31,38 @@ export async function POST(request: Request) {
 
   const adminClient = getAdminClient()
   const baseAmountCents = PAYMENT_TIERS[tier].baseAmountCents
+  const now = new Date().toISOString()
   const expiresAt = new Date(Date.now() + PAYMENT_ORDER_TTL_MINUTES * 60 * 1000).toISOString()
+
+  const { data: reusableOrder, error: reusableError } = await adminClient
+    .from('payment_orders')
+    .select('id, tier, amount_cents, expires_at, status')
+    .eq('user_id', user.id)
+    .eq('tier', tier)
+    .eq('status', 'pending')
+    .gt('expires_at', now)
+    .order('created_at', { ascending: false })
+    .limit(1)
+    .maybeSingle()
+
+  if (reusableError) {
+    return NextResponse.json({ error: '创建订单失败' }, { status: 500 })
+  }
+
+  if (reusableOrder) {
+    return NextResponse.json({
+      orderId: reusableOrder.id,
+      tier: reusableOrder.tier,
+      amount: formatAmount(reusableOrder.amount_cents),
+      amountCents: reusableOrder.amount_cents,
+      expiresAt: reusableOrder.expires_at,
+      status: reusableOrder.status,
+      qr: {
+        wechat: '/qr/wechat.png',
+        alipay: '/qr/alipay.png',
+      },
+    })
+  }
 
   let amountCents = baseAmountCents + randomTailCents()
 
@@ -41,7 +72,7 @@ export async function POST(request: Request) {
       .select('id')
       .eq('status', 'pending')
       .eq('amount_cents', amountCents)
-      .gt('expires_at', new Date().toISOString())
+      .gt('expires_at', now)
       .limit(1)
 
     if (existingError) {

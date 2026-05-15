@@ -1,13 +1,16 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useAuth } from '@/contexts/AuthContext'
+import { useMembership, type MemberTier } from '@/contexts/MembershipContext'
 import { PaymentDialog } from '@/components/PaymentDialog'
 
 const TIERS = [
   { key: 'pro', name: 'PRO 基础会员', price: '6', perks: '高级牌阵 10 次/天 · 解梦 20 次/天 · 六爻 20 次/天 · 八字/紫微 10 次/天' },
   { key: 'max', name: 'MAX 顶级会员', price: '20', perks: '所有模块无限制 · 专属炫彩标识' },
 ] as const
+
+const TIER_RANK: Record<MemberTier, number> = { free: 0, pro: 1, max: 2 }
 
 interface UpgradePromptProps {
   title: string
@@ -19,32 +22,30 @@ interface UpgradePromptProps {
 
 export function UpgradePrompt({ title, description, proFeatures, maxFeatures, onClose }: UpgradePromptProps) {
   const { isGuest } = useAuth()
+  const { tier: currentTier } = useMembership()
   const [activeTier, setActiveTier] = useState<'pro' | 'max'>('pro')
-  const [loading, setLoading] = useState(false)
   const [paymentTier, setPaymentTier] = useState<'pro' | 'max' | null>(null)
   const [code, setCode] = useState('')
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
-  const [showCodeInput, setShowCodeInput] = useState(false)
+  const [redeeming, setRedeeming] = useState(false)
 
   const features = activeTier === 'pro' ? proFeatures : maxFeatures
+  const availableTiers = TIERS.filter((tier) => TIER_RANK[tier.key] > TIER_RANK[currentTier])
 
-  const activePlanId = activeTier === 'pro'
-    ? '044664ee4a2a11f1b62452540025c377'
-    : '8b598e704b0111f1afa052540025c377'
+  useEffect(() => {
+    if (currentTier === 'pro') {
+      setActiveTier('max')
+    }
+  }, [currentTier])
 
-  const handleSponsor = () => {
-    window.open(`https://ifdian.net/order/create?plan_id=${activePlanId}&product_type=0`, '_blank')
-    setShowCodeInput(true)
-  }
-
-  const handleActivate = async () => {
+  const handleRedeem = async () => {
     if (!code.trim()) return
-    setLoading(true)
+    setRedeeming(true)
     setError('')
     setMessage('')
 
-    const res = await fetch('/api/payment/activate', {
+    const res = await fetch('/api/code/redeem', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ code: code.trim() }),
@@ -54,9 +55,10 @@ export function UpgradePrompt({ title, description, proFeatures, maxFeatures, on
     if (data.error) {
       setError(data.error)
     } else {
-      setMessage('激活成功！刷新页面即可生效')
+      setMessage('兑换成功！刷新页面即可生效')
+      setCode('')
     }
-    setLoading(false)
+    setRedeeming(false)
   }
 
   return (
@@ -81,8 +83,8 @@ export function UpgradePrompt({ title, description, proFeatures, maxFeatures, on
         </div>
 
         {/* Tier cards */}
-        <div className="mt-6 grid grid-cols-2 gap-3">
-          {TIERS.map((t) => {
+        <div className={`mt-6 grid gap-3 ${availableTiers.length === 1 ? 'grid-cols-1' : 'grid-cols-2'}`}>
+          {availableTiers.map((t) => {
             const isActive = t.key === activeTier
             return (
               <button
@@ -110,7 +112,13 @@ export function UpgradePrompt({ title, description, proFeatures, maxFeatures, on
           })}
         </div>
 
-        {isGuest ? (
+        {currentTier === 'max' ? (
+          <div className="mt-5 space-y-3 text-center">
+            <p className="text-[10px] text-[#eee7db]/30 tracking-[0.06em]">
+              你已经是 MAX 会员
+            </p>
+          </div>
+        ) : isGuest ? (
           <div className="mt-5 space-y-3 text-center">
             <p className="text-[10px] text-[#eee7db]/30 tracking-[0.06em]">
               登录后即可购买会员
@@ -132,40 +140,28 @@ export function UpgradePrompt({ title, description, proFeatures, maxFeatures, on
               打开付款弹窗
             </button>
 
-            {process.env.NEXT_PUBLIC_AFDIAN_URL && (
+            <div className="mt-5 space-y-3 border-t border-white/[0.06] pt-5">
+              <p className="text-xs text-[#eee7db]/38">有兑换码？输入后免费激活</p>
+              <input
+                type="text"
+                value={code}
+                onChange={(e) => setCode(e.target.value)}
+                placeholder="兑换码"
+                className="w-full border-0 border-b border-white/[0.14] bg-transparent py-2 text-sm text-[#f4ead9] placeholder:text-[#eee7db]/18 focus:border-[#eee7db]/46 transition-colors"
+              />
+              {error && <p className="text-xs text-[#d55a4a]/80">{error}</p>}
+              {message && <p className="text-xs text-[#b99052]/80">{message}</p>}
               <button
                 type="button"
-                onClick={handleSponsor}
-                className="mt-3 w-full py-2 text-xs tracking-[0.12em] text-[#eee7db]/24 hover:text-[#eee7db]/48 transition-colors"
+                onClick={handleRedeem}
+                disabled={redeeming || !code.trim()}
+                className={`w-full py-2.5 text-xs tracking-[0.16em] border border-[#eee7db]/12 text-[#d8b46f]/50 hover:text-[#d8b46f] hover:border-[#eee7db]/22 transition-all disabled:opacity-30 ${
+                  redeeming ? 'auth-btn-loading' : ''
+                }`}
               >
-                继续使用爱发电
+                {redeeming ? '兑换中...' : '兑换激活'}
               </button>
-            )}
-
-            {process.env.NEXT_PUBLIC_AFDIAN_URL && showCodeInput && (
-              <div className="mt-5 space-y-3">
-                <p className="text-xs text-[#eee7db]/38">赞助完成后，粘贴爱发电订单号激活</p>
-                <input
-                  type="text"
-                  value={code}
-                  onChange={(e) => setCode(e.target.value)}
-                  placeholder="粘贴爱发电订单号"
-                  className="w-full border-0 border-b border-white/[0.14] bg-transparent py-2 text-sm text-[#f4ead9] placeholder:text-[#eee7db]/18 focus:border-[#eee7db]/46 transition-colors"
-                />
-                {error && <p className="text-xs text-[#d55a4a]/80">{error}</p>}
-                {message && <p className="text-xs text-[#b99052]/80">{message}</p>}
-                <button
-                  type="button"
-                  onClick={handleActivate}
-                  disabled={loading || !code.trim()}
-                  className={`w-full py-2.5 text-xs tracking-[0.16em] border border-[#eee7db]/12 text-[#d8b46f]/50 hover:text-[#d8b46f] hover:border-[#eee7db]/22 transition-all disabled:opacity-30 ${
-                    loading ? 'auth-btn-loading' : ''
-                  }`}
-                >
-                  {loading ? '验证中...' : '验证激活'}
-                </button>
-              </div>
-            )}
+            </div>
           </>
         )}
 
