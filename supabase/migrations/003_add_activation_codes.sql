@@ -82,9 +82,9 @@ BEGIN
     RETURN;
   END IF;
 
-  SELECT status, tier, expires_at INTO current_membership
-  FROM memberships
-  WHERE user_id = p_user_id;
+  SELECT m.status, m.tier, m.expires_at INTO current_membership
+  FROM memberships AS m
+  WHERE m.user_id = p_user_id;
 
   effective_tier := code_row.tier;
   IF current_membership.status = 'active' AND current_membership.tier = 'max' AND code_row.tier = 'pro' THEN

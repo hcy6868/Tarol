@@ -2483,25 +2483,27 @@ select:focus {
 .zodiac-label {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
-  padding: 0.28rem 0.65rem;
-  border: 1px solid rgba(238, 231, 219, 0.18);
-  border-radius: 999px;
-  background: rgba(8, 6, 18, 0.55);
-  backdrop-filter: blur(6px);
-  font-size: 0.62rem;
-  letter-spacing: 0.28em;
+  gap: 0.36rem;
+  padding: 0 0 0.28rem;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  backdrop-filter: none;
+  font-size: 0.58rem;
+  letter-spacing: 0.24em;
   color: #f4ead9;
   white-space: nowrap;
-  transition: opacity 0.4s ease, color 0.4s ease, border-color 0.4s ease, background 0.4s ease;
+  transition: opacity 0.4s ease, color 0.4s ease, border-color 0.4s ease, text-shadow 0.4s ease;
   text-shadow: 0 0 8px rgba(0, 0, 0, 0.6);
 }
+
 .zodiac-label__symbol {
-  font-size: 0.85rem;
+  font-size: 0.72rem;
   letter-spacing: 0;
+  opacity: 0.78;
 }
 .zodiac-label__name {
-  letter-spacing: 0.22em;
+  letter-spacing: 0.2em;
 }
 
 /* Right info panel — floating card */
@@ -2533,6 +2535,31 @@ select:focus {
 .zodiac-panel::-webkit-scrollbar-thumb {
   background: rgba(216, 180, 111, 0.18);
   border-radius: 999px;
+}
+
+.zodiac-panel__personal-row {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: -0.35rem;
+}
+
+.zodiac-panel__personal-btn {
+  border: 1px solid rgba(238, 231, 219, 0.14);
+  border-radius: 999px;
+  background: rgba(238, 231, 219, 0.035);
+  padding: 0.55rem 0.85rem;
+  color: rgba(238, 231, 219, 0.48);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.58rem;
+  letter-spacing: 0.22em;
+  cursor: pointer;
+  transition: color 0.3s ease, border-color 0.3s ease, background 0.3s ease, box-shadow 0.3s ease;
+}
+
+.zodiac-panel__personal-btn:hover,
+.zodiac-panel__personal-btn.is-active {
+  background: rgba(216, 180, 111, 0.08);
+  box-shadow: 0 0 24px rgba(216, 180, 111, 0.08);
 }
 
 .zodiac-panel__back {
@@ -2625,6 +2652,45 @@ select:focus {
   font-size: 0.55rem;
   letter-spacing: 0.32em;
   color: rgba(216, 180, 111, 0.45);
+}
+
+.zodiac-panel__today {
+  display: grid;
+  gap: 0.85rem;
+  padding: 1rem;
+  border: 1px solid rgba(216, 180, 111, 0.2);
+  border-radius: 16px;
+  background:
+    linear-gradient(135deg, rgba(238, 231, 219, 0.045), rgba(216, 180, 111, 0.035));
+}
+
+.zodiac-panel__today-theme {
+  margin-top: 0.45rem;
+  font-size: 1.05rem;
+  letter-spacing: 0.14em;
+}
+
+.zodiac-panel__today-grid {
+  display: grid;
+  gap: 0.55rem;
+}
+
+.zodiac-panel__today-grid p {
+  display: grid;
+  grid-template-columns: 3.4rem 1fr;
+  gap: 0.7rem;
+  margin: 0;
+  color: rgba(244, 234, 217, 0.78);
+  font-size: 0.78rem;
+  line-height: 1.7;
+  letter-spacing: 0.05em;
+}
+
+.zodiac-panel__today-grid span {
+  color: rgba(216, 180, 111, 0.6);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.58rem;
+  letter-spacing: 0.22em;
 }
 
 .zodiac-panel__section {

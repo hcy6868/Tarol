@@ -26,6 +26,7 @@ export async function POST(request: Request) {
   })
 
   if (error) {
+    console.error('redeem_activation_code failed', error)
     return NextResponse.json({ error: '兑换失败，请稍后重试' }, { status: 500 })
   }
 

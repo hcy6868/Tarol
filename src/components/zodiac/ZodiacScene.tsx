@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { OrbitControls } from '@react-three/drei'
 import * as THREE from 'three'
@@ -10,13 +10,20 @@ import { Constellation } from './Constellation'
 
 interface SceneProps {
   selectedId: string | null
+  personalId: string | null
   onSelect: (id: string | null) => void
   hoveredId: string | null
   onHover: (id: string | null) => void
 }
 
 // 相机控制器：未选中时自由轨道；选中时锁定到左侧聚焦视角
-function CameraRig({ selectedId }: { selectedId: string | null }) {
+function CameraRig({
+  selectedId,
+  onControlsActiveChange,
+}: {
+  selectedId: string | null
+  onControlsActiveChange: (active: boolean) => void
+}) {
   const { camera, size } = useThree()
   const controlsRef = useRef<{
     target: THREE.Vector3
@@ -97,6 +104,8 @@ function CameraRig({ selectedId }: { selectedId: string | null }) {
   return (
     <OrbitControls
       ref={controlsRef as never}
+      onStart={() => onControlsActiveChange(true)}
+      onEnd={() => onControlsActiveChange(false)}
       enablePan={false}
       enableZoom
       enableRotate
@@ -155,8 +164,105 @@ function FocusedConstellation({ sign }: { sign: ZodiacSign | null }) {
   )
 }
 
-function Scene({ selectedId, onSelect, hoveredId, onHover }: SceneProps) {
+function relationIdsFor(signId: string) {
+  const index = ZODIAC_SIGNS.findIndex(sign => sign.id === signId)
+  if (index < 0) return { sameElement: [] as string[], adjacent: [] as string[], opposite: null as string | null }
+
+  const sign = ZODIAC_SIGNS[index]
+  return {
+    sameElement: ZODIAC_SIGNS
+      .filter(item => item.id !== sign.id && item.element === sign.element)
+      .map(item => item.id),
+    adjacent: [
+      ZODIAC_SIGNS[(index + ZODIAC_SIGNS.length - 1) % ZODIAC_SIGNS.length].id,
+      ZODIAC_SIGNS[(index + 1) % ZODIAC_SIGNS.length].id,
+    ],
+    opposite: ZODIAC_SIGNS[(index + 6) % ZODIAC_SIGNS.length].id,
+  }
+}
+
+function makeRelationGeometry(source: ZodiacSign | null, targetIds: string[]) {
+  const points: THREE.Vector3[] = []
+  if (!source) return new THREE.BufferGeometry().setFromPoints(points)
+
+  const targets = new Set(targetIds)
+  ZODIAC_SIGNS.forEach(sign => {
+    if (!targets.has(sign.id)) return
+    points.push(new THREE.Vector3(...source.position))
+    points.push(new THREE.Vector3(...sign.position))
+  })
+
+  const geometry = new THREE.BufferGeometry().setFromPoints(points)
+  geometry.computeBoundingSphere()
+  return geometry
+}
+
+function ZodiacRelationLines({ personalId, visible }: { personalId: string | null; visible: boolean }) {
+  const personalSign = personalId ? ZODIAC_SIGNS.find(sign => sign.id === personalId) ?? null : null
+  const relations = useMemo(() => personalId ? relationIdsFor(personalId) : null, [personalId])
+
+  const sameElementGeometry = useMemo(
+    () => makeRelationGeometry(personalSign, relations?.sameElement ?? []),
+    [personalSign, relations]
+  )
+  const adjacentGeometry = useMemo(
+    () => makeRelationGeometry(personalSign, relations?.adjacent ?? []),
+    [personalSign, relations]
+  )
+  const oppositeGeometry = useMemo(
+    () => makeRelationGeometry(personalSign, relations?.opposite ? [relations.opposite] : []),
+    [personalSign, relations]
+  )
+  const sameElementLine = useMemo(() => {
+    const line = new THREE.LineSegments(sameElementGeometry)
+    line.computeLineDistances()
+    return line
+  }, [sameElementGeometry])
+  const adjacentLine = useMemo(() => {
+    const line = new THREE.LineSegments(adjacentGeometry)
+    line.computeLineDistances()
+    return line
+  }, [adjacentGeometry])
+  const oppositeLine = useMemo(() => {
+    const line = new THREE.LineSegments(oppositeGeometry)
+    line.computeLineDistances()
+    return line
+  }, [oppositeGeometry])
+
+  if (!personalSign || !visible) return null
+
+  return (
+    <group>
+      <primitive object={sameElementLine}>
+        <lineDashedMaterial color={personalSign.color} transparent opacity={0.16} depthWrite={false} blending={THREE.AdditiveBlending} dashSize={0.18} gapSize={0.22} />
+      </primitive>
+      <primitive object={adjacentLine}>
+        <lineDashedMaterial color="#d8c7aa" transparent opacity={0.09} depthWrite={false} blending={THREE.AdditiveBlending} dashSize={0.12} gapSize={0.28} />
+      </primitive>
+      <primitive object={oppositeLine}>
+        <lineDashedMaterial color="#eee7db" transparent opacity={0.13} depthWrite={false} blending={THREE.AdditiveBlending} dashSize={0.28} gapSize={0.18} />
+      </primitive>
+    </group>
+  )
+}
+
+function Scene({ selectedId, personalId, onSelect, hoveredId, onHover }: SceneProps) {
   const selectedSign = selectedId ? ZODIAC_SIGNS.find(s => s.id === selectedId) ?? null : null
+  const [controlsActive, setControlsActive] = useState(false)
+  const [labelsSettled, setLabelsSettled] = useState(true)
+  const personalRelations = useMemo(() => personalId ? relationIdsFor(personalId) : null, [personalId])
+  const relatedIds = useMemo(() => new Set([
+    ...(personalRelations?.sameElement ?? []),
+    ...(personalRelations?.adjacent ?? []),
+    ...(personalRelations?.opposite ? [personalRelations.opposite] : []),
+  ]), [personalRelations])
+
+  useEffect(() => {
+    setLabelsSettled(false)
+    const delay = selectedId ? 650 : 950
+    const timer = window.setTimeout(() => setLabelsSettled(true), delay)
+    return () => window.clearTimeout(timer)
+  }, [selectedId])
 
   return (
     <>
@@ -168,6 +274,7 @@ function Scene({ selectedId, onSelect, hoveredId, onHover }: SceneProps) {
 
       {/* 集群模式下的所有星座 */}
       <group visible={!selectedId}>
+        <ZodiacRelationLines personalId={personalId} visible={!controlsActive} />
         {ZODIAC_SIGNS.map(sign => (
           <Constellation
             key={sign.id}
@@ -175,6 +282,9 @@ function Scene({ selectedId, onSelect, hoveredId, onHover }: SceneProps) {
             mode={selectedId ? 'hidden' : 'cluster'}
             hovered={hoveredId === sign.id}
             selected={false}
+            emphasis={personalId ? (sign.id === personalId ? 'personal' : 'dimmed') : 'normal'}
+            related={!!personalId && sign.id !== personalId && relatedIds.has(sign.id)}
+            labelsVisible={!controlsActive && labelsSettled}
             onPointerOver={() => onHover(sign.id)}
             onPointerOut={() => onHover(null)}
             onClick={() => onSelect(sign.id)}
@@ -185,7 +295,7 @@ function Scene({ selectedId, onSelect, hoveredId, onHover }: SceneProps) {
       {/* 聚焦中的星座 */}
       <FocusedConstellation sign={selectedSign} />
 
-      <CameraRig selectedId={selectedId} />
+      <CameraRig selectedId={selectedId} onControlsActiveChange={setControlsActive} />
     </>
   )
 }

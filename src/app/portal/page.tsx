@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useMemo } from 'react'
+import { useEffect, useState, useMemo } from 'react'
 import dynamic from 'next/dynamic'
 import { useRouter } from 'next/navigation'
 import { motion } from 'framer-motion'
@@ -12,15 +12,36 @@ const ZodiacScene = dynamic(
   { ssr: false, loading: () => null }
 )
 
+const PERSONAL_ZODIAC_KEY = 'tarol.personalZodiacId'
+
 export default function Portal() {
   const router = useRouter()
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [hoveredId, setHoveredId] = useState<string | null>(null)
+  const [personalId, setPersonalId] = useState<string | null>(null)
 
   const selectedSign = useMemo(
     () => selectedId ? ZODIAC_SIGNS.find(s => s.id === selectedId) ?? null : null,
     [selectedId]
   )
+
+  useEffect(() => {
+    const stored = window.localStorage.getItem(PERSONAL_ZODIAC_KEY)
+    if (stored && ZODIAC_SIGNS.some(sign => sign.id === stored)) {
+      setPersonalId(stored)
+    }
+  }, [])
+
+  const handleTogglePersonal = (id: string) => {
+    if (personalId === id) {
+      setPersonalId(null)
+      window.localStorage.removeItem(PERSONAL_ZODIAC_KEY)
+      return
+    }
+
+    setPersonalId(id)
+    window.localStorage.setItem(PERSONAL_ZODIAC_KEY, id)
+  }
 
   const handleBack = () => {
     if (selectedId) {
@@ -38,6 +59,7 @@ export default function Portal() {
       <div className="zodiac-portal__canvas">
         <ZodiacScene
           selectedId={selectedId}
+          personalId={personalId}
           onSelect={setSelectedId}
           hoveredId={hoveredId}
           onHover={setHoveredId}
@@ -57,7 +79,12 @@ export default function Portal() {
       </motion.div>
 
       {/* 右侧信息面板 */}
-      <ZodiacInfoPanel sign={selectedSign} onClose={() => setSelectedId(null)} />
+      <ZodiacInfoPanel
+        sign={selectedSign}
+        isPersonal={!!selectedSign && selectedSign.id === personalId}
+        onTogglePersonal={handleTogglePersonal}
+        onClose={() => setSelectedId(null)}
+      />
     </div>
   )
 }

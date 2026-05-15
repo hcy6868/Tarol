@@ -13,6 +13,9 @@ interface Props {
   mode: 'cluster' | 'focus' | 'hidden'
   hovered: boolean
   selected: boolean
+  emphasis?: 'normal' | 'personal' | 'dimmed'
+  related?: boolean
+  labelsVisible?: boolean
   onPointerOver?: () => void
   onPointerOut?: () => void
   onClick?: () => void
@@ -73,7 +76,16 @@ function MainStar({
 }
 
 export function Constellation({
-  sign, mode, hovered, selected, onPointerOver, onPointerOut, onClick,
+  sign,
+  mode,
+  hovered,
+  selected,
+  emphasis = 'normal',
+  related = false,
+  labelsVisible = true,
+  onPointerOver,
+  onPointerOut,
+  onClick,
 }: Props) {
   const groupRef = useRef<THREE.Group>(null!)
   const [labelHover, setLabelHover] = useState(false)
@@ -131,7 +143,13 @@ export function Constellation({
         sign.position[2]
       )
       groupRef.current.rotation.y = t * 0.08 + seed
-      const target = hovered ? 0.66 : 0.55
+      const target = hovered
+        ? 0.66
+        : emphasis === 'personal'
+          ? 0.64
+          : emphasis === 'dimmed'
+            ? 0.48
+            : 0.55
       const cur = groupRef.current.scale.x
       groupRef.current.scale.setScalar(THREE.MathUtils.lerp(cur, target, 0.1))
     } else {
@@ -169,8 +187,28 @@ export function Constellation({
   })
 
   // 高亮强度
-  const glow = selected ? 1.0 : hovered ? 0.85 : 0.6
-  const lineOpacity = selected ? 0.9 : hovered ? 0.65 : 0.32
+  const glow = selected
+    ? 1.0
+    : hovered
+      ? 0.85
+      : emphasis === 'personal'
+        ? 0.9
+        : related
+          ? 0.66
+          : emphasis === 'dimmed'
+            ? 0.34
+            : 0.6
+  const lineOpacity = selected
+    ? 0.9
+    : hovered
+      ? 0.65
+      : emphasis === 'personal'
+        ? 0.62
+        : related
+          ? 0.42
+          : emphasis === 'dimmed'
+            ? 0.18
+            : 0.32
   const starColor = sign.color
 
   return (
@@ -215,7 +253,7 @@ export function Constellation({
       })}
 
       {/* 名字标签 — 仅 cluster 模式显示 */}
-      {mode === 'cluster' && (
+      {mode === 'cluster' && labelsVisible && (
         <Billboard>
           <Html
             position={[0, -0.95, 0]}
@@ -226,9 +264,9 @@ export function Constellation({
             <div
               className="zodiac-label"
               style={{
-                opacity: hovered || labelHover ? 1 : 0.55,
+                opacity: hovered || labelHover || emphasis === 'personal' ? 1 : emphasis === 'dimmed' ? 0.38 : 0.55,
                 color: hovered ? sign.color : '#f4ead9',
-                borderColor: hovered ? sign.color : 'rgba(238, 231, 219, 0.18)',
+                borderColor: hovered || emphasis === 'personal' ? sign.color : 'rgba(238, 231, 219, 0.18)',
               }}
             >
               <span className="zodiac-label__symbol">{sign.symbol}</span>

@@ -12,10 +12,29 @@ const elementMeta: Record<ZodiacSign['element'], { glyph: string, hint: string }
 
 interface Props {
   sign: ZodiacSign | null
+  isPersonal: boolean
+  onTogglePersonal: (id: string) => void
   onClose: () => void
 }
 
-export function ZodiacInfoPanel({ sign }: Props) {
+const dailyFocus = [
+  { theme: '整理边界', action: '把一件拖延的小事收尾', avoid: '临时答应超出精力的请求' },
+  { theme: '表达真实', action: '说清楚一个真实需要', avoid: '用沉默期待别人猜中' },
+  { theme: '温和推进', action: '把大目标拆成今天能做的一步', avoid: '因为不完美就全部推翻' },
+  { theme: '关系校准', action: '给重要的人一个明确回应', avoid: '用试探代替沟通' },
+  { theme: '恢复能量', action: '留一段不被打扰的时间', avoid: '在疲惫时做重大决定' },
+  { theme: '开启新局', action: '尝试一个让你有点兴奋的选择', avoid: '为了安全感反复回头确认' },
+]
+
+function getDailyFocus(sign: ZodiacSign) {
+  const daySeed = Math.floor(Date.now() / 86400000)
+  const signSeed = sign.id.split('').reduce((sum, char) => sum + char.charCodeAt(0), 0)
+  return dailyFocus[(daySeed + signSeed) % dailyFocus.length]
+}
+
+export function ZodiacInfoPanel({ sign, isPersonal, onTogglePersonal }: Props) {
+  const today = sign ? getDailyFocus(sign) : null
+
   return (
     <AnimatePresence>
       {sign && (
@@ -27,6 +46,17 @@ export function ZodiacInfoPanel({ sign }: Props) {
           transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
           className="zodiac-panel"
         >
+          <div className="zodiac-panel__personal-row">
+            <button
+              type="button"
+              onClick={() => onTogglePersonal(sign.id)}
+              className={`zodiac-panel__personal-btn ${isPersonal ? 'is-active' : ''}`}
+              style={{ borderColor: isPersonal ? sign.color : undefined, color: isPersonal ? sign.color : undefined }}
+            >
+              {isPersonal ? '取消本人星座' : '设为本人星座'}
+            </button>
+          </div>
+
           {/* 头部 */}
           <header className="zodiac-panel__head">
             <div className="zodiac-panel__symbol" style={{ color: sign.color }}>
@@ -62,6 +92,19 @@ export function ZodiacInfoPanel({ sign }: Props) {
               <span className="zodiac-panel__meta-hint">MODE</span>
             </div>
           </section>
+
+          {today && (
+            <section className="zodiac-panel__today" style={{ borderColor: `${sign.color}55` }}>
+              <div>
+                <p className="zodiac-panel__section-title">今日提示</p>
+                <p className="zodiac-panel__today-theme" style={{ color: sign.color }}>{today.theme}</p>
+              </div>
+              <div className="zodiac-panel__today-grid">
+                <p><span>适合</span>{today.action}</p>
+                <p><span>避免</span>{today.avoid}</p>
+              </div>
+            </section>
+          )}
 
           {/* 性格解析 */}
           <section className="zodiac-panel__section">
