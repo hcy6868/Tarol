@@ -498,6 +498,7 @@ select:focus {
     translateZ(var(--z))
     rotateX(var(--rx))
     rotateY(var(--ry))
+    rotateZ(var(--rz, 0deg))
     scale(var(--scale));
   transform-style: preserve-3d;
   filter:
@@ -820,8 +821,11 @@ select:focus {
 
 .reading-spread-stage {
   --spread-stage-height: 720px;
+  --spread-stage-width: 1100px;
   --spread-card-w: 210px;
   position: relative;
+  width: min(100%, var(--spread-stage-width));
+  margin-inline: auto;
   min-height: var(--spread-stage-height);
   overflow: visible;
   isolation: isolate;
@@ -878,11 +882,13 @@ select:focus {
 
 .reading-spread-stage[data-variant='single'] {
   --spread-stage-height: 580px;
+  --spread-stage-width: 620px;
   --spread-card-w: 252px;
 }
 
 .reading-spread-stage[data-variant='line'] {
   --spread-stage-height: 600px;
+  --spread-stage-width: 920px;
   --spread-card-w: 232px;
 }
 
@@ -890,6 +896,7 @@ select:focus {
 .reading-spread-stage[data-variant='split'],
 .reading-spread-stage[data-variant='hexagram'] {
   --spread-stage-height: 760px;
+  --spread-stage-width: 820px;
   --spread-card-w: 200px;
 }
 
@@ -897,24 +904,41 @@ select:focus {
 .reading-spread-stage[data-variant='celtic'],
 .reading-spread-stage[data-variant='tree'] {
   --spread-stage-height: 980px;
+  --spread-stage-width: 980px;
   --spread-card-w: 158px;
 }
 
 .reading-spread-stage[data-variant='zodiac'] {
-  --spread-stage-height: 1080px;
+  --spread-stage-height: 980px;
+  --spread-stage-width: 980px;
   --spread-card-w: 138px;
 }
 
 .reading-spread-stage[data-variant='solomon'] {
-  --spread-stage-height: 1180px;
+  --spread-stage-height: 1080px;
+  --spread-stage-width: 1080px;
   --spread-card-w: 108px;
 }
 
 .reading-spread-stage[data-variant='zodiac']::before,
 .reading-spread-stage[data-variant='hexagram']::before,
 .reading-spread-stage[data-variant='solomon']::before {
-  inset: 10%;
+  inset: 9%;
   border-radius: 999px;
+}
+
+.reading-spread-stage[data-variant='zodiac']::after,
+.reading-spread-stage[data-variant='hexagram']::after,
+.reading-spread-stage[data-variant='solomon']::after {
+  left: 50%;
+  top: 50%;
+  height: min(72%, 720px);
+  width: min(72%, 720px);
+  border: 1px solid rgba(238, 231, 219, 0.065);
+  border-radius: 999px;
+  background:
+    radial-gradient(circle, transparent 0 56%, rgba(238, 231, 219, 0.035) 56% 57%, transparent 57%),
+    conic-gradient(from -90deg, transparent 0 8%, rgba(216, 182, 111, 0.13) 8.2% 8.45%, transparent 8.7% 100%);
 }
 
 .reading-spread-stage[data-variant='pyramid']::before {
@@ -1147,6 +1171,7 @@ select:focus {
       translateZ(var(--z))
       rotateX(var(--rx))
       rotateY(var(--ry))
+      rotateZ(var(--rz, 0deg))
       scale(var(--scale));
   }
   100% {

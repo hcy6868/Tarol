@@ -19,6 +19,8 @@ interface ShuffleAnimationProps {
   onExit?: () => void
 }
 
+type DrawMode = 'manual' | 'auto'
+
 const getOffset = (index: number, activeIndex: number, length: number) => {
   const raw = index - activeIndex
   if (raw > length / 2) return raw - length
@@ -33,12 +35,16 @@ export const ShuffleAnimation: React.FC<ShuffleAnimationProps> = ({
   onComplete,
   onExit,
 }) => {
-  const deck = useMemo(() => [...majorArcana].sort(() => Math.random() - 0.5), [])
+  const deck = useMemo(() => {
+    const pool = majorOnly ? majorArcana : tarotCards
+    return [...pool].sort(() => Math.random() - 0.5)
+  }, [majorOnly])
   const [activeIndex, setActiveIndex] = useState(Math.floor(deck.length / 2))
   const [selectedCards, setSelectedCards] = useState<TarotCardData[]>([])
-  const [flyingCards, setFlyingCards] = useState<Array<{ card: TarotCardData; slot: number }>>([])
+  const [flyingCards, setFlyingCards] = useState<Array<{ card: TarotCardData; slot: number; mode: DrawMode }>>([])
   const [isCompleting, setIsCompleting] = useState(false)
   const [hasAutoDraw, setHasAutoDraw] = useState(false)
+  const [drawMode, setDrawMode] = useState<DrawMode | null>(null)
   const [mounted, setMounted] = useState(false)
   const [rollDirection, setRollDirection] = useState<-1 | 0 | 1>(0)
   const [isCompact, setIsCompact] = useState(false)
@@ -47,6 +53,7 @@ export const ShuffleAnimation: React.FC<ShuffleAnimationProps> = ({
   const touchStartY = useRef<number | null>(null)
   const selectedIdsRef = useRef<Set<string>>(new Set())
   const selectedCardsRef = useRef<TarotCardData[]>([])
+  const drawModeRef = useRef<DrawMode | null>(null)
   const enterDelays = useRef<Record<string, number>>({})
 
   useEffect(() => {
@@ -96,24 +103,30 @@ export const ShuffleAnimation: React.FC<ShuffleAnimationProps> = ({
     }
   }
 
-  const selectCard = (card: TarotCardData) => {
+  const selectCard = (card: TarotCardData, mode: DrawMode = 'manual') => {
     if (isCompleting) return
     if (selectedIdsRef.current.has(card.id)) return
+
+    if (!drawModeRef.current || mode === 'auto') {
+      drawModeRef.current = mode
+      setDrawMode(mode)
+    }
 
     selectedIdsRef.current.add(card.id)
     selectedCardsRef.current.push(card)
     const slot = selectedIdsRef.current.size - 1
 
     setSelectedCards((prev) => [...prev, card])
-    setFlyingCards((current) => [...current, { card, slot }])
+    setFlyingCards((current) => [...current, { card, slot, mode }])
 
     if (selectedIdsRef.current.size >= selectedCount) {
-      const pool = majorOnly ? majorArcana : tarotCards
-      const resultCards = [...pool].sort(() => Math.random() - 0.5).slice(0, selectedCount)
+      const resultCards = selectedCardsRef.current.slice(0, selectedCount)
+      const completionMode = drawModeRef.current ?? mode
       setSelectedCards(resultCards)
       window.setTimeout(() => {
         setIsCompleting(true)
-        const finalSequenceMs = 700 + (selectedCount - 1) * 140 + 1700 + 260
+        const finalStaggerMs = completionMode === 'auto' ? 0 : (selectedCount - 1) * 140
+        const finalSequenceMs = 700 + finalStaggerMs + 1700 + 260
         window.setTimeout(() => onComplete?.(resultCards), finalSequenceMs)
       }, 1120)
     }
@@ -123,7 +136,7 @@ export const ShuffleAnimation: React.FC<ShuffleAnimationProps> = ({
     if (isCompleting) return
     const card = deck[activeIndex]
     if (selectedIdsRef.current.has(card.id)) return
-    selectCard(card)
+    selectCard(card, 'manual')
     if (selectedIdsRef.current.size < selectedCount) {
       move(1)
     }
@@ -132,6 +145,8 @@ export const ShuffleAnimation: React.FC<ShuffleAnimationProps> = ({
   const autoDraw = () => {
     if (isCompleting || hasAutoDraw) return
     setHasAutoDraw(true)
+    drawModeRef.current = 'auto'
+    setDrawMode('auto')
     const alreadySelected = selectedIdsRef.current.size
     const remaining = selectedCount - alreadySelected
     if (remaining <= 0) return
@@ -142,7 +157,7 @@ export const ShuffleAnimation: React.FC<ShuffleAnimationProps> = ({
     picks.forEach((card, i) => {
       window.setTimeout(() => {
         setActiveIndex(deck.indexOf(card))
-        selectCard(card)
+        selectCard(card, 'auto')
       }, i * 320)
     })
   }
@@ -274,11 +289,14 @@ export const ShuffleAnimation: React.FC<ShuffleAnimationProps> = ({
             const isSelected = selectedCards.some((selected) => selected.id === card.id)
             const arcAngle = offset * (isCompact ? 16 : 10)
             const arcRadians = (arcAngle * Math.PI) / 180
-            const x = isCompact ? offset * 50 : Math.sin(arcRadians) * 650
-            const y = isCompact ? (distance === 0 ? -2 : 3 + distance * 2) : distance === 0 ? -10 : 4 + distance * 8 + (Math.abs(offset) % 2) * 3
-            const z = isCompact ? -distance * 18 : Math.cos(arcRadians) * 160 - 80
-            const rotateY = isCompact ? 0 : arcAngle * -0.62
-            const rotateX = isCompact ? 0 : distance === 0 ? 0 : Math.min(5, distance * 1.0)
+            const x = isCompact ? offset * 54 : Math.sin(arcRadians) * 620
+            const y = isCompact
+              ? (distance === 0 ? -4 : 8 + distance * 6)
+              : -22 + (1 - Math.cos(Math.abs(arcRadians))) * 155 + distance * 3
+            const z = isCompact ? -distance * 20 : Math.cos(arcRadians) * 190 - 100
+            const rotateY = isCompact ? 0 : arcAngle * -0.72
+            const rotateX = isCompact ? 0 : distance === 0 ? 0 : Math.min(12, distance * 1.4)
+            const rotateZ = isCompact ? offset * -2.8 : arcAngle * 0.18
             const scale = isCompact ? Math.max(0.76, 1 - distance * 0.07) : Math.max(0.56, 1 - distance * 0.055)
             const opacity = isSelected ? 0.22 : Math.max(isCompact ? 0.28 : 0.18, 1 - distance * (isCompact ? 0.17 : 0.13))
 
@@ -308,6 +326,7 @@ export const ShuffleAnimation: React.FC<ShuffleAnimationProps> = ({
                       '--scale': scale,
                       '--ry': `${rotateY}deg`,
                       '--rx': `${rotateX}deg`,
+                      '--rz': `${rotateZ}deg`,
                       '--opacity': opacity,
                     } as React.CSSProperties
                   }
@@ -319,7 +338,7 @@ export const ShuffleAnimation: React.FC<ShuffleAnimationProps> = ({
           })}
         </div>
 
-        {flyingCards.map(({ card, slot }) => {
+        {flyingCards.map(({ card, slot, mode }) => {
           const viewportW = typeof window !== 'undefined' ? window.innerWidth : 1280
           const maxPerRow = Math.max(4, Math.min(selectedCount, Math.floor((viewportW - 140) / 148)))
           const rowIdx = Math.floor(slot / maxPerRow)
@@ -345,7 +364,7 @@ export const ShuffleAnimation: React.FC<ShuffleAnimationProps> = ({
                 } as React.CSSProperties
               }
             >
-              <TarotCard card={card} isFlipped={false} />
+              <TarotCard card={card} isFlipped={mode === 'manual'} />
             </div>
           )
         })}
@@ -363,7 +382,7 @@ export const ShuffleAnimation: React.FC<ShuffleAnimationProps> = ({
                     '--final-x': `${finalX}px`,
                     '--final-y': `${finalY}px`,
                     '--final-rotate': `${finalRotate}deg`,
-                    animationDelay: `${0.7 + index * 0.14}s`,
+                    animationDelay: drawMode === 'auto' ? '0.7s' : `${0.7 + index * 0.14}s`,
                     zIndex: 640 + index,
                   } as React.CSSProperties
                 }
