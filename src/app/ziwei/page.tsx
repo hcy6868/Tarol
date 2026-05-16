@@ -265,12 +265,12 @@ ${chartSummary}
           transition={{ duration: 0.6, ease: [0.4, 0, 0.2, 1], delay: 0.1 }}
           className="mx-auto max-w-6xl px-5 pb-20 pt-6 sm:pt-12"
         >
-          <div className="mb-12">
+          <div className="module-hero module-hero--ziwei mb-12">
             <p className="text-[11px] tracking-[0.3em] text-[#eee7db]/28">命盘排盘</p>
             <h2 className="mt-2 font-serif text-5xl text-[#f4ead9]">紫微斗数</h2>
           </div>
 
-          <div className="mb-10 flex flex-wrap items-end gap-4">
+          <div className="module-panel module-panel--ziwei mb-10 flex flex-wrap items-end gap-4 rounded-[26px] border p-5 sm:p-6">
             <div>
               <label className="block mb-1 text-[10px] tracking-[0.2em] text-[#eee7db]/24">出生日期</label>
               <input
@@ -410,7 +410,7 @@ ${chartSummary}
               </div>
 
               {interpretation && (
-                <div className="mt-10">
+                <div className="module-result-block module-panel--ziwei mt-10">
                   <h3 className="font-serif text-3xl text-[#f4ead9]">解盘</h3>
                   <p className="mt-8 whitespace-pre-line text-[17px] leading-10 text-[#eee7db]/68">{interpretation}</p>
                 </div>

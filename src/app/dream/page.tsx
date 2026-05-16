@@ -216,19 +216,19 @@ ${selectedTags.length ? `梦境类型：${selectedTags.join('、')}` : ''}
           transition={{ duration: 0.6, ease: [0.4, 0, 0.2, 1], delay: 0.1 }}
           className="mx-auto max-w-3xl px-5 pb-20 pt-6 sm:pt-12"
         >
-          <div className="mb-12">
+          <div className="module-hero module-hero--dream mb-12">
             <p className="text-[11px] tracking-[0.3em] text-[#eee7db]/28">{text.subtitle}</p>
             <h2 className="mt-2 font-serif text-5xl text-[#f4ead9]">{text.title}</h2>
           </div>
 
           {/* Input area */}
-          <div className="space-y-5">
+          <div className="module-panel module-panel--dream space-y-5 rounded-[26px] border p-5 sm:p-6">
             <textarea
               value={dreamText}
               onChange={(e) => setDreamText(e.target.value)}
               placeholder={text.inputPlaceholder}
               rows={6}
-              className="w-full resize-none border-0 border-b border-white/[0.08] bg-transparent px-1 py-3 text-[17px] leading-8 text-[#f4ead9] placeholder:text-[#eee7db]/22 focus:border-[#f4ead9]/35 focus:outline-none transition-colors"
+              className="module-textarea w-full resize-none border-0 border-b border-white/[0.08] bg-transparent px-1 py-3 text-[17px] leading-8 text-[#f4ead9] placeholder:text-[#eee7db]/22 focus:border-[#f4ead9]/35 focus:outline-none transition-colors"
             />
 
             {/* Emotion chips */}
@@ -314,7 +314,7 @@ ${selectedTags.length ? `梦境类型：${selectedTags.join('、')}` : ''}
 
           {/* Interpretation result */}
           {interpretation && (
-            <section className="mt-14">
+            <section className="module-result-block module-panel--dream mt-14">
               <h3 className="font-serif text-3xl text-[#f4ead9]">{text.interpretation}</h3>
               <p className="mt-8 whitespace-pre-line text-[17px] leading-10 text-[#eee7db]/68">{interpretation}</p>
 

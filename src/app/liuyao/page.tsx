@@ -247,7 +247,7 @@ export default function Liuyao() {
           transition={{ duration: 0.6, ease: [0.4, 0, 0.2, 1], delay: 0.1 }}
           className="mx-auto max-w-6xl px-5 pb-20 pt-6 sm:pt-12"
         >
-          <div className="mb-10 max-w-2xl">
+          <div className="module-hero module-hero--liuyao mb-10 max-w-2xl">
             <p className="text-[11px] tracking-[0.3em] text-[#eee7db]/28">三枚铜钱，六次成卦</p>
             <h2 className="mt-2 font-serif text-5xl text-[#f4ead9] sm:text-6xl">六爻占卜</h2>
             <p className="mt-5 max-w-xl text-sm leading-7 tracking-[0.08em] text-[#eee7db]/42">
@@ -256,7 +256,7 @@ export default function Liuyao() {
           </div>
 
           <div className="grid gap-8 lg:grid-cols-[0.92fr_1.08fr]">
-            <section className="rounded-[26px] border border-white/[0.07] bg-white/[0.02] p-5 sm:p-6">
+            <section className="module-panel module-panel--liuyao rounded-[26px] border border-white/[0.07] p-5 sm:p-6">
               <div className="flex items-center justify-between gap-3">
                 <label className="text-[10px] tracking-[0.22em] text-[#eee7db]/26">所问之事</label>
                 <span className="text-[10px] tracking-[0.12em] text-[#d8b66f]/50">不填默认测今日运势</span>
@@ -337,7 +337,7 @@ export default function Liuyao() {
               </div>
             </section>
 
-            <section className="rounded-[30px] border border-white/[0.07] bg-[#0b0908]/86 p-5 sm:p-7">
+            <section className="module-panel module-panel--liuyao rounded-[30px] border border-white/[0.07] bg-[#0b0908]/86 p-5 sm:p-7">
               <div className="flex items-start justify-between gap-5">
                 <div>
                   <p className="text-[10px] tracking-[0.24em] text-[#eee7db]/24">卦象</p>
@@ -380,7 +380,7 @@ export default function Liuyao() {
           </div>
 
           {interpretation && (
-            <section className="mt-10 rounded-[28px] border border-white/[0.07] bg-white/[0.02] p-6 sm:p-8">
+            <section className="module-result-block module-panel module-panel--liuyao mt-10 rounded-[28px] border border-white/[0.07] p-6 sm:p-8">
               <h3 className="font-serif text-3xl text-[#f4ead9]">解卦</h3>
               <p className="mt-7 whitespace-pre-line text-[16px] leading-9 text-[#eee7db]/68">{interpretation}</p>
             </section>

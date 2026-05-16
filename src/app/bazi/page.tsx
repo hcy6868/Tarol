@@ -216,7 +216,7 @@ ${pillarText}
           transition={{ duration: 0.6, ease: [0.4, 0, 0.2, 1], delay: 0.1 }}
           className="mx-auto max-w-6xl px-5 pb-20 pt-6 sm:pt-12"
         >
-          <div className="mb-12">
+          <div className="module-hero module-hero--bazi mb-12">
             <p className="text-[11px] tracking-[0.3em] text-[#eee7db]/28">四柱干支，十神五行</p>
             <h2 className="mt-2 font-serif text-5xl text-[#f4ead9]">八字排盘</h2>
             <p className="mt-5 max-w-xl text-sm leading-7 tracking-[0.08em] text-[#eee7db]/42">
@@ -224,7 +224,7 @@ ${pillarText}
             </p>
           </div>
 
-          <div className="mb-10 flex flex-wrap items-end gap-4">
+          <div className="module-panel module-panel--bazi mb-10 flex flex-wrap items-end gap-4 rounded-[26px] border p-5 sm:p-6">
             <div>
               <label className="block mb-1 text-[10px] tracking-[0.2em] text-[#eee7db]/24">出生日期</label>
               <input
@@ -286,7 +286,7 @@ ${pillarText}
               </div>
 
               <div className="grid gap-6 lg:grid-cols-[0.9fr_1.1fr]">
-                <section className="rounded-[26px] border border-white/[0.07] bg-white/[0.02] p-6">
+                <section className="module-panel module-panel--bazi rounded-[26px] border border-white/[0.07] p-6">
                   <p className="text-[10px] tracking-[0.24em] text-[#eee7db]/24">命局摘要</p>
                   <div className="mt-5 grid grid-cols-2 gap-4">
                     <InfoTile label="四柱" value={chart.result.toString()} />
@@ -296,7 +296,7 @@ ${pillarText}
                   </div>
                 </section>
 
-                <section className="rounded-[26px] border border-white/[0.07] bg-white/[0.02] p-6">
+                <section className="module-panel module-panel--bazi rounded-[26px] border border-white/[0.07] p-6">
                   <p className="text-[10px] tracking-[0.24em] text-[#eee7db]/24">五行分布</p>
                   <div className="mt-6 space-y-4">
                     {Object.entries(chart.elementCounts).map(([element, count]) => (
@@ -321,7 +321,7 @@ ${pillarText}
               </button>
 
               {interpretation && (
-                <section className="mt-10 rounded-[28px] border border-white/[0.07] bg-white/[0.02] p-6 sm:p-8">
+                <section className="module-result-block module-panel module-panel--bazi mt-10 rounded-[28px] border border-white/[0.07] p-6 sm:p-8">
                   <h3 className="font-serif text-3xl text-[#f4ead9]">解读</h3>
                   <p className="mt-7 whitespace-pre-line text-[16px] leading-9 text-[#eee7db]/68">{interpretation}</p>
                 </section>
