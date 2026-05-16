@@ -493,6 +493,7 @@ select:focus {
   cursor: pointer;
   will-change: transform, opacity, filter;
   transform:
+    translate(-50%, -50%)
     translateX(var(--x))
     translateY(var(--y))
     translateZ(var(--z))
@@ -504,7 +505,7 @@ select:focus {
   filter:
     brightness(0.88)
     drop-shadow(0 18px 30px rgba(0, 0, 0, 0.42));
-  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), opacity 140ms ease;
+  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), opacity 100ms ease;
 }
 
 .deck-pool-stage.is-rolling-left .deck-pool-card {
@@ -1174,6 +1175,7 @@ select:focus {
   0% {
     opacity: 0.35;
     transform:
+      translate(-50%, -50%)
       translateX(var(--x))
       translateY(var(--y))
       translateZ(var(--z))
@@ -1185,6 +1187,7 @@ select:focus {
   100% {
     opacity: 0;
     transform:
+      translate(-50%, -50%)
       translateX(var(--x))
       translateY(calc(var(--y) - 42px))
       translateZ(360px)
