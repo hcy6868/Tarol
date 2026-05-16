@@ -6,6 +6,7 @@ import { createPortal } from 'react-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 
 type PaymentTier = 'pro' | 'max'
+type PaymentMethod = 'wechat' | 'alipay'
 
 interface SmsPaymentOrder {
   orderId: string
@@ -30,6 +31,19 @@ const TIER_NAME: Record<PaymentTier, string> = {
   max: 'MAX',
 }
 
+const PAYMENT_METHODS: Record<PaymentMethod, { name: string; hint: string; accent: string }> = {
+  wechat: {
+    name: '微信支付',
+    hint: '使用微信扫码付款',
+    accent: '#65c466',
+  },
+  alipay: {
+    name: '支付宝',
+    hint: '使用支付宝扫码付款',
+    accent: '#5aa8ff',
+  },
+}
+
 export function PaymentDialog({ open, tier, onClose }: PaymentDialogProps) {
   const [mounted, setMounted] = useState(false)
   const [order, setOrder] = useState<SmsPaymentOrder | null>(null)
@@ -37,6 +51,7 @@ export function PaymentDialog({ open, tier, onClose }: PaymentDialogProps) {
   const [checking, setChecking] = useState(false)
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod | null>(null)
   const isPaid = order?.status === 'paid'
 
   useEffect(() => { setMounted(true) }, [])
@@ -52,6 +67,7 @@ export function PaymentDialog({ open, tier, onClose }: PaymentDialogProps) {
       setOrder(null)
       setMessage('')
       setError('')
+      setPaymentMethod(null)
 
       try {
         const res = await fetch('/api/payment/create', {
@@ -106,6 +122,8 @@ export function PaymentDialog({ open, tier, onClose }: PaymentDialogProps) {
       setChecking(false)
     }
   }
+
+  const selectedMethod = paymentMethod ? PAYMENT_METHODS[paymentMethod] : null
 
   if (!mounted) return null
 
@@ -189,19 +207,63 @@ export function PaymentDialog({ open, tier, onClose }: PaymentDialogProps) {
                   </div>
 
                   <p className="mt-4 border-l border-[#d8b46f]/28 pl-3 text-xs leading-6 text-[#eee7db]/46">
-                    请务必支付这个精确金额。随机尾数用于自动匹配订单，到账通知转发后会自动激活会员，通常会有一分钟左右延迟。
+                    请先选择支付方式，再支付这个精确金额。随机尾数用于自动匹配订单，到账通知转发后会自动激活会员，通常会有一分钟左右延迟。
                   </p>
 
-                  <div className="mt-5 grid grid-cols-2 gap-4">
-                    <div className="border border-white/[0.08] bg-[#f4ead9] p-3">
-                      <Image src={order.qr.wechat} alt="微信收款码" width={360} height={360} className="aspect-square w-full object-contain" />
-                      <p className="mt-3 text-center text-[10px] tracking-[0.16em] text-[#17110b]/70">微信</p>
+                  {!paymentMethod ? (
+                    <div className="mt-5 grid grid-cols-2 gap-3">
+                      {(Object.keys(PAYMENT_METHODS) as PaymentMethod[]).map((method) => {
+                        const item = PAYMENT_METHODS[method]
+                        return (
+                          <button
+                            key={method}
+                            type="button"
+                            onClick={() => setPaymentMethod(method)}
+                            className="group relative overflow-hidden border border-white/[0.08] bg-white/[0.025] px-4 py-5 text-left transition hover:border-[#d8b46f]/34 hover:bg-white/[0.045]"
+                          >
+                            <span
+                              className="absolute right-3 top-3 h-2 w-2 rounded-full opacity-70"
+                              style={{ backgroundColor: item.accent, boxShadow: `0 0 18px ${item.accent}` }}
+                            />
+                            <span className="block text-sm font-semibold tracking-[0.16em] text-[#f5ead8]">{item.name}</span>
+                            <span className="mt-3 block text-[11px] leading-5 tracking-[0.08em] text-[#eee7db]/42">{item.hint}</span>
+                            <span className="mt-5 flex items-center justify-between text-[10px] tracking-[0.2em] text-[#d8b46f]/62">
+                              选择
+                              <span className="h-px w-8 bg-[#d8b46f]/35 transition-all group-hover:w-12" />
+                            </span>
+                          </button>
+                        )
+                      })}
                     </div>
-                    <div className="border border-white/[0.08] bg-[#f4ead9] p-3">
-                      <Image src={order.qr.alipay} alt="支付宝收款码" width={360} height={360} className="aspect-square w-full object-contain" />
-                      <p className="mt-3 text-center text-[10px] tracking-[0.16em] text-[#17110b]/70">支付宝</p>
+                  ) : (
+                    <div className="mt-5">
+                      <div className="mb-3 flex items-center justify-between gap-3">
+                        <div>
+                          <p className="text-[10px] tracking-[0.18em] text-[#eee7db]/32">当前支付方式</p>
+                          <p className="mt-1 text-sm font-semibold tracking-[0.16em] text-[#f5ead8]">{selectedMethod?.name}</p>
+                        </div>
+                        {!isPaid && (
+                          <button
+                            type="button"
+                            onClick={() => setPaymentMethod(null)}
+                            className="border border-white/[0.08] px-3 py-2 text-[10px] tracking-[0.14em] text-[#eee7db]/42 transition hover:border-white/[0.18] hover:text-[#eee7db]/72"
+                          >
+                            更换
+                          </button>
+                        )}
+                      </div>
+                      <div className="mx-auto max-w-[320px] border border-white/[0.08] bg-[#f4ead9] p-3">
+                        <Image
+                          src={paymentMethod === 'wechat' ? order.qr.wechat : order.qr.alipay}
+                          alt={`${selectedMethod?.name ?? '支付'}收款码`}
+                          width={360}
+                          height={360}
+                          className="aspect-square w-full object-contain"
+                        />
+                        <p className="mt-3 text-center text-[10px] tracking-[0.16em] text-[#17110b]/70">{selectedMethod?.name}</p>
+                      </div>
                     </div>
-                  </div>
+                  )}
 
                   {(message || error) && (
                     <p className={`mt-4 text-xs tracking-[0.06em] ${error ? 'text-[#d55a4a]/75' : 'text-[#d8b46f]/70'}`}>

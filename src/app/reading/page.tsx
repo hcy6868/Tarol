@@ -827,7 +827,7 @@ ${profile.sections.map((s) => `· ${s}`).join('\n')}
       {showUpgrade && (
         <UpgradePrompt
           title="解锁高级牌阵"
-          description="在爱发电赞助后，输入订单号即可激活"
+          description="选择会员后扫码付款，到账后自动激活"
           proFeatures={['凯尔特十字', '十二宫占星', '生命之树', '六芒星牌阵', '所罗门之星']}
           maxFeatures={['凯尔特十字', '十二宫占星', '生命之树', '六芒星牌阵', '所罗门之星']}
           onClose={() => setShowUpgrade(false)}

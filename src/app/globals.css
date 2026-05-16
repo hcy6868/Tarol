@@ -2130,7 +2130,7 @@ select:focus {
   margin: 0 auto 48px;
   width: 220px;
   aspect-ratio: 1 / 1;
-  pointer-events: none;
+  pointer-events: auto;
   z-index: 1;
 }
 
@@ -2151,6 +2151,7 @@ select:focus {
   filter: blur(1.6px);
   animation: mobileDiskSpin 22s linear infinite;
   opacity: 0.9;
+  pointer-events: none;
 }
 
 .mobile-blackhole::after {
@@ -2174,6 +2175,7 @@ select:focus {
     0 0 20px 3px rgba(216, 182, 111, 0.28),
     0 0 56px 12px rgba(216, 182, 111, 0.14),
     0 0 120px 28px rgba(216, 182, 111, 0.07);
+  pointer-events: none;
 }
 
 .mobile-blackhole__ring {
@@ -2186,6 +2188,7 @@ select:focus {
     0 0 14px rgba(216, 182, 111, 0.42),
     0 0 28px rgba(216, 182, 111, 0.22),
     inset 0 0 10px rgba(244, 234, 217, 0.2);
+  pointer-events: none;
 }
 
 .mobile-blackhole__halo {
@@ -2194,6 +2197,7 @@ select:focus {
   border-radius: 999px;
   border: 1px solid rgba(216, 182, 111, 0.32);
   animation: haloPulse 5.2s ease-in-out infinite;
+  pointer-events: none;
 }
 
 .mobile-blackhole__halo--2 {
@@ -2367,6 +2371,7 @@ select:focus {
 .portal-enter-text:active:not(:disabled) {
   color: rgba(244, 234, 217, 0.32);
   text-shadow: none;
+  opacity: 0.38;
 }
 
 .portal-enter-text--mobile {
@@ -2378,8 +2383,22 @@ select:focus {
   transform: translate(-50%, -50%);
   font-size: 15px;
   letter-spacing: 0.45em;
-  padding: 12px 24px;
+  min-width: 104px;
+  min-height: 56px;
+  padding: 16px 28px;
   pointer-events: auto;
+  z-index: 5;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: opacity 0.22s ease-out, color 0.22s ease-out, text-shadow 0.22s ease-out, filter 0.22s ease-out;
+}
+
+.portal-enter-text--mobile:active:not(:disabled) {
+  opacity: 0.28;
+  color: rgba(244, 234, 217, 0.45);
+  text-shadow: none;
+  filter: blur(1px);
+  transform: translate(-50%, -50%);
 }
 
 @keyframes portalTextBreath {

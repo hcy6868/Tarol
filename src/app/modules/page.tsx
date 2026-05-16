@@ -374,7 +374,7 @@ export default function Modules() {
       >
         {isMobile ? (
           <div className="mobile-modules-stack">
-            <div className="mobile-blackhole" aria-hidden="true">
+            <div className="mobile-blackhole">
               <div className="mobile-blackhole__halo" />
               <div className="mobile-blackhole__halo mobile-blackhole__halo--2" />
               <div className="mobile-blackhole__ring" />
@@ -382,8 +382,8 @@ export default function Modules() {
               <button
                 type="button"
                 data-portal-enter="true"
-                onPointerDown={(e) => e.stopPropagation()}
-                onClick={handleEnterPortal}
+                onPointerDown={(e) => { e.preventDefault(); e.stopPropagation(); handleEnterPortal() }}
+                onClick={(e) => { e.preventDefault(); e.stopPropagation() }}
                 disabled={warping || leaving}
                 className="portal-enter-text portal-enter-text--mobile"
               >
