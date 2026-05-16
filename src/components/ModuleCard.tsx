@@ -217,7 +217,7 @@ export function ModuleCard({
 
         <article
           ref={cardRef}
-          className="module-seal-card module-card-tilt relative min-h-[168px] overflow-hidden rounded-[22px] border border-[#eee7db]/[0.075] bg-[#0d0b10] p-5 sm:min-h-[172px] sm:p-6"
+          className="module-seal-card module-card-tilt relative min-h-[138px] overflow-hidden rounded-[20px] border border-[#eee7db]/[0.075] bg-[#0d0b10] p-4 sm:min-h-[144px] sm:p-5"
           style={{
             borderColor: isActive ? 'rgba(216, 182, 111, 0.3)' : 'rgba(238, 231, 219, 0.075)',
             backgroundColor: isActive ? '#121018' : '#0d0b10',
@@ -227,11 +227,11 @@ export function ModuleCard({
           }}
         >
           <div className="module-sweep-light" />
-          <div className="module-frame-line pointer-events-none absolute inset-3 rounded-[17px] border border-[#eee7db]/[0.045]" />
+          <div className="module-frame-line pointer-events-none absolute inset-3 rounded-[15px] border border-[#eee7db]/[0.045]" />
           <div className="module-top-line pointer-events-none absolute inset-x-7 top-0 h-px bg-gradient-to-r from-transparent via-[#d8b66f]/25 to-transparent" />
           <Sigil pattern={pattern} />
 
-          <div className="relative z-10 flex min-h-[128px] flex-col justify-between sm:min-h-[130px]">
+          <div className="relative z-10 flex min-h-[106px] flex-col justify-between sm:min-h-[108px]">
             <div className="flex items-start justify-between gap-6">
               <div>
                 <p className="text-[9px] tracking-[0.34em] text-[#eee7db]/24">{sealNames[pattern]}</p>
@@ -249,17 +249,17 @@ export function ModuleCard({
               </span>
             </div>
 
-            <div className="pt-12">
-              <h3 className="font-serif text-[1.72rem] leading-none tracking-[0.1em] text-[#f4ead9] transition-colors duration-500 sm:text-[1.85rem]">
+            <div className="pt-7">
+              <h3 className="font-serif text-[1.48rem] leading-none tracking-[0.1em] text-[#f4ead9] transition-colors duration-500 sm:text-[1.62rem]">
                 {title}
               </h3>
-              <p className="mt-4 max-w-[18rem] text-[13px] leading-relaxed tracking-[0.08em] text-[#eee7db]/42 transition-colors duration-500">
+              <p className="mt-2.5 max-w-[18rem] text-[12px] leading-relaxed tracking-[0.08em] text-[#eee7db]/42 transition-colors duration-500">
                 {description}
               </p>
             </div>
 
             <div
-              className="mt-8 flex items-center justify-between border-t border-[#eee7db]/[0.055] pt-4 transition-all duration-500"
+              className="mt-4 flex items-center justify-between border-t border-[#eee7db]/[0.055] pt-3 transition-all duration-500"
               style={{
                 opacity: isActive ? 0.92 : 0.42,
                 transform: isActive ? 'translateY(0)' : 'translateY(2px)',

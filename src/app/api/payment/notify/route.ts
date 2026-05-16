@@ -11,6 +11,7 @@ import {
 export const runtime = 'nodejs'
 
 export async function POST(request: Request) {
+  const url = new URL(request.url)
   const body = await request.json().catch(() => null) as Record<string, unknown> | null
 
   if (!body || typeof body !== 'object') {
@@ -19,8 +20,15 @@ export async function POST(request: Request) {
 
   const payload = normalizeSmsForwarderPayload(body)
   const expectedToken = process.env.SMSFORWARDER_TOKEN
+  const requestToken =
+    payload.token ||
+    url.searchParams.get('token') ||
+    url.searchParams.get('key') ||
+    request.headers.get('x-smsforwarder-token') ||
+    request.headers.get('x-token') ||
+    request.headers.get('authorization')?.replace(/^Bearer\s+/i, '')
 
-  if (!expectedToken || payload.token !== expectedToken) {
+  if (!expectedToken || requestToken !== expectedToken) {
     return NextResponse.json({ error: 'unauthorized' }, { status: 401 })
   }
 

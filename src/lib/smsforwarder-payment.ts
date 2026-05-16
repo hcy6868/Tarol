@@ -36,21 +36,38 @@ export function addOneMonth(date = new Date()) {
   return expiresAt
 }
 
+function normalizePaymentText(input: unknown) {
+  return String(input ?? '')
+    .replace(/[０-９]/g, (char) => String.fromCharCode(char.charCodeAt(0) - 0xfee0))
+    .replace(/[．。]/g, '.')
+    .replace(/\u00a0/g, ' ')
+}
+
+function amountMatchToCents(match: RegExpMatchArray) {
+  const rawAmount = match[1]?.replace(/[，,]/g, '')
+  const amount = Number(rawAmount)
+  if (Number.isFinite(amount) && amount > 0) {
+    return Math.round(amount * 100)
+  }
+  return null
+}
+
 export function parsePaidAmountCents(input: unknown) {
-  const text = String(input ?? '')
+  const text = normalizePaymentText(input)
+  const amount = '([0-9]+(?:[，,][0-9]{3})*(?:\\.[0-9]{1,2})?|[0-9]+)'
   const patterns = [
-    /(?:收款|到账|收入|入账|成功收款|微信支付收款)[^\d]{0,12}([0-9]+(?:\.[0-9]{1,2})?)\s*元?/,
-    /(?:￥|¥)\s*([0-9]+(?:\.[0-9]{1,2})?)/,
-    /([0-9]+(?:\.[0-9]{1,2})?)\s*元/,
+    new RegExp(`(?:收款到账|微信支付收款|成功收款|经营收款|收款|到账|收入|入账)[\\s\\S]{0,120}?(?:￥|¥|RMB|CNY)\\s*${amount}`, 'i'),
+    new RegExp(`(?:收款到账|微信支付收款|成功收款|经营收款|收款|到账|收入|入账)[\\s\\S]{0,120}?(?:收款金额|到账金额|实收金额|金额|实收|人民币)[:：\\s]*(?:￥|¥|RMB|CNY)?\\s*${amount}\\s*元?`, 'i'),
+    new RegExp(`(?:收款到账|微信支付收款|成功收款|经营收款|收款|到账|收入|入账)[\\s\\S]{0,120}?${amount}\\s*元`, 'i'),
+    new RegExp(`(?:￥|¥|RMB|CNY)\\s*${amount}`, 'i'),
+    new RegExp(`${amount}\\s*元`, 'i'),
   ]
 
   for (const pattern of patterns) {
     const match = text.match(pattern)
     if (!match) continue
-    const amount = Number(match[1])
-    if (Number.isFinite(amount) && amount > 0) {
-      return Math.round(amount * 100)
-    }
+    const cents = amountMatchToCents(match)
+    if (cents) return cents
   }
 
   return null
@@ -58,6 +75,25 @@ export function parsePaidAmountCents(input: unknown) {
 
 export function isOutgoingPaymentNotification(input: unknown) {
   const text = String(input ?? '')
+  const incomingPatterns = [
+    /收款/,
+    /收付款助手/,
+    /经营收款/,
+    /商家助手/,
+    /到账/,
+    /收入/,
+    /入账/,
+    /成功收款/,
+    /微信支付收款/,
+    /(顾客|买家|客户|用户|对方).{0,12}(付款|支付)/,
+    /(向你|给你).{0,12}(付款|转账|支付)/,
+    /(已收到|你已收到).{0,12}(付款|转账|支付)/,
+  ]
+
+  if (incomingPatterns.some((pattern) => pattern.test(text))) {
+    return false
+  }
+
   const outgoingPatterns = [
     /付款/,
     /支付成功/,
@@ -72,6 +108,26 @@ export function isOutgoingPaymentNotification(input: unknown) {
   ]
 
   return outgoingPatterns.some((pattern) => pattern.test(text))
+}
+
+function collectPrimitiveText(value: unknown, result: string[] = []) {
+  if (value == null) return result
+
+  if (typeof value === 'string' || typeof value === 'number') {
+    result.push(String(value))
+    return result
+  }
+
+  if (Array.isArray(value)) {
+    value.forEach((item) => collectPrimitiveText(item, result))
+    return result
+  }
+
+  if (typeof value === 'object') {
+    Object.values(value as Record<string, unknown>).forEach((item) => collectPrimitiveText(item, result))
+  }
+
+  return result
 }
 
 export function normalizeSmsForwarderPayload(body: Record<string, unknown>) {
@@ -115,12 +171,14 @@ export function normalizeSmsForwarderPayload(body: Record<string, unknown>) {
     .map(String)
     .join('\n')
 
+  const fallbackText = collectPrimitiveText(body).join('\n')
+
   return {
     token: token ? String(token) : '',
     appName: appName ? String(appName) : '',
     packageName: packageName ? String(packageName) : '',
     title: title ? String(title) : '',
     content: content ? String(content) : '',
-    combinedText,
+    combinedText: [combinedText, fallbackText].filter(Boolean).join('\n'),
   }
 }
