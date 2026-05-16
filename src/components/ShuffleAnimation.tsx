@@ -3,7 +3,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { majorArcana, tarotCards, type TarotCard as TarotCardData } from '@/data/tarotCards'
-import { TarotCard } from './TarotCard'
+import { TarotCard, TarotCardBack } from './TarotCard'
 
 interface FinalSlot {
   x: number
@@ -22,11 +22,23 @@ interface ShuffleAnimationProps {
 type DrawMode = 'manual' | 'auto'
 
 const getOffset = (index: number, activeIndex: number, length: number) => {
-  const raw = index - activeIndex
-  if (raw > length / 2) return raw - length
-  if (raw < -length / 2) return raw + length
-  return raw
+  const half = length / 2
+  return ((((index - activeIndex + half) % length) + length) % length) - half
 }
+
+const shuffleCards = <T,>(items: T[]) => {
+  const result = [...items]
+  for (let i = result.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1))
+    const current = result[i]
+    result[i] = result[j]
+    result[j] = current
+  }
+  return result
+}
+
+const AUTO_JUMP_INTERVAL_MS = 620
+const AUTO_JUMP_SETTLE_MS = 440
 
 function FlightTarotCard({ card, mode }: { card: TarotCardData; mode: DrawMode }) {
   const [isRevealed, setIsRevealed] = useState(false)
@@ -53,7 +65,7 @@ export const ShuffleAnimation: React.FC<ShuffleAnimationProps> = ({
 }) => {
   const deck = useMemo(() => {
     const pool = majorOnly ? majorArcana : tarotCards
-    return [...pool].sort(() => Math.random() - 0.5)
+    return shuffleCards(pool)
   }, [majorOnly])
   const [activeIndex, setActiveIndex] = useState(Math.floor(deck.length / 2))
   const [selectedCards, setSelectedCards] = useState<TarotCardData[]>([])
@@ -62,23 +74,115 @@ export const ShuffleAnimation: React.FC<ShuffleAnimationProps> = ({
   const [hasAutoDraw, setHasAutoDraw] = useState(false)
   const [drawMode, setDrawMode] = useState<DrawMode | null>(null)
   const [mounted, setMounted] = useState(false)
+  const [isIntroPlaying, setIsIntroPlaying] = useState(true)
   const [rollDirection, setRollDirection] = useState<-1 | 0 | 1>(0)
+  const [renderIndex, setRenderIndex] = useState(Math.floor(deck.length / 2))
   const [isCompact, setIsCompact] = useState(false)
   const [isPortrait, setIsPortrait] = useState(false)
   const touchStartX = useRef<number | null>(null)
   const touchStartY = useRef<number | null>(null)
   const activeIndexRef = useRef(Math.floor(deck.length / 2))
+  const visualIndexRef = useRef(Math.floor(deck.length / 2))
+  const visualTargetRef = useRef(Math.floor(deck.length / 2))
+  const visualFrameRef = useRef<number | null>(null)
+  const cardElementRefs = useRef<Map<number, HTMLButtonElement>>(new Map())
   const lastWheelMoveRef = useRef(0)
   const rollTimerRef = useRef<number | null>(null)
+  const introTimerRef = useRef<number | null>(null)
   const selectedIdsRef = useRef<Set<string>>(new Set())
   const selectedCardsRef = useRef<TarotCardData[]>([])
   const drawModeRef = useRef<DrawMode | null>(null)
-  const enterDelays = useRef<Record<string, number>>({})
+
+  const getDeckLayout = (index: number, centerIndex: number) => {
+    const offset = getOffset(index, centerIndex, deck.length)
+    const distance = Math.abs(offset)
+    const arcAngle = offset * (isCompact ? 16 : 10)
+    const arcRadians = (arcAngle * Math.PI) / 180
+    const x = isCompact ? offset * 54 : Math.sin(arcRadians) * 620
+    const y = isCompact ? -4 : -10
+    const z = isCompact ? -distance * 18 : Math.cos(arcRadians) * 240 - 150
+    const rotateY = isCompact ? 0 : arcAngle * -0.86
+    const rotateX = 0
+    const rotateZ = isCompact ? offset * -1.2 : 0
+    const scale = isCompact ? Math.max(0.76, 1 - distance * 0.07) : Math.max(0.56, 1 - distance * 0.055)
+    const opacity = selectedIdsRef.current.has(deck[index].id)
+      ? 0.22
+      : Math.max(isCompact ? 0.28 : 0.18, 1 - distance * (isCompact ? 0.17 : 0.13))
+
+    return { distance, x, y, z, rotateX, rotateY, rotateZ, scale, opacity }
+  }
+
+  const applyVisualIndex = (centerIndex: number) => {
+    cardElementRefs.current.forEach((element, index) => {
+      const layout = getDeckLayout(index, centerIndex)
+      element.style.transform = `translate(-50%, -50%) translate3d(${layout.x}px, ${layout.y}px, ${layout.z}px) rotateX(${layout.rotateX}deg) rotateY(${layout.rotateY}deg) rotateZ(${layout.rotateZ}deg) scale(${layout.scale})`
+      element.style.opacity = `${layout.opacity}`
+    })
+  }
+
+  const animateVisualTo = (target: number) => {
+    if (visualFrameRef.current !== null) {
+      window.cancelAnimationFrame(visualFrameRef.current)
+    }
+
+    const from = visualIndexRef.current
+    const delta = target - from
+    const duration = Math.min(420, Math.max(260, Math.abs(delta) * 150))
+    const start = performance.now()
+    const ease = (t: number) => 1 - Math.pow(1 - t, 3)
+
+    const tick = (now: number) => {
+      const progress = Math.min(1, (now - start) / duration)
+      const next = from + delta * ease(progress)
+      visualIndexRef.current = next
+      applyVisualIndex(next)
+
+      if (progress < 1) {
+        visualFrameRef.current = window.requestAnimationFrame(tick)
+      } else {
+        visualIndexRef.current = target
+        applyVisualIndex(target)
+        setRenderIndex(target)
+        visualFrameRef.current = null
+      }
+    }
+
+    visualFrameRef.current = window.requestAnimationFrame(tick)
+  }
+
+  const moveVisualBy = (delta: number) => {
+    visualTargetRef.current += delta
+    setRenderIndex(visualTargetRef.current)
+    animateVisualTo(visualTargetRef.current)
+  }
+
+  const jumpVisualToIndex = (index: number) => {
+    if (visualFrameRef.current !== null) {
+      window.cancelAnimationFrame(visualFrameRef.current)
+      visualFrameRef.current = null
+    }
+
+    const offset = getOffset(index, visualIndexRef.current, deck.length)
+    const target = visualIndexRef.current + offset
+    activeIndexRef.current = index
+    visualTargetRef.current = target
+    setActiveIndex(index)
+    setRenderIndex(target)
+    setRollDirection(offset < 0 ? -1 : 1)
+    window.requestAnimationFrame(() => {
+      animateVisualTo(target)
+    })
+  }
 
   useEffect(() => {
     setMounted(true)
     const originalOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
+    const introDuration = window.matchMedia('(max-width: 900px), (max-height: 520px)').matches ? 900 : 1160
+    introTimerRef.current = window.setTimeout(() => {
+      setIsIntroPlaying(false)
+      introTimerRef.current = null
+    }, introDuration)
 
     const handleKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && onExit) onExit()
@@ -90,6 +194,12 @@ export const ShuffleAnimation: React.FC<ShuffleAnimationProps> = ({
       window.removeEventListener('keydown', handleKey)
       if (rollTimerRef.current !== null) {
         window.clearTimeout(rollTimerRef.current)
+      }
+      if (visualFrameRef.current !== null) {
+        window.cancelAnimationFrame(visualFrameRef.current)
+      }
+      if (introTimerRef.current !== null) {
+        window.clearTimeout(introTimerRef.current)
       }
     }
   }, [onExit])
@@ -112,13 +222,14 @@ export const ShuffleAnimation: React.FC<ShuffleAnimationProps> = ({
   }, [])
 
   const move = (direction: -1 | 1) => {
-    if (isCompleting) return
+    if (isCompleting || isIntroPlaying) return
     let next = activeIndexRef.current
-    for (let step = 0; step < deck.length; step += 1) {
+    for (let step = 1; step <= deck.length; step += 1) {
       next = (next + direction + deck.length) % deck.length
       if (!selectedIdsRef.current.has(deck[next].id)) {
         activeIndexRef.current = next
         setActiveIndex(next)
+        moveVisualBy(direction * step)
         setRollDirection(direction)
         if (rollTimerRef.current !== null) {
           window.clearTimeout(rollTimerRef.current)
@@ -126,7 +237,7 @@ export const ShuffleAnimation: React.FC<ShuffleAnimationProps> = ({
         rollTimerRef.current = window.setTimeout(() => {
           setRollDirection(0)
           rollTimerRef.current = null
-        }, 280)
+        }, 360)
         return
       }
     }
@@ -138,13 +249,13 @@ export const ShuffleAnimation: React.FC<ShuffleAnimationProps> = ({
     if (Math.abs(event.deltaY) <= 12) return
 
     const now = performance.now()
-    if (now - lastWheelMoveRef.current < 45) return
+    if (now - lastWheelMoveRef.current < 42) return
     lastWheelMoveRef.current = now
     move(event.deltaY > 0 ? 1 : -1)
   }
 
   const selectCard = (card: TarotCardData, mode: DrawMode = 'manual') => {
-    if (isCompleting) return
+    if (isCompleting || isIntroPlaying) return
     if (selectedIdsRef.current.has(card.id)) return
 
     if (!drawModeRef.current || mode === 'auto') {
@@ -183,24 +294,33 @@ export const ShuffleAnimation: React.FC<ShuffleAnimationProps> = ({
   }
 
   const autoDraw = () => {
-    if (isCompleting || hasAutoDraw) return
+    if (isCompleting || isIntroPlaying || hasAutoDraw) return
     setHasAutoDraw(true)
     drawModeRef.current = 'auto'
     setDrawMode('auto')
     const alreadySelected = selectedIdsRef.current.size
     const remaining = selectedCount - alreadySelected
     if (remaining <= 0) return
-    const candidates = deck.filter((card) => !selectedIdsRef.current.has(card.id))
-    const shuffled = [...candidates].sort(() => Math.random() - 0.5)
+    const availableCards = deck.filter((card) => !selectedIdsRef.current.has(card.id))
+    const candidates = availableCards.filter((card) => deck.indexOf(card) !== activeIndexRef.current)
+    const shuffled = shuffleCards(candidates.length > 0 ? candidates : availableCards)
     const picks = shuffled.slice(0, remaining)
 
     picks.forEach((card, i) => {
       window.setTimeout(() => {
         const nextIndex = deck.indexOf(card)
-        activeIndexRef.current = nextIndex
-        setActiveIndex(nextIndex)
-        selectCard(card, 'auto')
-      }, i * 320)
+        jumpVisualToIndex(nextIndex)
+        if (rollTimerRef.current !== null) {
+          window.clearTimeout(rollTimerRef.current)
+        }
+        rollTimerRef.current = window.setTimeout(() => {
+          setRollDirection(0)
+          rollTimerRef.current = null
+        }, AUTO_JUMP_SETTLE_MS)
+        window.setTimeout(() => {
+          selectCard(card, 'auto')
+        }, AUTO_JUMP_SETTLE_MS)
+      }, i * AUTO_JUMP_INTERVAL_MS)
     })
   }
 
@@ -227,10 +347,12 @@ export const ShuffleAnimation: React.FC<ShuffleAnimationProps> = ({
   }
 
   const handleCardClick = (index: number) => {
-    if (isCompleting) return
+    if (isCompleting || isIntroPlaying) return
     if (index !== activeIndex) {
+      const offset = getOffset(index, activeIndexRef.current, deck.length)
       activeIndexRef.current = index
       setActiveIndex(index)
+      moveVisualBy(offset)
       return
     }
 
@@ -264,7 +386,7 @@ export const ShuffleAnimation: React.FC<ShuffleAnimationProps> = ({
     if (Math.abs(deltaX) < 24 || Math.abs(deltaX) < Math.abs(deltaY) * 1.15) return
     const steps = Math.min(4, Math.max(1, Math.round(Math.abs(deltaX) / 70)))
     for (let step = 0; step < steps; step += 1) {
-      window.setTimeout(() => move(deltaX > 0 ? -1 : 1), step * 35)
+      window.setTimeout(() => move(deltaX > 0 ? -1 : 1), step * 46)
     }
   }
 
@@ -273,7 +395,7 @@ export const ShuffleAnimation: React.FC<ShuffleAnimationProps> = ({
     <div
       className={`deck-pool-overlay fixed inset-0 z-[999] overflow-hidden bg-[#050504]/70 ${
         isCompleting ? 'deck-pool-complete' : ''
-      }`}
+      } ${isIntroPlaying ? 'deck-pool-intro' : ''}`}
         onWheel={handleWheel}
       >
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_46%,rgba(238,231,219,0.09),transparent_34%),linear-gradient(180deg,rgba(0,0,0,0.16),rgba(0,0,0,0.42))]" />
@@ -302,7 +424,7 @@ export const ShuffleAnimation: React.FC<ShuffleAnimationProps> = ({
         <button
           type="button"
           onClick={autoDraw}
-          disabled={hasAutoDraw}
+          disabled={hasAutoDraw || isIntroPlaying}
           className={`deck-pool-auto-draw absolute left-1/2 z-[130] -translate-x-1/2 text-xs tracking-[0.2em] text-[#d8b46f]/60 hover:text-[#d8b46f] transition-[opacity,transform] duration-500 ${hasAutoDraw ? 'opacity-0 translate-y-3 pointer-events-none' : ''}`}
           style={{ bottom: 'calc(30vh + 430px)' }}
         >
@@ -321,21 +443,12 @@ export const ShuffleAnimation: React.FC<ShuffleAnimationProps> = ({
           <div className="absolute bottom-[-8px] left-1/2 h-px w-[86%] -translate-x-1/2 bg-gradient-to-r from-transparent via-white/18 to-transparent" />
 
           {deck.map((card, index) => {
-            const offset = getOffset(index, activeIndex, deck.length)
-            const distance = Math.abs(offset)
+            const layout = getDeckLayout(index, visualIndexRef.current)
+            const renderDistance = Math.abs(getOffset(index, renderIndex, deck.length))
+            const distance = Math.min(layout.distance, renderDistance)
             const isVisible = distance <= (isCompact ? 6 : 10)
             if (!isVisible) return null
             const isSelected = selectedCards.some((selected) => selected.id === card.id)
-            const arcAngle = offset * (isCompact ? 16 : 10)
-            const arcRadians = (arcAngle * Math.PI) / 180
-            const x = isCompact ? offset * 54 : Math.sin(arcRadians) * 620
-            const y = isCompact ? -4 : -10
-            const z = isCompact ? -distance * 18 : Math.cos(arcRadians) * 240 - 150
-            const rotateY = isCompact ? 0 : arcAngle * -0.86
-            const rotateX = 0
-            const rotateZ = isCompact ? offset * -1.2 : 0
-            const scale = isCompact ? Math.max(0.76, 1 - distance * 0.07) : Math.max(0.56, 1 - distance * 0.055)
-            const opacity = isSelected ? 0.22 : Math.max(isCompact ? 0.28 : 0.18, 1 - distance * (isCompact ? 0.17 : 0.13))
 
             return (
               <div
@@ -343,7 +456,6 @@ export const ShuffleAnimation: React.FC<ShuffleAnimationProps> = ({
                 className="deck-pool-card-enter"
                 style={
                   {
-                    '--enter-delay': `${enterDelays.current[card.id] ?? (enterDelays.current[card.id] = Math.min(distance, 4) * 0.012)}s`,
                     zIndex: 200 - distance,
                   } as React.CSSProperties
                 }
@@ -352,23 +464,30 @@ export const ShuffleAnimation: React.FC<ShuffleAnimationProps> = ({
                   type="button"
                   aria-label={`选择${card.zhName}`}
                   onClick={() => handleCardClick(index)}
+                  ref={(element) => {
+                    if (element) {
+                      cardElementRefs.current.set(index, element)
+                    } else {
+                      cardElementRefs.current.delete(index)
+                    }
+                  }}
                   className={`deck-pool-card ${index === activeIndex ? 'is-active' : ''} ${
                     isSelected ? 'is-selected' : ''
                   }`}
                   style={
                     {
-                      '--x': `${x}px`,
-                      '--y': `${y}px`,
-                      '--z': `${z}px`,
-                      '--scale': scale,
-                      '--ry': `${rotateY}deg`,
-                      '--rx': `${rotateX}deg`,
-                      '--rz': `${rotateZ}deg`,
-                      '--opacity': opacity,
+                      '--x': `${layout.x}px`,
+                      '--y': `${layout.y}px`,
+                      '--z': `${layout.z}px`,
+                      '--scale': layout.scale,
+                      '--ry': `${layout.rotateY}deg`,
+                      '--rx': `${layout.rotateX}deg`,
+                      '--rz': `${layout.rotateZ}deg`,
+                      '--opacity': layout.opacity,
                     } as React.CSSProperties
                   }
                 >
-                  <TarotCard card={card} isFlipped={false} />
+                  <TarotCardBack />
                 </button>
               </div>
             )

@@ -117,7 +117,7 @@ const figureKind: Record<string, string> = {
   world: 'dancer',
 }
 
-const CardBack = React.memo(function CardBack() {
+export const TarotCardBack = React.memo(function TarotCardBack() {
   return (
     <div className="absolute inset-0 overflow-hidden rounded-[8px] border border-[#caa669]/70 bg-[#060607] p-[7px] shadow-[0_24px_70px_rgba(0,0,0,0.55)] [backface-visibility:hidden]">
       <div className="relative h-full overflow-hidden rounded-[5px] border border-[#d8b66f]/55 bg-[radial-gradient(circle_at_50%_35%,rgba(216,182,111,0.24),transparent_27%),linear-gradient(135deg,#090909,#14110c_48%,#050505)]">
@@ -511,7 +511,7 @@ export const TarotCard = React.memo(function TarotCard({ card, isReversed = fals
           transform: `${isFlipped ? 'rotateY(180deg)' : 'rotateY(0deg)'} ${isReversed ? 'rotate(180deg)' : ''}`,
         }}
       >
-        <CardBack />
+        <TarotCardBack />
         <CardFront card={card} isReversed={isReversed} />
       </div>
     </div>
