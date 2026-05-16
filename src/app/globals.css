@@ -557,6 +557,14 @@ select:focus {
   z-index: 520;
 }
 
+.selected-flight-card.is-manual {
+  animation-duration: 1460ms;
+}
+
+.selected-flight-card.is-auto {
+  animation-duration: 1040ms;
+}
+
 .deck-pool-complete .selected-flight-card {
   animation: selectedSlotDepart 620ms cubic-bezier(0.76, 0, 0.24, 1) forwards;
 }
@@ -1225,15 +1233,20 @@ select:focus {
 @keyframes selectedCardToSlot {
   0% {
     opacity: 0;
-    transform: translate(-50%, -50%) translate3d(0, -18px, 140px) rotateX(5deg) rotateY(0deg) scale(1.08);
+    transform: translate(-50%, -50%) translate3d(0, -16px, 150px) rotateX(5deg) rotateY(0deg) scale(1.08);
     filter: blur(0.5px) drop-shadow(0 48px 82px rgba(0, 0, 0, 0.72));
   }
-  18% {
+  14% {
     opacity: 1;
   }
-  45% {
+  30% {
     opacity: 1;
-    transform: translate(-50%, -50%) translate3d(0, -94px, 260px) rotateX(0deg) rotateY(0deg) scale(1.18);
+    transform: translate(-50%, -50%) translate3d(0, -102px, 280px) rotateX(0deg) rotateY(0deg) scale(1.2);
+    filter: blur(0) drop-shadow(0 62px 96px rgba(0, 0, 0, 0.76));
+  }
+  66% {
+    opacity: 1;
+    transform: translate(-50%, -50%) translate3d(0, -102px, 280px) rotateX(0deg) rotateY(0deg) scale(1.2);
     filter: blur(0) drop-shadow(0 62px 96px rgba(0, 0, 0, 0.76));
   }
   100% {
