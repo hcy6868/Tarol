@@ -242,7 +242,7 @@ export const ShuffleAnimation: React.FC<ShuffleAnimationProps> = ({
     if (Math.abs(deltaX) < 24 || Math.abs(deltaX) < Math.abs(deltaY) * 1.15) return
     const steps = Math.min(4, Math.max(1, Math.round(Math.abs(deltaX) / 70)))
     for (let step = 0; step < steps; step += 1) {
-      window.setTimeout(() => move(deltaX > 0 ? -1 : 1), step * 90)
+      window.setTimeout(() => move(deltaX > 0 ? -1 : 1), step * 55)
     }
   }
 
@@ -286,7 +286,7 @@ export const ShuffleAnimation: React.FC<ShuffleAnimationProps> = ({
           onClick={autoDraw}
           disabled={hasAutoDraw}
           className={`deck-pool-auto-draw absolute left-1/2 z-[130] -translate-x-1/2 text-xs tracking-[0.2em] text-[#d8b46f]/60 hover:text-[#d8b46f] transition-[opacity,transform] duration-500 ${hasAutoDraw ? 'opacity-0 translate-y-3 pointer-events-none' : ''}`}
-          style={{ bottom: 'calc(30vh + 380px)' }}
+          style={{ bottom: 'calc(30vh + 430px)' }}
         >
           一键抽取
         </button>
@@ -305,18 +305,18 @@ export const ShuffleAnimation: React.FC<ShuffleAnimationProps> = ({
           {deck.map((card, index) => {
             const offset = getOffset(index, activeIndex, deck.length)
             const distance = Math.abs(offset)
-            const isVisible = distance <= (isCompact ? 4 : 9)
+            const isVisible = distance <= (isCompact ? 6 : 11)
             if (!isVisible) return null
             const isSelected = selectedCards.some((selected) => selected.id === card.id)
             const arcAngle = offset * (isCompact ? 16 : 10)
             const arcRadians = (arcAngle * Math.PI) / 180
             const x = isCompact ? offset * 54 : Math.sin(arcRadians) * 620
             const y = isCompact
-              ? (distance === 0 ? -4 : 4 + distance * 1.5)
-              : -12 + distance * 1.2
+              ? (distance === 0 ? -4 : -2 + distance * 0.8)
+              : -10 + distance * 0.35
             const z = isCompact ? -distance * 20 : Math.cos(arcRadians) * 240 - 150
             const rotateY = isCompact ? 0 : arcAngle * -0.86
-            const rotateX = isCompact ? 0 : distance === 0 ? 0 : Math.min(4, distance * 0.55)
+            const rotateX = isCompact ? 0 : distance === 0 ? 0 : Math.min(2.4, distance * 0.28)
             const rotateZ = isCompact ? offset * -2.2 : arcAngle * 0.12
             const scale = isCompact ? Math.max(0.76, 1 - distance * 0.07) : Math.max(0.56, 1 - distance * 0.055)
             const opacity = isSelected ? 0.22 : Math.max(isCompact ? 0.28 : 0.18, 1 - distance * (isCompact ? 0.17 : 0.13))
@@ -327,7 +327,7 @@ export const ShuffleAnimation: React.FC<ShuffleAnimationProps> = ({
                 className="deck-pool-card-enter"
                 style={
                   {
-                    '--enter-delay': `${enterDelays.current[card.id] ?? (enterDelays.current[card.id] = Math.min(distance, 9) * 0.05)}s`,
+                    '--enter-delay': `${enterDelays.current[card.id] ?? (enterDelays.current[card.id] = Math.min(distance, 4) * 0.012)}s`,
                     zIndex: 200 - distance,
                   } as React.CSSProperties
                 }
