@@ -68,6 +68,8 @@ export const ShuffleAnimation: React.FC<ShuffleAnimationProps> = ({
   const touchStartX = useRef<number | null>(null)
   const touchStartY = useRef<number | null>(null)
   const activeIndexRef = useRef(Math.floor(deck.length / 2))
+  const lastWheelMoveRef = useRef(0)
+  const rollTimerRef = useRef<number | null>(null)
   const selectedIdsRef = useRef<Set<string>>(new Set())
   const selectedCardsRef = useRef<TarotCardData[]>([])
   const drawModeRef = useRef<DrawMode | null>(null)
@@ -86,6 +88,9 @@ export const ShuffleAnimation: React.FC<ShuffleAnimationProps> = ({
     return () => {
       document.body.style.overflow = originalOverflow
       window.removeEventListener('keydown', handleKey)
+      if (rollTimerRef.current !== null) {
+        window.clearTimeout(rollTimerRef.current)
+      }
     }
   }, [onExit])
 
@@ -115,10 +120,27 @@ export const ShuffleAnimation: React.FC<ShuffleAnimationProps> = ({
         activeIndexRef.current = next
         setActiveIndex(next)
         setRollDirection(direction)
-        window.setTimeout(() => setRollDirection(0), 520)
+        if (rollTimerRef.current !== null) {
+          window.clearTimeout(rollTimerRef.current)
+        }
+        rollTimerRef.current = window.setTimeout(() => {
+          setRollDirection(0)
+          rollTimerRef.current = null
+        }, 280)
         return
       }
     }
+  }
+
+  const handleWheel = (event: React.WheelEvent<HTMLDivElement>) => {
+    event.preventDefault()
+    event.stopPropagation()
+    if (Math.abs(event.deltaY) <= 12) return
+
+    const now = performance.now()
+    if (now - lastWheelMoveRef.current < 96) return
+    lastWheelMoveRef.current = now
+    move(event.deltaY > 0 ? 1 : -1)
   }
 
   const selectCard = (card: TarotCardData, mode: DrawMode = 'manual') => {
@@ -252,11 +274,7 @@ export const ShuffleAnimation: React.FC<ShuffleAnimationProps> = ({
       className={`deck-pool-overlay fixed inset-0 z-[999] overflow-hidden bg-[#050504]/70 ${
         isCompleting ? 'deck-pool-complete' : ''
       }`}
-        onWheel={(event) => {
-          event.preventDefault()
-          event.stopPropagation()
-          if (Math.abs(event.deltaY) > 12) move(event.deltaY > 0 ? 1 : -1)
-        }}
+        onWheel={handleWheel}
       >
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_46%,rgba(238,231,219,0.09),transparent_34%),linear-gradient(180deg,rgba(0,0,0,0.16),rgba(0,0,0,0.42))]" />
 
@@ -305,18 +323,16 @@ export const ShuffleAnimation: React.FC<ShuffleAnimationProps> = ({
           {deck.map((card, index) => {
             const offset = getOffset(index, activeIndex, deck.length)
             const distance = Math.abs(offset)
-            const isVisible = distance <= (isCompact ? 6 : 11)
+            const isVisible = distance <= (isCompact ? 5 : 8)
             if (!isVisible) return null
             const isSelected = selectedCards.some((selected) => selected.id === card.id)
             const arcAngle = offset * (isCompact ? 16 : 10)
             const arcRadians = (arcAngle * Math.PI) / 180
             const x = isCompact ? offset * 54 : Math.sin(arcRadians) * 620
-            const y = isCompact
-              ? (distance === 0 ? -4 : -2 + distance * 0.8)
-              : -10 + distance * 0.35
-            const z = isCompact ? -distance * 20 : Math.cos(arcRadians) * 240 - 150
+            const y = isCompact ? -4 : -10
+            const z = isCompact ? -distance * 18 : Math.cos(arcRadians) * 240 - 150
             const rotateY = isCompact ? 0 : arcAngle * -0.86
-            const rotateX = isCompact ? 0 : distance === 0 ? 0 : Math.min(2.4, distance * 0.28)
+            const rotateX = 0
             const rotateZ = isCompact ? offset * -2.2 : arcAngle * 0.12
             const scale = isCompact ? Math.max(0.76, 1 - distance * 0.07) : Math.max(0.56, 1 - distance * 0.055)
             const opacity = isSelected ? 0.22 : Math.max(isCompact ? 0.28 : 0.18, 1 - distance * (isCompact ? 0.17 : 0.13))
