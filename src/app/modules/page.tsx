@@ -485,11 +485,15 @@ export default function Modules() {
         initial={{ opacity: 0, y: 12 }}
         animate={(leaving || warping) ? { opacity: 0 } : { opacity: 1, y: 0 }}
         transition={{ duration: warping ? 0.18 : 0.6, delay: warping ? 0 : 0.9 }}
-        className={`pointer-events-none z-20 mx-auto text-center text-xs tracking-[0.16em] text-[#eee7db]/20 ${
+        className={`z-20 mx-auto text-center ${
           isMobile ? 'mt-10 pb-10' : 'absolute bottom-6 left-0 right-0'
         }`}
       >
-        更多模块即将开启
+        <Link href="/daily" className="daily-module-entry">
+          <span>今日秘历</span>
+          <b>今日总运 · 宜忌 · 星象感</b>
+          <i aria-hidden="true">↓</i>
+        </Link>
       </motion.p>
 
       <motion.div

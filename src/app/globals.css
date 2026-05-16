@@ -2413,6 +2413,389 @@ select:focus {
   transition: opacity 0.7s ease-in, transform 0.85s cubic-bezier(0.55, 0, 0.7, 0.2), filter 0.7s ease;
 }
 
+.daily-module-entry {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.34rem;
+  padding: 0.2rem 1rem;
+  color: rgba(238, 231, 219, 0.4);
+  letter-spacing: 0.16em;
+  text-decoration: none;
+  transition: color 260ms ease, transform 260ms ease;
+}
+
+.daily-module-entry:hover {
+  color: rgba(244, 234, 217, 0.78);
+  transform: translateY(2px);
+}
+
+.daily-module-entry span {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 14px;
+  letter-spacing: 0.28em;
+  color: rgba(244, 234, 217, 0.78);
+}
+
+.daily-module-entry b {
+  font-size: 10px;
+  font-weight: 400;
+  color: rgba(216, 180, 111, 0.52);
+}
+
+.daily-module-entry i {
+  display: block;
+  margin-top: 0.25rem;
+  color: rgba(216, 180, 111, 0.42);
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 18px;
+  font-style: normal;
+  line-height: 1;
+  animation: dailyEntryArrow 1.8s ease-in-out infinite;
+}
+
+@media (max-width: 768px) {
+  .daily-module-entry {
+    width: min(100%, 520px);
+  }
+}
+
+@keyframes dailyEntryArrow {
+  0%, 100% {
+    opacity: 0.28;
+    transform: translateY(0);
+  }
+  50% {
+    opacity: 0.9;
+    transform: translateY(5px);
+  }
+}
+
+/* ============================================================ */
+/* /daily — 今日秘历                                             */
+/* ============================================================ */
+
+.daily-shell {
+  position: relative;
+}
+
+.daily-shell::before {
+  content: '';
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  width: min(76vw, 920px);
+  height: 1px;
+  transform: translate(-50%, -50%) rotate(-18deg);
+  background: linear-gradient(90deg, transparent, rgba(216, 180, 111, 0.13), transparent);
+  pointer-events: none;
+}
+
+.daily-hero {
+  position: relative;
+  padding-top: clamp(0.5rem, 3vw, 2rem);
+}
+
+.daily-hero::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 100%;
+  width: 1px;
+  background: linear-gradient(180deg, transparent, rgba(216, 180, 111, 0.38), transparent);
+}
+
+.daily-hero > * {
+  padding-left: clamp(1rem, 2vw, 1.5rem);
+}
+
+.daily-date-plate {
+  position: relative;
+  border: 1px solid rgba(238, 231, 219, 0.08);
+  background:
+    linear-gradient(135deg, rgba(244, 234, 217, 0.045), transparent 44%),
+    rgba(255, 255, 255, 0.018);
+  padding: 1.15rem 1.25rem;
+}
+
+.daily-date-plate::before {
+  content: '';
+  position: absolute;
+  inset: 0.75rem;
+  border: 1px solid rgba(216, 180, 111, 0.07);
+  pointer-events: none;
+}
+
+.daily-date-plate span,
+.daily-date-plate em {
+  display: block;
+  color: rgba(238, 231, 219, 0.34);
+  font-size: 10px;
+  font-style: normal;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+}
+
+.daily-date-plate strong {
+  display: block;
+  margin: 0.45rem 0 0.5rem;
+  color: #f4ead9;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(1.7rem, 3vw, 2.5rem);
+  font-weight: 400;
+  letter-spacing: 0.08em;
+}
+
+.daily-card {
+  position: relative;
+  min-height: 390px;
+  overflow: hidden;
+  border: 1px solid rgba(238, 231, 219, 0.08);
+  background:
+    radial-gradient(circle at 50% 0%, rgba(216, 180, 111, 0.085), transparent 32%),
+    linear-gradient(180deg, rgba(244, 234, 217, 0.035), rgba(255, 255, 255, 0.012));
+  padding: clamp(1rem, 1.7vw, 1.35rem);
+  box-shadow: 0 22px 70px rgba(0, 0, 0, 0.26);
+}
+
+.daily-card::before,
+.daily-card::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+}
+
+.daily-card::before {
+  inset: 0.65rem;
+  border: 1px solid rgba(216, 180, 111, 0.075);
+}
+
+.daily-card::after {
+  left: 1.5rem;
+  right: 1.5rem;
+  top: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(216, 180, 111, 0.32), transparent);
+}
+
+.daily-card--fortune {
+  min-height: 430px;
+}
+
+.daily-card--almanac {
+  margin-top: clamp(0.75rem, 3vw, 2rem);
+}
+
+.daily-card--zodiac {
+  --zodiac-color: #d8b46f;
+  margin-top: clamp(0.4rem, 1.6vw, 1.1rem);
+  background:
+    radial-gradient(circle at 78% 12%, color-mix(in srgb, var(--zodiac-color) 20%, transparent), transparent 30%),
+    linear-gradient(180deg, rgba(244, 234, 217, 0.032), rgba(255, 255, 255, 0.012));
+}
+
+.daily-card__index {
+  position: absolute;
+  right: 1.3rem;
+  top: 1.15rem;
+  color: rgba(216, 180, 111, 0.22);
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(3rem, 7vw, 5.5rem);
+  line-height: 1;
+}
+
+.daily-card__eyebrow {
+  color: rgba(216, 180, 111, 0.56);
+  font-size: 10px;
+  letter-spacing: 0.28em;
+}
+
+.daily-card h2 {
+  position: relative;
+  margin-top: 0.75rem;
+  color: #f4ead9;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(1.75rem, 3.4vw, 3rem);
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  line-height: 1.04;
+  z-index: 1;
+}
+
+.daily-card__body {
+  position: relative;
+  margin-top: 1rem;
+  color: rgba(238, 231, 219, 0.62);
+  font-size: 15px;
+  letter-spacing: 0.08em;
+  line-height: 1.8;
+  z-index: 1;
+}
+
+.daily-orbit-mark {
+  position: relative;
+  width: min(62%, 220px);
+  aspect-ratio: 1;
+  margin: 1.35rem auto;
+  border: 1px solid rgba(216, 180, 111, 0.15);
+  border-radius: 999px;
+}
+
+.daily-orbit-mark::before,
+.daily-orbit-mark::after {
+  content: '';
+  position: absolute;
+  border-radius: inherit;
+}
+
+.daily-orbit-mark::before {
+  inset: 18%;
+  border: 1px solid rgba(238, 231, 219, 0.08);
+}
+
+.daily-orbit-mark::after {
+  left: 50%;
+  top: 50%;
+  width: 32%;
+  height: 32%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle, rgba(216, 180, 111, 0.24), rgba(216, 180, 111, 0.04) 60%, transparent 62%);
+}
+
+.daily-card__footer {
+  position: relative;
+  z-index: 1;
+  border-top: 1px solid rgba(238, 231, 219, 0.06);
+  padding-top: 0.72rem;
+  margin-top: 0.72rem;
+}
+
+.daily-card__footer span {
+  display: block;
+  color: rgba(238, 231, 219, 0.3);
+  font-size: 10px;
+  letter-spacing: 0.22em;
+}
+
+.daily-card__footer strong {
+  display: block;
+  margin-top: 0.45rem;
+  color: rgba(244, 234, 217, 0.78);
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  line-height: 1.55;
+}
+
+.daily-almanac-row {
+  position: relative;
+  z-index: 1;
+  margin-top: 1.05rem;
+  border-left: 1px solid rgba(216, 180, 111, 0.24);
+  padding-left: 0.85rem;
+}
+
+.daily-almanac-row span {
+  display: block;
+  color: #f4ead9;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.daily-almanac-row div {
+  margin-top: 0.65rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+.daily-almanac-row b {
+  border: 1px solid rgba(216, 180, 111, 0.14);
+  background: rgba(216, 180, 111, 0.055);
+  padding: 0.45rem 0.65rem;
+  color: rgba(244, 234, 217, 0.72);
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+}
+
+.daily-almanac-row.is-avoid {
+  border-left-color: rgba(238, 231, 219, 0.12);
+}
+
+.daily-almanac-row.is-avoid b {
+  border-color: rgba(238, 231, 219, 0.08);
+  background: rgba(255, 255, 255, 0.025);
+  color: rgba(238, 231, 219, 0.42);
+}
+
+.daily-note {
+  position: relative;
+  z-index: 1;
+  margin-top: 1.35rem;
+  color: rgba(216, 180, 111, 0.68);
+  font-size: 13px;
+  letter-spacing: 0.1em;
+  line-height: 1.9;
+}
+
+.daily-zodiac-head {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  margin-top: 0.85rem;
+}
+
+.daily-zodiac-head > span {
+  display: grid;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  border: 1px solid color-mix(in srgb, var(--zodiac-color) 38%, transparent);
+  color: var(--zodiac-color);
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 1.9rem;
+}
+
+.daily-zodiac-head h2 {
+  margin: 0;
+  font-size: clamp(1.8rem, 3vw, 2.7rem);
+}
+
+.daily-zodiac-head p {
+  margin-top: 0.4rem;
+  color: rgba(238, 231, 219, 0.34);
+  font-size: 11px;
+  letter-spacing: 0.18em;
+}
+
+.daily-zodiac-link {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  margin-top: 1.4rem;
+  border-bottom: 1px solid rgba(216, 180, 111, 0.28);
+  padding-bottom: 0.35rem;
+  color: rgba(216, 180, 111, 0.76);
+  font-size: 12px;
+  letter-spacing: 0.18em;
+  text-decoration: none;
+}
+
+@media (max-width: 1024px) {
+  .daily-card,
+  .daily-card--fortune,
+  .daily-card--almanac,
+  .daily-card--zodiac {
+    min-height: auto;
+    margin-top: 0;
+  }
+}
+
 /* ─── Portal enter — plain "进入" text inside the black hole ─────── */
 .portal-enter-text {
   position: fixed;
