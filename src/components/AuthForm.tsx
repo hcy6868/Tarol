@@ -8,6 +8,27 @@ interface AuthFormProps {
   mode: 'login' | 'signup'
 }
 
+interface PendingLoginVerification {
+  email: string
+  userId: string
+}
+
+const TRUSTED_DEVICE_KEY_PREFIX = 'mysterious_trusted_device_'
+
+function getTrustedDeviceKey(userId: string) {
+  return `${TRUSTED_DEVICE_KEY_PREFIX}${userId}`
+}
+
+function isTrustedDevice(userId: string) {
+  if (typeof window === 'undefined') return false
+  return localStorage.getItem(getTrustedDeviceKey(userId)) === '1'
+}
+
+function trustDevice(userId: string) {
+  if (typeof window === 'undefined') return
+  localStorage.setItem(getTrustedDeviceKey(userId), '1')
+}
+
 export function AuthForm({ mode }: AuthFormProps) {
   const supabase = createClient()
   const { signInAsGuest } = useAuth()
@@ -15,10 +36,17 @@ export function AuthForm({ mode }: AuthFormProps) {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
+  const [verificationCode, setVerificationCode] = useState('')
+  const [codeSent, setCodeSent] = useState(false)
+  const [signupCodeEmail, setSignupCodeEmail] = useState('')
+  const [signupCodePassword, setSignupCodePassword] = useState('')
+  const [pendingLoginVerification, setPendingLoginVerification] = useState<PendingLoginVerification | null>(null)
+  const [loginVerificationCode, setLoginVerificationCode] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
   const [isResending, setIsResending] = useState(false)
+  const [isSendingCode, setIsSendingCode] = useState(false)
   const [alreadyRegistered, setAlreadyRegistered] = useState(false)
   const [resendCooldown, setResendCooldown] = useState(0)
   const cooldownRef = useRef<ReturnType<typeof setInterval> | null>(null)
@@ -37,6 +65,33 @@ export function AuthForm({ mode }: AuthFormProps) {
   }, [resendCooldown])
 
   const isLogin = mode === 'login'
+  const isLoginVerifying = isLogin && Boolean(pendingLoginVerification)
+
+  const validateSignupFields = () => {
+    if (!email || !password) {
+      setError('请填写邮箱和密码')
+      return false
+    }
+    if (password.length < 6) {
+      setError('密码至少需要 6 位')
+      return false
+    }
+    if (password !== confirmPassword) {
+      setError('两次密码不一致')
+      return false
+    }
+    return true
+  }
+
+  const sendLoginVerificationCode = async (targetEmail: string) => {
+    return supabase.auth.signInWithOtp({
+      email: targetEmail,
+      options: {
+        shouldCreateUser: false,
+        emailRedirectTo: window.location.origin + '/auth/callback',
+      },
+    })
+  }
 
   const handleEmailLogin = async () => {
     if (!email || !password) {
@@ -46,7 +101,7 @@ export function AuthForm({ mode }: AuthFormProps) {
     setLoading(true)
     setError('')
 
-    const { error: err } = await supabase.auth.signInWithPassword({
+    const { data, error: err } = await supabase.auth.signInWithPassword({
       email,
       password,
     })
@@ -56,8 +111,24 @@ export function AuthForm({ mode }: AuthFormProps) {
         ? '邮箱或密码错误'
         : err.message)
       setLoading(false)
-    } else {
+    } else if (data.user && isTrustedDevice(data.user.id)) {
       window.location.href = '/'
+    } else if (data.user) {
+      await supabase.auth.signOut()
+      const { error: otpError } = await sendLoginVerificationCode(email)
+
+      if (otpError) {
+        setError('新设备验证邮件发送失败，请稍后重试')
+      } else {
+        setPendingLoginVerification({ email, userId: data.user.id })
+        setLoginVerificationCode('')
+        setMessage('检测到新设备，验证码已发送到你的邮箱。没收到的话，请等待倒计时结束后再发。')
+        setResendCooldown(60)
+      }
+      setLoading(false)
+    } else {
+      setError('登录失败，请稍后重试')
+      setLoading(false)
     }
   }
 
@@ -104,23 +175,64 @@ export function AuthForm({ mode }: AuthFormProps) {
     if (err) {
       setError('发送失败，请稍后重试')
     } else {
-      setMessage('验证邮件已重新发送，请查收')
+      setMessage('验证码已重新发送，请查收')
       setResendCooldown(60)
     }
     setIsResending(false)
   }
 
+  const handleSendSignupCode = async () => {
+    if (!validateSignupFields()) return
+
+    setIsSendingCode(true)
+    setError('')
+    setMessage('')
+    setAlreadyRegistered(false)
+
+    const shouldResend = codeSent && signupCodeEmail === email
+    const result = shouldResend
+      ? await supabase.auth.resend({
+          type: 'signup',
+          email,
+          options: {
+            emailRedirectTo: window.location.origin + '/auth/callback',
+          },
+        })
+      : await supabase.auth.signUp({
+          email,
+          password,
+          options: {
+            emailRedirectTo: window.location.origin + '/auth/callback',
+          },
+        })
+
+    if (result.error) {
+      setError(result.error.message.includes('already')
+        ? '该邮箱已注册，请直接登录'
+        : result.error.message)
+      setAlreadyRegistered(result.error.message.includes('already'))
+    } else if (!shouldResend && 'data' in result && result.data.user?.identities?.length === 0) {
+      setError('该邮箱已注册，请直接登录；如果还没验证，可以重新发送验证码')
+      setAlreadyRegistered(true)
+    } else {
+      setCodeSent(true)
+      setSignupCodeEmail(email)
+      setSignupCodePassword(password)
+      setMessage('验证码已发送到你的邮箱。没收到的话，请等待倒计时结束后再发。')
+      setResendCooldown(60)
+    }
+
+    setIsSendingCode(false)
+  }
+
   const handleSignUp = async () => {
-    if (!email || !password) {
-      setError('请填写邮箱和密码')
+    if (!validateSignupFields()) return
+    if (!verificationCode.trim()) {
+      setError('请输入邮箱验证码')
       return
     }
-    if (password.length < 6) {
-      setError('密码至少需要 6 位')
-      return
-    }
-    if (password !== confirmPassword) {
-      setError('两次密码不一致')
+    if (!codeSent || signupCodeEmail !== email || signupCodePassword !== password) {
+      setError('请先发送当前邮箱和密码对应的验证码')
       return
     }
 
@@ -129,36 +241,78 @@ export function AuthForm({ mode }: AuthFormProps) {
     setMessage('')
     setAlreadyRegistered(false)
 
-    const { data, error: err } = await supabase.auth.signUp({
+    const { data, error: err } = await supabase.auth.verifyOtp({
       email,
-      password,
-      options: {
-        emailRedirectTo: window.location.origin + '/auth/callback',
-      },
+      token: verificationCode.trim(),
+      type: 'email',
     })
 
     if (err) {
-      setError(err.message.includes('already')
-        ? '该邮箱已注册，请直接登录'
-        : err.message)
-      setAlreadyRegistered(err.message.includes('already'))
+      setError('验证码错误或已过期，请检查后重试')
       setLoading(false)
-    } else if (data.user?.identities?.length === 0) {
-      setError('该邮箱已注册，还没验证的话可以重发验证邮件')
-      setAlreadyRegistered(true)
-      setLoading(false)
-    } else if (!data.user) {
+    } else if (data.user) {
+      trustDevice(data.user.id)
+      window.location.href = '/'
+    } else {
       setError('注册失败，请稍后重试')
       setLoading(false)
+    }
+  }
+
+  const handleResendLoginCode = async () => {
+    if (!pendingLoginVerification) return
+
+    setIsResending(true)
+    setError('')
+
+    const { error: err } = await sendLoginVerificationCode(pendingLoginVerification.email)
+
+    if (err) {
+      setError('发送失败，请稍后重试')
     } else {
-      setMessage('注册成功！请检查邮箱中的确认链接。')
+      setMessage('验证码已重新发送，请查收')
+      setResendCooldown(60)
+    }
+    setIsResending(false)
+  }
+
+  const handleVerifyLoginCode = async () => {
+    if (!pendingLoginVerification) return
+    if (!loginVerificationCode.trim()) {
+      setError('请输入邮箱验证码')
+      return
+    }
+
+    setLoading(true)
+    setError('')
+
+    const { data, error: err } = await supabase.auth.verifyOtp({
+      email: pendingLoginVerification.email,
+      token: loginVerificationCode.trim(),
+      type: 'email',
+    })
+
+    if (err) {
+      setError('验证码错误或已过期，请检查后重试')
+      setLoading(false)
+    } else if (data.user && data.user.id === pendingLoginVerification.userId) {
+      trustDevice(data.user.id)
+      window.location.href = '/'
+    } else if (data.user) {
+      await supabase.auth.signOut()
+      setError('验证码账户不匹配，请重新登录')
+      setLoading(false)
+    } else {
+      setError('验证失败，请稍后重试')
       setLoading(false)
     }
   }
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
-    if (isLogin) {
+    if (isLoginVerifying) {
+      handleVerifyLoginCode()
+    } else if (isLogin) {
       handleEmailLogin()
     } else {
       handleSignUp()
@@ -176,6 +330,7 @@ export function AuthForm({ mode }: AuthFormProps) {
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
+            disabled={isLoginVerifying}
             className="mt-2 w-full border-0 border-b border-white/[0.14] bg-transparent py-2.5 text-[#f4ead9] placeholder:text-[#eee7db]/18 focus:border-[#eee7db]/46 transition-colors"
             placeholder="your@email.com"
             autoComplete="email"
@@ -190,6 +345,7 @@ export function AuthForm({ mode }: AuthFormProps) {
             type="password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
+            disabled={isLoginVerifying}
             className="mt-2 w-full border-0 border-b border-white/[0.14] bg-transparent py-2.5 text-[#f4ead9] placeholder:text-[#eee7db]/18 focus:border-[#eee7db]/46 transition-colors"
             placeholder={isLogin ? '输入密码' : '至少 6 位'}
             autoComplete={isLogin ? 'current-password' : 'new-password'}
@@ -209,6 +365,68 @@ export function AuthForm({ mode }: AuthFormProps) {
               placeholder="再次输入密码"
               autoComplete="new-password"
             />
+          </div>
+        )}
+
+        {!isLogin && (
+          <div>
+            <label className="text-xs tracking-[0.2em] text-[#eee7db]/38">
+              邮箱验证码
+            </label>
+            <div className="mt-2 flex gap-3">
+              <input
+                type="text"
+                inputMode="numeric"
+                value={verificationCode}
+                onChange={(e) => setVerificationCode(e.target.value)}
+                className="min-w-0 flex-1 border-0 border-b border-white/[0.14] bg-transparent py-2.5 text-[#f4ead9] placeholder:text-[#eee7db]/18 focus:border-[#eee7db]/46 transition-colors"
+                placeholder="输入验证码"
+                autoComplete="one-time-code"
+              />
+              <button
+                type="button"
+                onClick={handleSendSignupCode}
+                disabled={isSendingCode || loading || resendCooldown > 0}
+                className="shrink-0 border-b border-[#eee7db]/18 px-1 text-xs tracking-[0.14em] text-[#d8b46f]/60 transition hover:border-[#eee7db]/32 hover:text-[#d8b46f] disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                {isSendingCode ? '发送中'
+                  : resendCooldown > 0 ? `${resendCooldown}s`
+                  : codeSent ? '重新发送'
+                  : '发送验证码'}
+              </button>
+            </div>
+            <p className="mt-2 text-[11px] leading-5 text-[#eee7db]/28">
+              没收到？倒计时结束后可以重新发送。
+            </p>
+          </div>
+        )}
+
+        {isLoginVerifying && (
+          <div>
+            <label className="text-xs tracking-[0.2em] text-[#eee7db]/38">
+              新设备验证码
+            </label>
+            <div className="mt-2 flex gap-3">
+              <input
+                type="text"
+                inputMode="numeric"
+                value={loginVerificationCode}
+                onChange={(e) => setLoginVerificationCode(e.target.value)}
+                className="min-w-0 flex-1 border-0 border-b border-white/[0.14] bg-transparent py-2.5 text-[#f4ead9] placeholder:text-[#eee7db]/18 focus:border-[#eee7db]/46 transition-colors"
+                placeholder="输入验证码"
+                autoComplete="one-time-code"
+              />
+              <button
+                type="button"
+                onClick={handleResendLoginCode}
+                disabled={isResending || loading || resendCooldown > 0}
+                className="shrink-0 border-b border-[#eee7db]/18 px-1 text-xs tracking-[0.14em] text-[#d8b46f]/60 transition hover:border-[#eee7db]/32 hover:text-[#d8b46f] disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                {isResending ? '发送中'
+                  : resendCooldown > 0 ? `${resendCooldown}s`
+                  : '重新发送'}
+              </button>
+            </div>
           </div>
         )}
 
@@ -238,11 +456,11 @@ export function AuthForm({ mode }: AuthFormProps) {
             loading ? 'auth-btn-loading' : ''
           }`}
         >
-          {loading ? '处理中...' : isLogin ? '登录' : '注册'}
+          {loading ? '处理中...' : isLoginVerifying ? '验证并登录' : isLogin ? '登录' : '注册'}
         </button>
       </form>
 
-      {isLogin && (
+      {isLogin && !isLoginVerifying && (
         <button
           type="button"
           onClick={handleMagicLink}
@@ -253,7 +471,7 @@ export function AuthForm({ mode }: AuthFormProps) {
         </button>
       )}
 
-      {isLogin && (
+      {isLogin && !isLoginVerifying && (
         <>
           <div className="mt-5 flex items-center gap-3">
             <div className="flex-1 h-px bg-white/[0.06]" />
