@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint src",
-    "codes:create": "node scripts/create-activation-codes.js"
+    "codes:create": "node scripts/create-activation-codes.js",
+    "auth:templates:update": "node scripts/update-supabase-email-templates.js"
   },
   "dependencies": {
     "@react-three/drei": "^9.122.0",

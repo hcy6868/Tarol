@@ -10,7 +10,7 @@ interface AuthFormProps {
 
 interface PendingLoginVerification {
   email: string
-  userId: string
+  userId?: string
 }
 
 const TRUSTED_DEVICE_KEY_PREFIX = 'mysterious_trusted_device_'
@@ -132,7 +132,7 @@ export function AuthForm({ mode }: AuthFormProps) {
     }
   }
 
-  const handleMagicLink = async () => {
+  const handleEmailCodeLogin = async () => {
     if (!email) {
       setError('请填写邮箱地址')
       return
@@ -140,18 +140,16 @@ export function AuthForm({ mode }: AuthFormProps) {
     setLoading(true)
     setError('')
 
-    const { error: err } = await supabase.auth.signInWithOtp({
-      email,
-      options: {
-        emailRedirectTo: window.location.origin + '/auth/callback',
-      },
-    })
+    const { error: err } = await sendLoginVerificationCode(email)
 
     if (err) {
       setError('发送失败，请稍后重试')
       setLoading(false)
     } else {
-      setMessage('登录链接已发送到你的邮箱，请查收')
+      setPendingLoginVerification({ email })
+      setLoginVerificationCode('')
+      setMessage('验证码已发送到你的邮箱，请查收')
+      setResendCooldown(60)
       setLoading(false)
     }
   }
@@ -295,7 +293,7 @@ export function AuthForm({ mode }: AuthFormProps) {
     if (err) {
       setError('验证码错误或已过期，请检查后重试')
       setLoading(false)
-    } else if (data.user && data.user.id === pendingLoginVerification.userId) {
+    } else if (data.user && (!pendingLoginVerification.userId || data.user.id === pendingLoginVerification.userId)) {
       trustDevice(data.user.id)
       window.location.href = '/'
     } else if (data.user) {
@@ -463,11 +461,11 @@ export function AuthForm({ mode }: AuthFormProps) {
       {isLogin && !isLoginVerifying && (
         <button
           type="button"
-          onClick={handleMagicLink}
+          onClick={handleEmailCodeLogin}
           disabled={loading}
           className="mt-4 w-full py-2.5 text-xs tracking-[0.16em] border border-[#eee7db]/12 text-[#d8b46f]/50 hover:text-[#d8b46f] hover:border-[#eee7db]/22 transition-all"
         >
-          发送魔法链接登录
+          发送邮箱验证码登录
         </button>
       )}
 
