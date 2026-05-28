@@ -357,9 +357,6 @@ export default function Modules() {
           <div className="meridian-line__flow" />
           <div className="meridian-line__dot" />
         </div>
-        <p className="relative mt-3 text-xs tracking-[0.18em] text-[#eee7db]/32">
-          {isMobile ? '选一境，启程探问' : '滚动或拖动，让六境围着你转动'}
-        </p>
       </motion.div>
 
       {/* Orbit stage — fills the entire viewport so the hole sits dead center */}
@@ -490,9 +487,8 @@ export default function Modules() {
         }`}
       >
         <Link href="/daily" className="daily-module-entry">
-          <span>今日秘历</span>
-          <b>今日总运 · 宜忌 · 星象感</b>
-          <i aria-hidden="true">↓</i>
+          <span>今日</span>
+          <i aria-hidden="true" />
         </Link>
       </motion.p>
 

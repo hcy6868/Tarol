@@ -110,6 +110,23 @@ function getShanghaiDate() {
   }
 }
 
+function getBeijingTimeParts() {
+  const parts = new Intl.DateTimeFormat('zh-CN', {
+    timeZone: 'Asia/Shanghai',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: false,
+  }).formatToParts(new Date())
+
+  const get = (type: string) => parts.find((part) => part.type === type)?.value ?? '00'
+  return {
+    hour: get('hour'),
+    minute: get('minute'),
+    second: get('second'),
+  }
+}
+
 function hashText(text: string) {
   return Array.from(text).reduce((sum, char, index) => sum + char.charCodeAt(0) * (index + 3), 0)
 }
@@ -118,9 +135,48 @@ function pick<T>(items: T[], seed: number) {
   return items[Math.abs(seed) % items.length]
 }
 
+function getClockDigitPlace(part: string, index: number) {
+  if (part === 'second') return 'ones'
+  if (part === 'minute') return index === 0 ? 'ones' : 'tens'
+  return index === 0 ? 'tens' : 'ones'
+}
+
+function renderClockDigits(part: string, value: string, previousValue: string) {
+  return value.split('').map((digit, index) => {
+    const previousDigit = previousValue[index] ?? digit
+    const changed = previousDigit !== digit
+    const place = getClockDigitPlace(part, index)
+
+    return (
+      <span key={`${part}-${index}`} className="daily-date-clock__digit">
+        {changed && (
+          <span
+            key={`${part}-${index}-${previousDigit}-out`}
+            className="daily-date-clock__digit-slide daily-date-clock__digit-slide--out"
+          >
+            <span className="daily-date-clock__glyph" data-place={place}>{previousDigit}</span>
+          </span>
+        )}
+        <span
+          key={`${part}-${index}-${digit}-in`}
+          className={`daily-date-clock__digit-slide ${
+            changed ? 'daily-date-clock__digit-slide--in' : ''
+          }`}
+        >
+          <span className="daily-date-clock__glyph" data-place={place}>{digit}</span>
+        </span>
+      </span>
+    )
+  })
+}
+
 export default function DailyPage() {
   const { user, signOut } = useAuth()
   const [personalZodiacId, setPersonalZodiacId] = useState<string | null>(null)
+  const [beijingClock, setBeijingClock] = useState(() => {
+    const current = getBeijingTimeParts()
+    return { current, previous: current }
+  })
   const today = useMemo(() => getShanghaiDate(), [])
   const seed = hashText(today.key)
 
@@ -128,6 +184,18 @@ export default function DailyPage() {
     setPersonalZodiacId(window.localStorage.getItem(PERSONAL_ZODIAC_KEY))
   }, [])
 
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setBeijingClock(({ current }) => ({
+        current: getBeijingTimeParts(),
+        previous: current,
+      }))
+    }, 1000)
+
+    return () => window.clearInterval(timer)
+  }, [])
+
+  const { current: beijingTime, previous: previousBeijingTime } = beijingClock
   const zodiac = ZODIAC_SIGNS.find((sign) => sign.id === personalZodiacId) ?? null
   const fortune = pick(dailyFortunes, seed)
   const almanac = pick(almanacs, seed + 7)
@@ -176,7 +244,18 @@ export default function DailyPage() {
               <div className="daily-date-plate">
                 <span>{today.weekday}</span>
                 <strong>{today.label}</strong>
-                <em>Asia / Shanghai</em>
+                <em>北京时间</em>
+                <time
+                  className="daily-date-clock"
+                  dateTime={`${beijingTime.hour}:${beijingTime.minute}:${beijingTime.second}`}
+                  aria-label={`北京时间 ${beijingTime.hour}:${beijingTime.minute}:${beijingTime.second}`}
+                >
+                  <span className="daily-date-clock__group">{renderClockDigits('hour', beijingTime.hour, previousBeijingTime.hour)}</span>
+                  <span className="daily-date-clock__sep">:</span>
+                  <span className="daily-date-clock__group">{renderClockDigits('minute', beijingTime.minute, previousBeijingTime.minute)}</span>
+                  <span className="daily-date-clock__sep">:</span>
+                  <span className="daily-date-clock__group">{renderClockDigits('second', beijingTime.second, previousBeijingTime.second)}</span>
+                </time>
               </div>
             </div>
           </section>
@@ -229,7 +308,7 @@ export default function DailyPage() {
               className="daily-card daily-card--zodiac"
               style={zodiac ? { '--zodiac-color': zodiac.color } as CSSProperties : undefined}
             >
-              <div className="daily-card__index">04</div>
+              <div className="daily-card__index">03</div>
               <p className="daily-card__eyebrow">今日星象感</p>
               {zodiac ? (
                 <>

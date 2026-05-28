@@ -56,6 +56,7 @@ async function main() {
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({
+      mailer_otp_length: 6,
       mailer_subjects_confirmation: 'Mysterious 注册验证码',
       mailer_templates_confirmation_content: confirmationContent,
       mailer_subjects_magic_link: 'Mysterious 登录验证码',

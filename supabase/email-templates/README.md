@@ -4,6 +4,7 @@
 
 - 注册：`supabase.auth.signUp(...)` 后，用户输入邮件里的 `{{ .Token }}`。
 - 登录/新设备验证：`supabase.auth.signInWithOtp(...)` 后，用户输入邮件里的 `{{ .Token }}`。
+- 验证码长度：`mailer_otp_length = 6`。
 
 需要在 Supabase Dashboard 里同步更新邮件模板，否则默认模板只会出现确认登录按钮，不会显示验证码。
 

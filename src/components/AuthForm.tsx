@@ -29,6 +29,16 @@ function trustDevice(userId: string) {
   localStorage.setItem(getTrustedDeviceKey(userId), '1')
 }
 
+function getSendEmailErrorMessage(error: { message?: string; status?: number } | null | undefined) {
+  const message = error?.message ?? ''
+
+  if (error?.status === 429 || /rate limit|too many|over_email_send_rate_limit/i.test(message)) {
+    return '验证邮件发送太频繁了，请稍后再试。'
+  }
+
+  return '发送失败，请稍后重试'
+}
+
 export function AuthForm({ mode }: AuthFormProps) {
   const supabase = createClient()
   const { signInAsGuest } = useAuth()
@@ -118,7 +128,7 @@ export function AuthForm({ mode }: AuthFormProps) {
       const { error: otpError } = await sendLoginVerificationCode(email)
 
       if (otpError) {
-        setError('新设备验证邮件发送失败，请稍后重试')
+        setError(getSendEmailErrorMessage(otpError))
       } else {
         setPendingLoginVerification({ email, userId: data.user.id })
         setLoginVerificationCode('')
@@ -143,7 +153,7 @@ export function AuthForm({ mode }: AuthFormProps) {
     const { error: err } = await sendLoginVerificationCode(email)
 
     if (err) {
-      setError('发送失败，请稍后重试')
+      setError(getSendEmailErrorMessage(err))
       setLoading(false)
     } else {
       setPendingLoginVerification({ email })
@@ -171,7 +181,7 @@ export function AuthForm({ mode }: AuthFormProps) {
     })
 
     if (err) {
-      setError('发送失败，请稍后重试')
+      setError(getSendEmailErrorMessage(err))
     } else {
       setMessage('验证码已重新发送，请查收')
       setResendCooldown(60)
@@ -207,7 +217,7 @@ export function AuthForm({ mode }: AuthFormProps) {
     if (result.error) {
       setError(result.error.message.includes('already')
         ? '该邮箱已注册，请直接登录'
-        : result.error.message)
+        : getSendEmailErrorMessage(result.error))
       setAlreadyRegistered(result.error.message.includes('already'))
     } else if (!shouldResend && 'data' in result && result.data.user?.identities?.length === 0) {
       setError('该邮箱已注册，请直接登录；如果还没验证，可以重新发送验证码')
@@ -266,7 +276,7 @@ export function AuthForm({ mode }: AuthFormProps) {
     const { error: err } = await sendLoginVerificationCode(pendingLoginVerification.email)
 
     if (err) {
-      setError('发送失败，请稍后重试')
+      setError(getSendEmailErrorMessage(err))
     } else {
       setMessage('验证码已重新发送，请查收')
       setResendCooldown(60)
